@@ -6,6 +6,8 @@ Made by Ranelle. Free, non-commercial fan project.
 Open the page, drop one or more `.zevtc` / `.evtc` logs on it, and the fight plays back.
 Logs are read in your browser and are never uploaded anywhere.
 
+Website: https://ranelle19.github.io/gw2_wvw_replay/
+
 ## Features
 
 - 2D and 3D replay of every player, with class icons, health, downs and deaths
@@ -28,23 +30,6 @@ maps/               map data, loaded only for the map of the log you open
 ```
 
 Map keys: `seared`, `alpine`, `desert`, `eb`, `eotm`.
-
-## Publish on GitHub Pages
-
-1. Create a new public repository on GitHub, for example `gw2-wvw-replay`.
-2. Upload everything in this folder (`index.html`, `README.md`, `.nojekyll` and the `maps` folder)
-   with **Add file → Upload files**, then **Commit changes**.
-3. In the repository go to **Settings → Pages**.
-   Under **Build and deployment** choose **Deploy from a branch**, branch `main`, folder `/ (root)`, and save.
-4. After a minute or two the site is live at `https://<your-github-name>.github.io/gw2-wvw-replay/`.
-
-To update the site later, upload the new `index.html` (and changed map files) the same way.
-
-## Opening it without a website
-
-`index.html` loads the map files from the `maps` folder. Browsers block that when the page is opened
-straight from your disk (`file://`), so locally use the single-file version (`gw2-wvw-replay.html`)
-or run a small web server in this folder, e.g. `python -m http.server`, and open `http://localhost:8000`.
 
 ## Legal
 
