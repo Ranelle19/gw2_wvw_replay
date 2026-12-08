@@ -193,11 +193,65 @@ h1 .tcred{font:500 13px 'Segoe UI',sans-serif;vertical-align:middle;margin-left:
 /* menu never runs off the window: it scrolls instead */
 #layers .pop{max-height:calc(100vh - var(--toph,52px) - 70px);overflow-y:auto;overscroll-behavior:contain}
 #score[hidden],#scoreShow[hidden]{display:none!important}
+
+#kfeed{position:absolute;right:248px;bottom:calc(var(--safeb,0px) + 14px);display:flex;flex-direction:column;gap:4px;align-items:flex-end;z-index:4;max-width:min(560px,calc(100% - 520px))}
+#kfeed .kf{background:#12171ae0;border:1px solid var(--line);border-radius:7px;padding:4px 9px;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;cursor:pointer;pointer-events:auto}
+#kfeed .kf:hover{border-color:var(--ink)}#kfeed img{width:16px;height:16px;vertical-align:-3px;margin-right:3px}#kfeed small{color:var(--mute);margin-left:4px}#kfeed small img{width:15px;height:15px;border-radius:3px}
+#kfeed .kk{color:#ff6b6b;font-weight:700}#kfeed .kd{color:#f0b43c;font-weight:700}
+#sqhud{position:absolute;bottom:calc(var(--safeb,0px) + 14px);left:12px;z-index:4;background:#12171ae0;border:1px solid var(--line);border-radius:9px;padding:5px 8px 7px;max-height:calc(100% - 240px);overflow:auto;font-size:11.5px}
+#sqhud .hh{display:flex;gap:6px;align-items:center;margin-bottom:4px}#sqhud .hh b{font:700 13px Bahnschrift,'Arial Narrow',sans-serif}
+#sqhud .hx{background:none;border:0;color:var(--mute);font-size:15px;padding:0 3px;min-height:0;cursor:pointer}#sqhud .hx:hover{color:var(--ink)}
+#sqhud .hg{display:grid;grid-template-columns:repeat(3,138px);gap:5px 8px}#sqhud .gl{font-size:10.5px;color:var(--mute);text-transform:uppercase;letter-spacing:.06em;margin:0 0 2px}
+#sqhud .fr{display:grid;grid-template-columns:14px 1fr auto;grid-template-rows:auto 4px;column-gap:4px;row-gap:1px;align-items:center;padding:1px 3px;border-radius:4px;cursor:pointer;border:1px solid transparent;line-height:1.2}
+#sqhud .fr:hover{background:#ffffff0d}#sqhud .fr.sel{border-color:var(--ink)}#sqhud .fr img,#sqhud .fr .ph{width:14px;height:14px;grid-row:1/3}
+#sqhud .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}#sqhud .fr.cmd .nm::before{content:'◆ ';color:#c879ff}
+#sqhud .bar{grid-column:2/4;height:4px;background:#000a;border-radius:3px;overflow:hidden;display:flex}#sqhud .hp{background:#5bd46b;height:100%}#sqhud .br{background:#e8eef2;height:100%}
+#sqhud .fr.down .hp{background:#f0b43c}#sqhud .fr.down .nm{color:#f0b43c}#sqhud .fr.dead{opacity:.45}#sqhud .fr.dead .nm{text-decoration:line-through}#sqhud .fr.away{opacity:.35}
+#sqhud .pp{display:flex;gap:2px;grid-column:3;grid-row:1}#sqhud .nm{grid-column:2;grid-row:1}#sqhud .pp i{width:7px;height:7px;border-radius:2px}#sqhud .pp .st{background:#ffd34d}#sqhud .pp .ae{background:#5fb6ff}#sqhud .pp i[hidden]{display:none}
+#sqhud[hidden],#kfeed[hidden]{display:none!important}
+body.cinema aside,body.cinema #kpis,body.cinema #score,body.cinema #scoreShow,body.cinema #legend,body.cinema #miniwrap,body.cinema #sqhud,body.cinema #kfeed,body.cinema #evep,body.cinema #spotbar,body.cinema #skillbar,body.cinema .hud{display:none!important}
+
+#help{position:fixed;inset:0;background:#0009;z-index:60;display:grid;place-items:center;padding:18px}#help[hidden]{display:none}
+#help .hbox{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 20px;max-width:1100px;width:100%;max-height:calc(100vh - 36px);overflow:auto;box-shadow:0 20px 60px #000a}
+#help .hcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px 22px}
+#help h4{margin:10px 0 4px;font:700 15px Bahnschrift,'Arial Narrow',sans-serif;color:var(--us);letter-spacing:.03em}
+#help dl{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;margin:0;font-size:13.5px}#help dt{font-weight:700;white-space:nowrap}#help dd{margin:0;color:var(--mute)}
+#helpBtn{min-width:38px;font-weight:800}
 </style>
 </head>
 <body>
 <div id="skillbar" hidden></div><div id="spotbar" hidden></div><div id="hitsp" hidden></div>
 <div id="ctx" hidden role="menu"></div>
+<div id="help" hidden><div class="hbox" role="dialog" aria-label="Controls and help">
+<div class="row" style="justify-content:space-between;margin-bottom:6px"><b style="font:700 21px Bahnschrift,'Arial Narrow',sans-serif">How to use the replay</b><button id="helpClose" class="sm">Close (Esc)</button></div>
+<div class="hcols">
+<section><h4>Playback</h4><dl>
+<dt>Space</dt><dd>play / pause</dd><dt>← →</dt><dd>back / forward a few seconds</dd><dt>, .</dt><dd>step frame by frame</dd>
+<dt>Timeline</dt><dd>click or drag to jump; amber S-bands are spikes, ticks are downs and deaths</dd><dt>Spike tour</dt><dd>plays every big spike in a row</dd></dl></section>
+<section><h4>2D map</h4><dl>
+<dt>Drag</dt><dd>move the map</dd><dt>Wheel</dt><dd>zoom</dd><dt>Click player</dt><dd>follow them and see their skills</dd>
+<dt>Ctrl+click</dt><dd>spotlight: selected players stay bright, others fade</dd><dt>Minimap</dt><dd>click to jump the camera</dd></dl></section>
+<section><h4>3D view</h4><dl>
+<dt>Drag</dt><dd>orbit</dd><dt>Right-drag</dt><dd>pan</dd><dt>Wheel</dt><dd>zoom</dd><dt>Double-click</dt><dd>focus that spot</dd>
+<dt>W A S D</dt><dd>move</dd><dt>Q E</dt><dd>turn</dd><dt>Alt+click</dt><dd>hide an object and its copies (Layers → Show hidden objects)</dd>
+<dt>Slice</dt><dd>Layers → Slice: cut keeps open by height or from the camera side; [ ] move the cut</dd></dl></section>
+<section><h4>Fights &amp; sharing</h4><dl>
+<dt>Open log</dt><dd>pick one or several logs (or drop them on the page)</dd><dt>◀ Fights ▶</dt><dd>all fights of the evening; Page Up / Page Down switch</dd>
+<dt>Log folder</dt><dd>browse your arcdps folder; filter by date and “Add shown to evening”</dd>
+<dt>Share replay</dt><dd>one HTML file with this fight inside, for friends</dd><dt>Save evening</dt><dd>one file with every fight in the list</dd></dl></section>
+<section><h4>Reading the screen</h4><dl>
+<dt>Scoreboard</dt><dd>downs and kills each side caused so far; “Not in this log” = fights between the other sides</dd>
+<dt>Kill feed</dt><dd>latest downs and kills; click one to jump there</dd>
+<dt>▼ ✖ on map</dt><dd>a down / a kill, ringed in the colour of the side that did it</dd>
+<dt>Red ring −19k</dt><dd>player taking a spike (damage in the last 2 s)</dd>
+<dt>Squad frames</dt><dd>health, white = barrier, yellow pip = stability, blue pip = aegis, ◆ = commander</dd>
+<dt>Shapes</dt><dd>circle = your side, square = enemy, thick ring = your squad</dd></dl></section>
+<section><h4>Screen</h4><dl>
+<dt>U</dt><dd>hide / show the whole interface</dd><dt>Layers</dt><dd>turn every overlay on or off; Clean / Standard / Everything presets</dd>
+<dt>Panel / Minimap</dt><dd>show or hide them</dd><dt>×</dt><dd>on the scoreboard and squad frames hides them</dd><dt>H or ?</dt><dd>this help</dd></dl></section>
+</div>
+<p class="note" style="margin:10px 0 0">Logs are read in your browser and never uploaded. Free fan project by Ranelle · not affiliated with ArenaNet or NCSoft.</p>
+</div></div>
 <div id="evep" hidden><div class="row" style="justify-content:space-between;margin-bottom:8px"><b style="font:700 19px Bahnschrift,'Arial Narrow',sans-serif">Fights this evening <small id="evcount" class="note"></small></b><button id="evclose" class="sm">Close</button></div><div style="max-height:56vh;overflow:auto"><table class="tight evt"><thead><tr><th>#</th><th>Start</th><th>Map</th><th class="n">Length</th><th class="n">Squad v enemies</th><th class="n">Kills / deaths</th></tr></thead><tbody id="evlist"></tbody></table></div><div class="row" style="margin-top:10px;gap:8px;flex-wrap:wrap"><label class="fbtn">Add logs…<input type="file" id="evadd" accept=".zevtc,.evtc,.zip" multiple></label><button id="evsave" title="One HTML file with every fight of this evening and the maps they need">Save evening as one file</button><button id="evclear">Clear list</button></div><p class="note" style="margin:8px 0 0">Click a fight to open it. Page Up / Page Down switch fights. Drop several logs on the page to add them.</p></div>
 <div id="browser" hidden><div class="bwrap"><div class="row" style="justify-content:space-between;margin-bottom:10px"><h2 style="margin:0;font:700 26px Bahnschrift,'Arial Narrow',sans-serif">Your logs <small id="bcount" class="note"></small></h2>
   <div class="row"><input id="bq" placeholder="Filter by name, folder or map" style="font-size:16px;min-height:38px;padding:0 10px;border-radius:7px;border:1px solid var(--line);background:var(--bg);color:var(--ink)"><button id="bscan">Scan details</button><button id="badd" title="Add every log shown in the list (use the filter, e.g. a date like 20261201) to the evening's fight list">Add shown to evening</button><button id="bclose">Close</button></div></div>
@@ -221,13 +275,13 @@ h1 .tcred{font:500 13px 'Segoe UI',sans-serif;vertical-align:middle;margin-left:
   <div class="tools row">
     <button id="v3" aria-pressed="false">3D view</button><select id="cam" aria-label="Camera"><option value="free">Camera: free</option><option value="behind">Camera: follow selected</option><option value="cmd">Camera: commander cam</option></select>
     <span class="sep"></span>
-    <select id="shots" aria-label="Whose skill effects to show"><option value="all">Effects: everyone</option><option value="big">Effects: big ones</option><option value="sel">Effects: followed player</option><option value="party">Effects: their party</option><option value="none">Effects: off</option></select><details id="layers"><summary>Layers ▾</summary><div class="pop"><div class="presets"><span>View:</span><button class="sm" data-preset="clean">Clean</button><button class="sm" data-preset="std">Standard</button><button class="sm" data-preset="all">Everything</button></div><label><input type="checkbox" data-t="cls" checked> Class icons</label><label><input type="checkbox" data-t="figures" checked> Characters with weapons (3D) and facing arrows</label><label><input type="checkbox" data-t="icons" checked> Skill icons</label><label><input type="checkbox" data-t="proj" checked> Projectiles</label><label><input type="checkbox" data-t="misses"> Misses</label><label title="Afterimages and EVADE / BLOCK pops when an attack is avoided"><input type="checkbox" data-t="defs"> Dodges &amp; blocks</label><label><input type="checkbox" data-t="areas" checked> Skill areas (wells, domes, walls)</label><label><input type="checkbox" data-t="aoe"> AoE fields</label><label><input type="checkbox" data-t="boons" checked> Boons (stab ring, aegis/resist/quick pips)</label><label><input type="checkbox" data-t="marks" checked> Squad markers</label><label><input type="checkbox" data-t="trails" checked> Trails</label><label><input type="checkbox" data-t="names" checked> Names</label><label><input type="checkbox" data-t="blobs" checked> Blob centres</label><label><input type="checkbox" data-t="npcs"> Pets &amp; NPCs</label><label><input type="checkbox" data-t="heat"> Squad heatmap</label><label><input type="checkbox" data-t="height"> Colour by height</label><label><input type="checkbox" data-t="map" checked> Map image</label><label><input type="checkbox" data-t="terr" checked> Territory borders</label><label><input type="checkbox" data-t="siege" checked> Siege &amp; placed gadgets</label><label style="gap:6px">Smaller pieces <select id="detail" style="min-height:28px;font-size:13px"><option value="0">off</option><option value="3500">near the view</option><option value="6000" selected>wider area</option><option value="-1">whole map</option></select></label><label title="Keeps, towers, walls, gates, rocks and trees from the game files (Seared, Desert, Alpine, Eternal Battlegrounds, Obsidian Sanctum, Edge of the Mists)"><input type="checkbox" data-t="bld" checked> 3D buildings, walls &amp; rocks</label><div class="psub" style="padding-left:22px;display:grid;gap:2px"><label><input type="checkbox" data-t="pB" checked> Buildings, walls &amp; gates</label><label><input type="checkbox" data-t="pR" checked> Rocks &amp; cliffs</label><label><input type="checkbox" data-t="pT" checked> Trees &amp; plants</label><label><input type="checkbox" data-t="pD" checked> Small details</label><span style="font-size:12px;opacity:.75">Alt+click an object in 3D to hide it (and its copies)</span><button class="sm" id="unhide" hidden>Show hidden objects (0)</button></div><label style="gap:6px" title="Look inside buildings: cut away everything above a height, or the side facing the camera, around where you are looking">Slice <select id="slice" style="min-height:28px;font-size:13px"><option value="0">off</option><option value="1">height cut</option><option value="2">cutaway (camera side)</option></select></label><label style="gap:6px" title="Height above the ground at the view centre. Keys [ and ] also move it.">Cut height <input type="range" id="sliceH" min="-300" max="4000" step="25" value="900" style="width:120px"> <span id="sliceHv">900</span></label><label style="gap:6px">Cut area <select id="sliceR" style="min-height:28px;font-size:13px"><option value="1500">small (1500)</option><option value="3000" selected>keep size (3000)</option><option value="6000">large (6000)</option><option value="100000">whole map</option></select></label><label title="Top-down picture of the map (Seared, Desert, Alpine, Eternal Battlegrounds, Obsidian Sanctum, Edge of the Mists), under the 2D view"><input type="checkbox" data-t="map2d" checked> Map picture (2D)</label><label title="Downs and kills each side caused, counted up to the current moment"><input type="checkbox" data-t="score" checked> Scoreboard</label><label><input type="checkbox" data-t="wvwcol"> Real WvW colours (red/blue/green)</label><label><input type="checkbox" data-t="contours" checked> Height contour lines (3D)</label><label><input type="checkbox" data-t="grid3d" checked> 1200-range grid (3D)</label></div></details>
+    <select id="shots" aria-label="Whose skill effects to show"><option value="all">Effects: everyone</option><option value="big">Effects: big ones</option><option value="sel">Effects: followed player</option><option value="party">Effects: their party</option><option value="none">Effects: off</option></select><details id="layers"><summary>Layers ▾</summary><div class="pop"><div class="presets"><span>View:</span><button class="sm" id="cinemaBtn" title="Hide the whole interface (U)">Hide UI</button><button class="sm" data-preset="clean">Clean</button><button class="sm" data-preset="std">Standard</button><button class="sm" data-preset="all">Everything</button></div><label><input type="checkbox" data-t="cls" checked> Class icons</label><label><input type="checkbox" data-t="figures" checked> Characters with weapons (3D) and facing arrows</label><label><input type="checkbox" data-t="icons" checked> Skill icons</label><label><input type="checkbox" data-t="proj" checked> Projectiles</label><label><input type="checkbox" data-t="misses"> Misses</label><label title="Afterimages and EVADE / BLOCK pops when an attack is avoided"><input type="checkbox" data-t="defs"> Dodges &amp; blocks</label><label><input type="checkbox" data-t="areas" checked> Skill areas (wells, domes, walls)</label><label><input type="checkbox" data-t="aoe"> AoE fields</label><label><input type="checkbox" data-t="boons" checked> Boons (stab ring, aegis/resist/quick pips)</label><label><input type="checkbox" data-t="marks" checked> Squad markers</label><label><input type="checkbox" data-t="trails" checked> Trails</label><label><input type="checkbox" data-t="names" checked> Names</label><label><input type="checkbox" data-t="blobs" checked> Blob centres</label><label><input type="checkbox" data-t="npcs"> Pets &amp; NPCs</label><label><input type="checkbox" data-t="heat"> Squad heatmap</label><label><input type="checkbox" data-t="height"> Colour by height</label><label><input type="checkbox" data-t="map" checked> Map image</label><label><input type="checkbox" data-t="terr" checked> Territory borders</label><label><input type="checkbox" data-t="siege" checked> Siege &amp; placed gadgets</label><label style="gap:6px">Smaller pieces <select id="detail" style="min-height:28px;font-size:13px"><option value="0">off</option><option value="3500">near the view</option><option value="6000" selected>wider area</option><option value="-1">whole map</option></select></label><label title="Keeps, towers, walls, gates, rocks and trees from the game files (Seared, Desert, Alpine, Eternal Battlegrounds, Obsidian Sanctum, Edge of the Mists)"><input type="checkbox" data-t="bld" checked> 3D buildings, walls &amp; rocks</label><div class="psub" style="padding-left:22px;display:grid;gap:2px"><label><input type="checkbox" data-t="pB" checked> Buildings, walls &amp; gates</label><label><input type="checkbox" data-t="pR" checked> Rocks &amp; cliffs</label><label><input type="checkbox" data-t="pT" checked> Trees &amp; plants</label><label><input type="checkbox" data-t="pD" checked> Small details</label><span style="font-size:12px;opacity:.75">Alt+click an object in 3D to hide it (and its copies)</span><button class="sm" id="unhide" hidden>Show hidden objects (0)</button></div><label style="gap:6px" title="Look inside buildings: cut away everything above a height, or the side facing the camera, around where you are looking">Slice <select id="slice" style="min-height:28px;font-size:13px"><option value="0">off</option><option value="1">height cut</option><option value="2">cutaway (camera side)</option></select></label><label style="gap:6px" title="Height above the ground at the view centre. Keys [ and ] also move it.">Cut height <input type="range" id="sliceH" min="-300" max="4000" step="25" value="900" style="width:120px"> <span id="sliceHv">900</span></label><label style="gap:6px">Cut area <select id="sliceR" style="min-height:28px;font-size:13px"><option value="1500">small (1500)</option><option value="3000" selected>keep size (3000)</option><option value="6000">large (6000)</option><option value="100000">whole map</option></select></label><label title="Top-down picture of the map (Seared, Desert, Alpine, Eternal Battlegrounds, Obsidian Sanctum, Edge of the Mists), under the 2D view"><input type="checkbox" data-t="map2d" checked> Map picture (2D)</label><label title="Downs and kills each side caused, counted up to the current moment"><input type="checkbox" data-t="score" checked> Scoreboard</label><label title="Recent downs and kills: who, whom and with what"><input type="checkbox" data-t="killfeed" checked> Kill feed</label><label title="Big-hit numbers, down/kill markers and spike warnings on the map"><input type="checkbox" data-t="fightinfo" checked> Fight info on map</label><label title="In-game style squad frames: health, downed/dead, stability and aegis"><input type="checkbox" data-t="hud" checked> Squad frames</label><label><input type="checkbox" data-t="wvwcol"> Real WvW colours (red/blue/green)</label><label><input type="checkbox" data-t="contours" checked> Height contour lines (3D)</label><label><input type="checkbox" data-t="grid3d" checked> 1200-range grid (3D)</label></div></details>
     <span class="sep"></span>
     <button id="tour" title="Play every spike back to back">Spike tour</button><button id="recbtn" title="Record the replay as a video">● Record</button><button id="fit">Reset view</button>
     <span class="sep"></span>
     <button id="panelbtn" aria-pressed="true" title="Show or hide the side panel">Panel</button><button id="minibtn" aria-pressed="true" title="Show or hide the minimap">Minimap</button>
     <span class="sep"></span>
-    <button id="openNew">Open log</button><button id="openDir">Log folder</button><span class="evnav" id="evnav" hidden><button id="evprev" title="Previous fight (Page Up)">◀</button><button id="evebtn" title="All fights of this evening">Fights</button><button id="evnext" title="Next fight (Page Down)">▶</button></span><button id="share" title="Save this fight as one HTML file you can send to friends: they just open it, no log or replay file needed">Share replay</button>
+    <button id="openNew">Open log</button><button id="openDir">Log folder</button><span class="evnav" id="evnav" hidden><button id="evprev" title="Previous fight (Page Up)">◀</button><button id="evebtn" title="All fights of this evening">Fights</button><button id="evnext" title="Next fight (Page Down)">▶</button></span><button id="share" title="Save this fight as one HTML file you can send to friends: they just open it, no log or replay file needed">Share replay</button><button id="helpBtn" title="Controls and help (H)" aria-label="Help">?</button>
   </div>
 </header>
 <div class="kpis" id="kpis"></div>
@@ -237,7 +291,7 @@ h1 .tcred{font:500 13px 'Segoe UI',sans-serif;vertical-align:middle;margin-left:
       <canvas id="gl" hidden></canvas>
       <canvas id="cv"></canvas>
       <div id="toast" hidden></div>
-      <div id="score" hidden></div><button id="scoreShow" class="sm" hidden title="Show the scoreboard again">Score ▾</button>
+      <div id="score" hidden></div><div id="kfeed" hidden></div><div id="sqhud" hidden></div><button id="scoreShow" class="sm" hidden title="Show the scoreboard again">Score ▾</button>
       <div class="hud" id="hud">Drag to pan · scroll to zoom · click a player to follow · Ctrl+click = spotlight · space = play</div>
       <div class="legend" id="legend"></div>
       <div class="legend" id="hl" style="top:auto;bottom:12px;display:none"><span id="hlt">Height</span><span id="hbar" style="display:block;height:8px;border-radius:4px;margin-top:4px"></span></div>
@@ -297,7 +351,7 @@ const MISS=new Set([3,4,6,7]);
 // Offline fallback for Seared Borderlands (map 1651), used if the GW2 API can't be reached
 const FALLBACK={1651:{name:'Seared Borderlands',cont:2,floor:3,maxZ:6,mr:[[-30720,-43008],[30720,43008]],cr:[[5630,11518],[8190,15102]],objs:[["Titanpaw","Camp",6914.78,11868.4,-3676.89,39],["Cragtop","Tower",7515.42,12670.3,-4839.9,40],["Sunnyhill","Tower",6276.77,12718.2,-3758.65,38],["Garrison","Keep",6888.59,13070.9,-2800.76,37],["Faithleap","Camp",6043.87,12835.7,-46.16,52],["Foghaven","Camp",7857.45,12808.3,-1533.33,51],["Shadaran Hills","Keep",8084.25,13520.7,-3107.91,32],["Dreadfall Bay","Keep",5867.06,13596.6,-300.69,33],["Bluebriar","Tower",6520.89,13979,-1892.9,35],["Redlake","Tower",7413.05,14049.9,-1821.91,36],["Hero's Lodge","Camp",6915.25,14673.2,-307.1,34],["Bluevale Refuge","Camp",6094.29,14097.1,-687.91,53],["Redwater Lowlands","Camp",7847.75,14142.9,-10.36,50],["Temple of the Fallen","Ruins",6897.13,13979.5,-1168,62],["Norfolk's Hollow","Ruins",6593,13714.7,-0.65,63],["Patrick's Ascent","Ruins",7194.27,13752.1,-2742,66],["Gertzz's Estate","Ruins",6691.21,13343.1,-393,64],["Cohen's Overlook","Ruins",7159.09,13397,-711,65]]}};
 const C={bg:'#12171a',line:'#2a343a',ink:'#e6ece9',mute:'#a3b1b0',us:'#3fd0c0',ea:'#ff5f5a',eb:'#f0b43c'};
-const opt={areas:true,figures:true,terr:true,siege:true,wvwcol:false,cls:true,contours:true,grid3d:true,aoe:false,boons:true,marks:true,icons:true,proj:true,trails:true,names:true,npcs:false,heat:false,height:false,blobs:true,misses:true,map:true,defs:true,score:true,bld:true,pB:true,pR:true,pT:true,pD:true,slice:0,sliceH:900,sliceR:3000,map2d:true,detail:6000};
+const opt={areas:true,figures:true,terr:true,siege:true,wvwcol:false,cls:true,contours:true,grid3d:true,aoe:false,boons:true,marks:true,icons:true,proj:true,trails:true,names:true,npcs:false,heat:false,height:false,blobs:true,misses:true,map:true,defs:true,score:true,killfeed:true,fightinfo:true,hud:true,ctMin:4000,spikeMin:12000,bld:true,pB:true,pR:true,pT:true,pD:true,slice:0,sliceH:900,sliceR:3000,map2d:true,detail:6000};
 let D=null,A=[],P=[],T=0,playing=false,sel=null,teams={},hmin=0,hmax=1,heat=null,alive=null,MI=null,flip=false,SK={},objs=[];
 const cam={x:0,y:0,z:.05};
 let cv=$('#cv'),cx=cv.getContext('2d');const tl=$('#tl'),tx=tl.getContext('2d'),fig=$('#fig');
@@ -485,19 +539,23 @@ const yBase=()=>flip?-MI.mr[1][1]:MI.mr[0][1];
 const g2c=(x,y)=>[MI.cr[0][0]+(x-MI.mr[0][0])*MI.sx,MI.cr[0][1]+(y-yBase())*MI.sy];
 const c2g=(X,Y)=>[MI.mr[0][0]+(X-MI.cr[0][0])/MI.sx,yBase()+(Y-MI.cr[0][1])/MI.sy];
 function setObjs(raw){MI.rawObjs=raw;objs=(raw||[]).map(([n,k,X,Y,Z,id,marker,sec])=>{const [x,y]=c2g(X,Y);const o={n,k,x,y,h:-Z,id:id??null,marker:marker||null,sec:sec??null};if(marker)o.markerImg=corsImg(marker,()=>{if(!playing)draw()});return o})}
-async function loadMap(id){
+async function loadMap(id,gen=LOADGEN){
+  const stale=()=>gen!==LOADGEN;
   try{
-    const m=await (await fetch('https://api.guildwars2.com/v2/maps/'+id)).json();
+    const m=await (await fetch('https://api.guildwars2.com/v2/maps/'+id)).json();if(stale())return;
     if(!m.map_rect)throw 0;
     let maxZ=7;try{maxZ=(await (await fetch('https://api.guildwars2.com/v2/continents/'+m.continent_id)).json()).max_zoom??7}catch(e){}
     let ob=[];try{ob=(await (await fetch('https://api.guildwars2.com/v2/wvw/objectives?ids=all')).json()).filter(o=>o.map_id===id&&o.coord).map(o=>[o.name,o.type,...o.coord,+String(o.id).split('-')[1],o.marker||null,o.sector_id??null])}catch(e){}
     let sectors=null;try{if(m.region_id!=null){const sj=await (await fetch(`https://api.guildwars2.com/v2/continents/${m.continent_id}/floors/${m.default_floor}/regions/${m.region_id}/maps/${id}/sectors?ids=all`)).json();if(Array.isArray(sj))sectors=sj.filter(x=>Array.isArray(x.bounds)&&x.bounds.length>2).map(x=>({id:x.id,name:x.name,bounds:x.bounds}))}}catch(e){}
+    if(stale())return;
     setMI({name:m.name.trim(),cont:m.continent_id,floor:m.default_floor,maxZ,mr:m.map_rect,cr:m.continent_rect,objs:ob,online:true,sectors});
     mapByName(id,m.name);
   }catch(e){
-    const f=FALLBACK[id];if(f)setMI({...f,online:false});
+    if(stale())return;const f=FALLBACK[id];if(f)setMI({...f,online:false});
   }
-  $('#mapnote').textContent=MI?`${MI.name} (map ${id}). ${MI.online?'Map image and objectives loaded from the GW2 API.':'Offline: objectives from the built-in list; the map image needs an internet connection.'}`:`Map ${id}: no map data (offline and not in the built-in list). Grid only.`;
+  if(stale())return;
+  {const pk=packFor(id),pic=pk?'map picture and 3D map from the built-in map pack':(MI&&MI.online?'map image from the GW2 API':'the map image needs an internet connection');
+   $('#mapnote').textContent=MI?`${MI.name} (map ${id}). ${MI.online?'Objectives from the GW2 API':'Offline: objectives from the built-in list'}; ${pic}.`:pk?`${pk.name} (map ${id}). Offline: ${pic}; no objective data.`:`Map ${id}: no map data (offline and not in the built-in list). Grid only.`}
   if(MI)$('#ttlm').textContent=MI.name;
   glBuildTexture();updMapNote();
   draw();
@@ -569,7 +627,7 @@ function shotFilter(h,kind='hit'){const k=$('#shots').value;if(k==='none')return
 function draw(){
   if(!D)return;
   LBL=[];FXSEEN=new Set();
-  if(view3d){draw3d();$('#clock').textContent=fmt(T);$('#hl').style.display=opt.height?'block':'none';drawTL();updPanels();renderBar();drawMini();fig.style.setProperty('--safeb',safeB()+'px');recFrame();return}
+  if(view3d){draw3d();drawFightInfo(true);$('#clock').textContent=fmt(T);$('#hl').style.display=opt.height?'block':'none';drawTL();updPanels();renderBar();drawMini();fig.style.setProperty('--safeb',safeB()+'px');recFrame();return}
   const W=cv.clientWidth,H=cv.clientHeight,dpr=devicePixelRatio||1;
   if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
   cx.setTransform(dpr,0,0,dpr,0,0);cx.fillStyle=C.bg;cx.fillRect(0,0,W,H);
@@ -614,6 +672,7 @@ function draw(){
     cx.globalAlpha=1}
   drawCasts(R);
   };withSpot(ents2);
+  drawFightInfo(false);
   $('#clock').textContent=fmt(T);$('#hl').style.display=opt.height?'block':'none';
   drawTL();updPanels();renderBar();drawMini();fig.style.setProperty('--safeb',safeB()+'px');recFrame();
 }
@@ -687,7 +746,7 @@ function drawTL(){
 
 let lastRoster='',lastFeed='',feedF='all';
 function updPanels(){
-  renderScore();
+  renderScore();renderKillFeed();renderHud();
   const fk=Math.floor(T/200)+':'+(sel?sel.id:'')+':'+$('#shots').value+':'+feedF;
   if(fk!==lastFeed){lastFeed=fk;
     const src=sel?D.hits.filter(h=>h.t<=T&&h.t>T-15000&&((feedF!=='in'&&h.own===sel)||(feedF!=='out'&&h.d===sel&&h.own!==sel))):D.hits.filter(h=>h.t<=T&&h.t>T-4000&&teams[h.own.t]==='us'&&!MISS.has(h.r));
@@ -731,35 +790,91 @@ function skillTable(a){
   return `<p class="lab" style="margin-top:12px;font-size:15px">Skills used so far</p><table id="sk"><thead><tr><th></th><th>Skill</th><th class="n">Hits</th><th class="n">Dmg</th></tr></thead><tbody>${L.map(r=>`<tr><td>${iconHTML(r.sk)}</td><td><span class="sn" title="${esc(skName(r.sk))}">${esc(skName(r.sk))}</span></td><td class="n">${r.n}${r.miss?` <span style="color:var(--mute)">+${r.miss} miss</span>`:''}${r.cast?` <span style="color:var(--mute)">${r.cast} cast</span>`:''}</td><td class="n">${fmtN(r.v)}</td></tr>`).join('')}</tbody></table>`;
 }
 function setup(){
-  buildScore();
+  buildScore();buildHud();
+  try{if(!localStorage.getItem('gw2r_helpseen')){localStorage.setItem('gw2r_helpseen','1');setTimeout(()=>alertBox('New here? Press H (or the ? button) to see all controls.'),1500)}}catch(e){}
   const sq=P.filter(a=>a.sq),en=P.filter(a=>teams[a.t]==='ea'||teams[a.t]==='eb');
   $('#ttl').innerHTML=`<span id="ttlm">Map ${D.mapid}</span>: fight replay <span class="credit tcred" title="Free fan project, not affiliated with ArenaNet or NCSoft. Guild Wars 2 © ArenaNet, LLC.">made by Ranelle</span><small>${esc(D.file)} · ${fmt(D.dur)} long · recorded by ${esc(D.pov)}</small>`;
   $('#kpis').innerHTML=[[sq.length,'squad'],[en.length,'enemy players seen'],[en.reduce((v,a)=>v+a.deaths,0),'enemy deaths'],[sq.reduce((v,a)=>v+a.deaths,0),'squad deaths'],[D.hits.filter(h=>!MISS.has(h.r)).length,'skill hits'],[D.missiles.length,'projectiles']].map(([v,l])=>`<div class="kpi"><b>${v}</b><span>${l}</span></div>`).join('');
   {const c=D.mainCmd||cmdManual;if(c)$('#kpis').insertAdjacentHTML('beforeend',`<div class="kpi"><span class="ctag"></span><b style="font-size:15px">${esc(c.n)}</b><span>commander</span></div>`)}
   const ts=Object.keys(teams);
-  $('#legend').innerHTML=`<details open><summary>Legend</summary>`+ts.map(t=>`<div><i style="border-color:${teamCol(+t)};border-radius:${teams[t]==='us'?'50%':'3px'}"></i>${teamName(t)}${wvwName(+t)?' · '+wvwName(+t):''} (${P.filter(a=>String(a.t)===t).length})</div>`).join('')+`<div class="lg">● circle = your side · ■ square = enemy<br>icon = class · thick ring = your squad<br>bar under player = health (white = barrier)<br>pulsing amber ring = downed<br>white dot + tail = projectile · line = hit</div></details>`;
+  $('#legend').innerHTML=`<details><summary>Legend</summary>`+ts.map(t=>`<div><i style="border-color:${teamCol(+t)};border-radius:${teams[t]==='us'?'50%':'3px'}"></i>${teamName(t)}${wvwName(+t)?' · '+wvwName(+t):''} (${P.filter(a=>String(a.t)===t).length})</div>`).join('')+`<div class="lg">● circle = your side · ■ square = enemy<br>icon = class · thick ring = your squad<br>bar under player = health (white = barrier)<br>pulsing amber ring = downed<br>white dot + tail = projectile · line = hit</div></details>`;
   $('#hbar').style.background=`linear-gradient(90deg,${hcol(hmin)},${hcol((hmin+hmax)/2)},${hcol(hmax)})`;$('#hlt').textContent=`Height: ${Math.round(hmin)} → ${Math.round(hmax)}`;
   $('#enemies').innerHTML=ts.filter(t=>teams[t]!=='us').map(t=>{const L=P.filter(a=>String(a.t)===t);if(!L.length)return '';const c={};L.forEach(a=>c[a.sp]=(c[a.sp]||0)+1);const top=Object.entries(c).sort((a,b)=>b[1]-a[1]),m=top[0][1];
     return `<p class="lab" style="color:${teamCol(+t)}">${teamName(t)}: ${L.length} players, ${L.reduce((v,a)=>v+a.deaths,0)} died</p><div class="bars">${top.map(([k,v])=>`<div><span>${esc(k)}</span><em style="width:${v/m*140}px;background:${teamCol(+t)}"></em>${v}</div>`).join('')}</div>`}).join('')+'<p class="note">Enemy names are hidden by the game; only specialisation is logged.</p>';
 }
 
 /* ---------- loading ---------- */
+// ---------- live fight info on the map: big hits, downs/kills, spikes ----------
+function fiPos(a,t,lift,is3d){const s=sample(a,t);if(!s)return null;if(is3d){const p=P3(s[1],s[3]+lift,s[2]);return p?[p[0],p[1],p[2]]:null}const q=W2S(s[1],s[2]);return [q[0],q[1]-lift*Math.min(1,cam.z*6),0]}
+function drawFightInfo(is3d){
+  if(!D||!opt.fightinfo)return;const W=cv.clientWidth,H=cv.clientHeight,on=p=>p&&p[0]>-60&&p[0]<W+60&&p[1]>-60&&p[1]<H+60;
+  cx.save();cx.textAlign='center';cx.textBaseline='middle';cx.lineJoin='round';
+  // spikes: damage a player took in the last 2 s
+  const Hh=D.hits,dmg=new Map();for(let i=lowerBound(Hh,T-2000);i<Hh.length&&Hh[i].t<=T;i++){const h=Hh[i];if(!h.d||!h.d.p||MISS.has(h.r)||!(h.v>0))continue;dmg.set(h.d,(dmg.get(h.d)||0)+h.v)}
+  const pulse=.5+.5*Math.sin(performance.now()/120);
+  for(const [a,v] of dmg){if(v<opt.spikeMin||skipA(a))continue;const st=state(a,T);if(st==='dead')continue;const p=fiPos(a,T,is3d?140:0,is3d);if(!on(p))continue;
+    const R=is3d?Math.max(10,Math.min(26,c3.F*90/p[2])):Math.max(10,Math.min(22,140*cam.z));const us=isUs(a);
+    cx.globalAlpha=.55+.45*pulse;cx.strokeStyle=us?'#ff4d4d':'#ffb347';cx.lineWidth=3;cx.beginPath();cx.arc(p[0],is3d?p[1]+R*.6:p[1],R+6+pulse*4,0,7);cx.stroke();
+    cx.globalAlpha=1;cx.font='800 13px Bahnschrift,"Arial Narrow",sans-serif';const tx=`−${kfmt(v)}`;cx.lineWidth=4;cx.strokeStyle='#0b0f12';cx.strokeText(tx,p[0],p[1]-R-14);cx.fillStyle=us?'#ff6b6b':'#ffc266';cx.fillText(tx,p[0],p[1]-R-14)}
+  // downs and kills where they happened, fading over 6 s
+  if(SCORE)for(let i=SCORE.length-1;i>=0;i--){const e=SCORE[i];if(e.t>T)continue;if(e.t<T-6000)break;const a=e.a;if(!a||skipA(a))continue;const p=fiPos(a,e.t,is3d?60:0,is3d);if(!on(p))continue;
+    const age=(T-e.t)/6000,k=e.k==='k',col=e.by!=null?teamCol(e.by):'#9aa4ad';cx.globalAlpha=Math.max(0,1-age);
+    const r=k?13:11;cx.fillStyle='#0b0f12d0';cx.beginPath();cx.arc(p[0],p[1],r,0,7);cx.fill();cx.lineWidth=2.5;cx.strokeStyle=col;cx.stroke();
+    cx.fillStyle=k?'#ff5f5a':'#f0b43c';cx.font='800 14px "Segoe UI",system-ui,sans-serif';cx.fillText(k?'✖':'▼',p[0],p[1]+1);
+}
+  // floating numbers for big hits (last 1.1 s), biggest first
+  if(is3d||cam.z>=.05){const L=[];for(let i=lowerBound(Hh,T-1100);i<Hh.length&&Hh[i].t<=T;i++){const h=Hh[i];if(!h.d||MISS.has(h.r)||!(h.v>=opt.ctMin))continue;L.push(h)}
+    L.sort((x,y)=>y.v-x.v);let n=0;for(const h of L){if(n>=12)break;if(skipA(h.d))continue;const p=fiPos(h.d,h.t,is3d?190:0,is3d);if(!on(p))continue;n++;
+      const age=(T-h.t)/1100,y=p[1]-22-age*30,inc=isUs(h.d),big=h.v>=opt.ctMin*3;cx.globalAlpha=Math.max(0,1-age*age);
+      cx.font=`800 ${big?17:13}px Bahnschrift,"Arial Narrow",sans-serif`;const tx=kfmt(h.v)+(h.r===1?'!':'');const jx=((h.t*7)%23)-11;
+      cx.lineWidth=4;cx.strokeStyle='#0b0f12';cx.strokeText(tx,p[0]+jx,y);cx.fillStyle=inc?'#ff7a7a':(h.r===1?'#ffe066':'#ffffff');cx.fillText(tx,p[0]+jx,y)}}
+  cx.restore();
+}
+// ---------- kill feed ----------
+let lastFeedK='';
+function renderKillFeed(){
+  const el=$('#kfeed');if(!el)return;if(!D||!opt.killfeed||!SCORE){el.hidden=true;lastFeedK='';return}
+  const L=[];for(let i=SCORE.length-1;i>=0&&L.length<6;i--){const e=SCORE[i];if(e.t>T)continue;if(e.t<T-15000)break;L.push(e)}
+  const key=L.map(e=>e.t+e.k).join('|')+':'+Math.floor(T/1000);if(key===lastFeedK)return;lastFeedK=key;el.hidden=!L.length;
+  const ico=a=>{const im=a&&classIcon(a);return im&&im.src?`<img src="${esc(im.src)}" alt="">`:''};
+  const who=(a,side)=>a?`<span style="color:${teamCol(a.t)}">${ico(a)}${esc(dn(a))}</span>`:side!=null?`<span style="color:${teamCol(side)}">${esc(wvwName(side)||teamName(side))}</span>`:'<span class="note" title="arcdps only records damage your side deals or takes">someone not in log</span>';
+  el.innerHTML=L.reverse().map(e=>{const age=(T-e.t)/15000;return `<div class="kf" data-t="${e.t}" style="opacity:${(1-age*.7).toFixed(2)}">${who(e.who,e.by)} <b class="${e.k==='k'?'kk':'kd'}">${e.k==='k'?'✖ killed':'▼ downed'}</b> ${who(e.a,e.vic)}${e.sk?` <small>${iconHTML(e.sk)}${esc(skName(e.sk))}</small>`:''}</div>`}).join('');
+}
+// ---------- in-game style squad frames ----------
+let HUD=null;
+function buildHud(){
+  const el=$('#sqhud');if(!el)return;HUD=null;el.innerHTML='';if(!D)return;
+  const sq=P.filter(a=>a.sq);if(!sq.length)return;const groups={};for(const a of sq)(groups[a.g||0]=groups[a.g||0]||[]).push(a);
+  const ico=a=>{const im=classIcon(a);return im&&im.src?`<img src="${esc(im.src)}" alt="">`:'<span class="ph"></span>'};
+  el.innerHTML=`<div class="hh"><b>Squad</b><span class="note">${sq.length}</span><span style="flex:1"></span><button class="hx" title="Hide squad frames (Layers → Squad frames brings them back)">×</button></div><div class="hg">`+
+    Object.keys(groups).sort((x,y)=>x-y).map(g=>`<div class="grp"><div class="gl">${+g?'Group '+g:'No group'}</div>`+groups[g].sort((x,y)=>dn(x).localeCompare(dn(y))).map(a=>`<div class="fr" data-id="${a.id}">${ico(a)}<span class="nm">${esc(dn(a))}</span><span class="bar"><i class="hp"></i><i class="br"></i></span><span class="pp"><i class="st" title="Stability"></i><i class="ae" title="Aegis"></i></span></div>`).join('')+'</div>').join('')+'</div>';
+  HUD={rows:[...el.querySelectorAll('.fr')].map(r=>({r,a:A.find(x=>x.id===+r.dataset.id),hp:r.querySelector('.hp'),br:r.querySelector('.br'),st:r.querySelector('.st'),ae:r.querySelector('.ae'),last:''}))};
+}
+function renderHud(){
+  const el=$('#sqhud');if(!el)return;if(!D||!opt.hud||!HUD){el.hidden=true;return}el.hidden=false;
+  el.style.left=((panelW()||0)+12)+'px';
+  const cmd=cmdAt(T);
+  for(const o of HUD.rows){const a=o.a;if(!a)continue;const st=state(a,T),hp=st==='dead'?0:Math.max(0,Math.min(100,hpAt(a,T))),br=Math.max(0,Math.min(100,barAt(a,T)));
+    const stab=boonAt(a,1122,T)>0,aeg=boonAt(a,743,T)>0,k=[st,Math.round(hp),Math.round(br),stab,aeg,a===sel,a===cmd,!!sample(a,T)].join();if(k===o.last)continue;o.last=k;
+    o.r.className='fr '+st+(a===sel?' sel':'')+(a===cmd?' cmd':'')+(sample(a,T)?'':' away');o.hp.style.width=hp+'%';o.br.style.width=Math.min(100-hp,br)+'%';o.st.hidden=!stab;o.ae.hidden=!aeg}
+}
+// ---------- cleaner screen ----------
+function setCinema(on){document.body.classList.toggle('cinema',on);if(on)alertBox('Interface hidden · press U to bring it back');draw()}
 let LASTLOG=null;
 // scoreboard: every down and death, credited to the side that landed the downing hit / killing blow
 let SCORE=[],lastScore='';
 function buildScore(){
   SCORE=[];lastScore='';if(!D)return;const H=D.hits;
-  const lb=t=>{let lo=0,hi=H.length;while(lo<hi){const m=(lo+hi)>>1;if(H[m].t<t)lo=m+1;else hi=m}return lo};
-  // per target, its hits in time order (much faster than scanning every hit for every event)
   const byT=new Map();for(const h of H){if(!h.d||!h.own||MISS.has(h.r))continue;let L=byT.get(h.d);if(!L)byT.set(h.d,L=[]);L.push(h)}
-  const credit=(a,t0,t1)=>{const L=byT.get(a);if(!L)return null;const dmg=new Map();let lastSide=null;
-    for(const h of L){if(h.t<t0)continue;if(h.t>t1)break;if(h.own.t===a.t)continue;const w=h.r===8||h.r===9?1e9:Math.max(1,h.v||0);dmg.set(h.own.t,(dmg.get(h.own.t)||0)+w);lastSide=h.own.t}
-    let best=null,bv=0;for(const [k,v] of dmg)if(v>bv){bv=v;best=k}return best??lastSide};
+  const credit=(a,t0,t1)=>{const L=byT.get(a);if(!L)return {by:null};const dmg=new Map(),pd=new Map();let lastSide=null,big=null;
+    for(const h of L){if(h.t<t0)continue;if(h.t>t1)break;if(h.own.t===a.t)continue;const w=h.r===8||h.r===9?1e9:Math.max(1,h.v||0);dmg.set(h.own.t,(dmg.get(h.own.t)||0)+w);pd.set(h.own,(pd.get(h.own)||0)+w);lastSide=h.own.t;if(!big||(h.v||0)>(big.v||0))big=h}
+    let best=null,bv=0;for(const [k,v] of dmg)if(v>bv){bv=v;best=k}best=best??lastSide;let who=null,wv=0;for(const [k,v] of pd)if(k.t===best&&v>wv){wv=v;who=k}
+    return {by:best,who:who&&who.p?who:null,sk:big?big.sk:null}};
   for(const a of P){let downAt=null;
     for(const e of a.ev){const t=e[0];
-      if(e[1]==='down'){downAt=t;SCORE.push({t,k:'d',by:credit(a,t-3000,t+300),vic:a.t})}
+      if(e[1]==='down'){downAt=t;SCORE.push({t,k:'d',a,vic:a.t,...credit(a,t-3000,t+300)})}
       else if(e[1]==='up')downAt=null;
-      else if(e[1]==='dead'){const from=downAt!==null&&t-downAt<90000?downAt-3000:t-3000;SCORE.push({t,k:'k',by:credit(a,from,t+300),vic:a.t});downAt=null}}}
+      else if(e[1]==='dead'){const from=downAt!==null&&t-downAt<90000?downAt-3000:t-3000;SCORE.push({t,k:'k',a,vic:a.t,...credit(a,from,t+300)});downAt=null}}}
   SCORE.sort((x,y)=>x.t-y.t);
 }
 function renderScore(){
@@ -778,19 +893,22 @@ function renderScore(){
 let EVE=[],EVEcur=-1;
 const mapLabel=id=>MAPNAMES[id]||(packFor(id)||{}).name||('Map '+id);
 function logWhen(name,f){const m=/(\d{4})(\d{2})(\d{2})-(\d{2})(\d{2})(\d{2})/.exec(name||'');return m?new Date(+m[1],m[2]-1,+m[3],+m[4],+m[5],+m[6]):new Date(f&&f.lastModified||0)}
+function sameBytes(a,b){if(a.byteLength!==b.byteLength)return false;const x=new Uint8Array(a),y=new Uint8Array(b);for(let i=0;i<x.length;i++)if(x[i]!==y[i])return false;return true}
 async function addToEvening(files,openWhich){
-  let added=[];for(const f of files){if(!/\.(zevtc|evtc|zip)$/i.test(f.name))continue;let e=EVE.find(x=>x.name===f.name);if(!e){e={name:f.name,ab:await f.arrayBuffer(),when:logWhen(f.name,f),st:null};EVE.push(e)}added.push(e)}
+  let added=[];for(const f of files){if(!/\.(zevtc|evtc|zip)$/i.test(f.name))continue;const ab=await f.arrayBuffer();let e=EVE.find(x=>x.name===f.name&&sameBytes(x.ab,ab));if(!e){e={name:f.name,ab,when:logWhen(f.name,f),st:null};EVE.push(e)}added.push(e)}
   EVE.sort((a,b)=>a.when-b.when);renderEve();
   if(openWhich&&added.length){const e=openWhich==='last'?added[added.length-1]:added.reduce((a,b)=>a.when<=b.when?a:b);await openEve(EVE.indexOf(e))}
   if(EVE.length>1&&added.length>1)alertBox(`${EVE.length} fights in this evening's list. Use Fights, ◀ ▶ or Page Up / Page Down to switch.`);
   scanEve();
 }
-async function openEve(i){const e=EVE[i];if(!e)return;EVEcur=i;renderEve();$('#evep').hidden=true;await openFile(new File([e.ab],e.name))}
+async function openEve(i){const e=EVE[i];if(!e)return false;$('#evep').hidden=true;const ok=await openFile(new File([e.ab],e.name),e);
+  if(!ok){const k=EVE.indexOf(e);if(k>=0)EVE.splice(k,1);renderEve();alertBox(e.name+' is not a readable log, so it was taken out of the fight list.')}return ok}
 let eveScanning=false;
 async function scanEve(){if(eveScanning)return;eveScanning=true;
   try{for(const e of EVE){if(e.st)continue;try{const Dx=parse(await unzip(e.ab.slice(0)));Dx.file=e.name;const st=withLog(Dx,fightStats);e.st={map:Dx.mapid,dur:st.dur,squad:st.squad,enemies:st.enemies,kills:st.kills,deaths:st.deaths}}catch(x){e.st={err:'unreadable'}}renderEve();await new Promise(r=>setTimeout(r,0))}}
   finally{eveScanning=false}}
 function renderEve(){
+  EVEcur=EVEopen?EVE.indexOf(EVEopen):-1;
   const n=EVE.length;$('#evnav').hidden=n<2;$('#evebtn').textContent=n>1?`Fights ${EVEcur+1}/${n}`:'Fights';$('#evcount').textContent=n?`(${n})`:'';
   $('#evprev').disabled=EVEcur<=0;$('#evnext').disabled=EVEcur<0||EVEcur>=n-1;
   const mb=EVE.reduce((v,e)=>v+e.ab.byteLength,0)*1.37/1e6;$('#evsave').textContent=`Save evening as one file (~${Math.round(mb+3)} MB)`;
@@ -815,7 +933,7 @@ async function shareReplay(all){
       if(pk.img&&/^maps\//.test(pk.img))js=js.split("'"+pk.img+"'").join("'data:image/jpeg;base64,"+await inl(pk.img)+"'")}
     const b64=ab=>{const u8=new Uint8Array(ab);let bin='';for(let i=0;i<u8.length;i+=0x8000)bin+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));return btoa(bin)};
     const st={t:T,v3:view3d,c3:{tx:c3.tx,ty:c3.ty,tz:c3.tz,yaw:c3.yaw,pitch:c3.pitch,dist:c3.dist},cam:{x:cam.x,y:cam.y,z:cam.z},sel:sel?A.indexOf(sel):-1};
-    const emb=all?{logs:EVE.map(e=>({name:e.name,b64:b64(e.ab),st:e.st})),cur:Math.max(0,EVEcur),state:st}:{name:LASTLOG.name,b64:b64(LASTLOG.ab),state:st};
+    const emb=all?{logs:EVE.map(e=>({name:e.name,b64:b64(e.ab),st:e.st})),cur:Math.max(0,EVE.indexOf(EVEopen)),state:st}:{name:LASTLOG.name,b64:b64(LASTLOG.ab),state:st};
     let head=window.__SRC0||'';head=head.replace(/<\/body>\s*<\/html>\s*$/,'');
     const html='<!DOCTYPE html>\n'+head+'\n<script id="embed">window.__EMBED='+JSON.stringify(emb)+'<'+'/script>\n<script id="app">'+js+'<'+'/script>\n</body></html>';
     const blob=new Blob([html],{type:'text/html'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);
@@ -828,26 +946,34 @@ async function shareReplay(all){
 async function openEmbedded(){
   const E=window.__EMBED;if(!E)return;const dec=b=>{const bin=atob(b),u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);return u8.buffer};
   const logs=E.logs||[{name:E.name,b64:E.b64,st:null}];
-  EVE=logs.map(l=>({name:l.name,ab:dec(l.b64),when:logWhen(l.name),st:l.st||null}));EVE.sort((a,b)=>a.when-b.when);
-  const cur=E.logs?EVE.findIndex(e=>e.name===logs[E.cur||0].name):0;await openEve(Math.max(0,cur));
+  const ents=logs.map(l=>({name:l.name,ab:dec(l.b64),when:logWhen(l.name),st:l.st||null}));const want=ents[E.logs?(E.cur||0):0]||ents[0];
+  EVE=ents.slice().sort((a,b)=>a.when-b.when);await openEve(Math.max(0,EVE.indexOf(want)));
   const s=E.state||{};if(!D)return;
   if(s.cam)Object.assign(cam,s.cam);if(typeof s.t==='number')T=s.t;if(s.sel>=0&&A[s.sel])sel=A[s.sel];
   if(s.v3){$('#v3').click();await new Promise(r=>setTimeout(r,300));if(s.c3)Object.assign(c3,s.c3)}
   draw();alertBox(EVE.length>1?`Shared evening: ${EVE.length} fights · use Fights or ◀ ▶ to switch, space to play.`:'Shared replay of '+EVE[0].name+' · press space to play. You can still open your own logs here.');
   scanEve();
 }
-async function openFile(f){
+// each successful open gets a new number; late async results for an older fight are dropped
+let LOADGEN=0,EVEopen=null;
+async function openFile(f,entry){
   $('#err').textContent='';$('#status').textContent='Reading '+f.name+'…';
+  let nd,raw;
   try{
     playing=false;$('#play').textContent='▶ Play';
-    const ab=await f.arrayBuffer();LASTLOG={name:f.name,ab:ab.slice(0)};const u8=await unzip(ab);$('#status').textContent='Parsing '+(u8.length/1e6).toFixed(1)+' MB of events…';
+    const ab=await f.arrayBuffer();raw=ab.slice(0);const u8=await unzip(ab);$('#status').textContent='Parsing '+(u8.length/1e6).toFixed(1)+' MB of events…';
     await new Promise(r=>setTimeout(r,20));
-    D=parse(u8);D.file=f.name;CMP=null;SPOT.clear();renderSpot();c3.init=false;view3d=false;$('#v3').setAttribute('aria-pressed','false');$('#gl').hidden=true;fig.classList.remove('d3');GL.imported=null;GL.tex=null;GL.texState='none';GL.texSrc=null;tour=null;cmdManual=null;A=D.agents;sel=null;T=0;MI=null;objs=[];flip=true;flipRaw(D);SK={};lastRoster=lastFeed='';
-    if(!A.some(a=>a.p))throw new Error('No player positions in this log');
+    nd=parse(u8);nd.file=f.name;
+    if(!nd.agents.some(a=>a.p))throw new Error('No player positions in this log');
+  }catch(e){$('#err').textContent='Could not read '+f.name+': '+(e.message||e)+(D?' · the fight that was open stays open.':'');$('#status').textContent='';return false}
+  try{
+    const gen=++LOADGEN;
+    D=nd;LASTLOG={name:f.name,ab:raw};CMP=null;SPOT.clear();renderSpot();c3.init=false;view3d=false;$('#v3').setAttribute('aria-pressed','false');$('#gl').hidden=true;fig.classList.remove('d3');GL.imported=null;GL.tex=null;GL.texState='none';GL.texSrc=null;tour=null;cmdManual=null;A=D.agents;sel=null;T=0;MI=null;objs=[];flip=true;flipRaw(D);SK={};lastRoster=lastFeed='';
     prep();setup();loadNotes();tab='live';renderTab();$('#drop').style.display='none';$('#browser').hidden=true;T=D.t0=Math.max(0,Math.min(...P.map(a=>a.tr[0][0])));fit();draw();
-    loadMap(D.mapid);loadSkills();loadClassIcons();loadRealBld(D.mapid);
-    {const ei=EVE.findIndex(x=>x.name===f.name);if(ei>=0){EVEcur=ei;renderEve()}}
-  }catch(e){$('#err').textContent='Could not read this log: '+(e.message||e);$('#status').textContent=''}
+    loadMap(D.mapid,gen);loadSkills();loadClassIcons();loadRealBld(D.mapid,gen);
+    EVEopen=entry||EVE.find(x=>x.name===f.name&&x.ab.byteLength===raw.byteLength)||null;renderEve();
+    $('#status').textContent='';return true;
+  }catch(e){$('#err').textContent='Could not show this log: '+(e.message||e);$('#status').textContent='';return false}
 }
 $('#file').onchange=e=>{const F=[...e.target.files];if(F.length)addToEvening(F,F.length>1?'first':'last');e.target.value=''};
 $('#evadd').onchange=e=>{const F=[...e.target.files];if(F.length)addToEvening(F,null);e.target.value=''};
@@ -855,11 +981,20 @@ $('#evebtn').onclick=()=>{renderEve();$('#evep').hidden=!$('#evep').hidden};$('#
 $('#evprev').onclick=()=>openEve(EVEcur-1);$('#evnext').onclick=()=>openEve(EVEcur+1);
 $('#evlist').addEventListener('click',e=>{const tr=e.target.closest('tr[data-i]');if(tr)openEve(+tr.dataset.i)});
 $('#evsave').onclick=()=>shareReplay(true);
-$('#evclear').onclick=()=>{const c=EVE[EVEcur];EVE=c?[c]:[];EVEcur=c?0:-1;renderEve();alertBox('Fight list cleared; the open fight stays.')};
+$('#evclear').onclick=()=>{const c=EVEopen;EVE=c?[c]:[];renderEve();alertBox('Fight list cleared; the open fight stays.')};
 document.addEventListener('keydown',e=>{if(EVE.length<2||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;if(e.key==='PageDown'&&EVEcur<EVE.length-1){openEve(EVEcur+1);e.preventDefault()}else if(e.key==='PageUp'&&EVEcur>0){openEve(EVEcur-1);e.preventDefault()}});
 $('#share').onclick=()=>shareReplay(false);
 const setScore=on=>{opt.score=on;const cb=document.querySelector('input[data-t="score"]');if(cb)cb.checked=on;lastScore='';renderScore()};
 $('#score').addEventListener('click',e=>{if(e.target.closest('.schide'))setScore(false)});$('#scoreShow').onclick=()=>setScore(true);
+for(const id of ['#kfeed','#sqhud'])for(const ev of ['pointerdown','mousedown','dblclick','wheel'])$(id).addEventListener(ev,e=>e.stopPropagation());
+$('#kfeed').addEventListener('click',e=>{const r=e.target.closest('.kf');if(r){jump(Math.max(0,+r.dataset.t-3000));draw()}});
+$('#sqhud').addEventListener('click',e=>{if(e.target.closest('.hx')){opt.hud=false;const cb=document.querySelector('input[data-t="hud"]');if(cb)cb.checked=false;renderHud();return}const r=e.target.closest('.fr');if(r){const a=A.find(x=>x.id===+r.dataset.id);sel=sel===a?null:a;lastBar='';draw()}});
+const helpOpen=on=>{$('#help').hidden=!on;if(on)try{localStorage.setItem('gw2r_helpseen','1')}catch(e){}};
+$('#helpBtn').onclick=()=>helpOpen(true);$('#helpClose').onclick=()=>helpOpen(false);$('#help').addEventListener('click',e=>{if(e.target.id==='help')helpOpen(false)});
+document.addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)||e.ctrlKey||e.altKey||e.metaKey)return;if(e.key==='h'||e.key==='H'||e.key==='?'){helpOpen($('#help').hidden);e.preventDefault()}else if(e.key==='Escape'&&!$('#help').hidden){helpOpen(false);e.preventDefault()}});
+$('#cinemaBtn').onclick=()=>{$('#layers').open=false;setCinema(true)};
+document.addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)||e.ctrlKey||e.altKey||e.metaKey)return;if(e.key==='u'||e.key==='U'){setCinema(!document.body.classList.contains('cinema'));e.preventDefault()}});
+document.addEventListener('pointerdown',e=>{const L=$('#layers');if(L&&L.open&&!L.contains(e.target))L.open=false;const ep=$('#evep');if(ep&&!ep.hidden&&!ep.contains(e.target)&&!e.target.closest('#evnav'))ep.hidden=true},true);
 for(const id of ['#score','#scoreShow'])for(const ev of ['pointerdown','mousedown','dblclick','wheel'])$(id).addEventListener(ev,e=>e.stopPropagation());
 if(window.__EMBED)setTimeout(openEmbedded,60);
 const drop=$('#drop');
@@ -1883,17 +2018,17 @@ const packKey=id=>MAPALIAS[+id]||Object.keys(MAPPACK).find(k=>MAPPACK[k].ids.inc
 const packFor=id=>{const k=packKey(id);return k?MAPPACK[k]:undefined};
 function mapByName(id,name){if(packKey(id))return null;const k=packByName(name);if(k){MAPALIAS[+id]=k;console.info('map',id,name,'→ using',k,'data');if(D&&D.mapid===+id)loadRealBld(+id)}return k}
 let MAPIMG=null;
-async function loadRealBld(mapid){
+async function loadRealBld(mapid,gen=LOADGEN){
+  const stale=()=>gen!==LOADGEN||!D||D.mapid!==mapid;
   RB=null;RB2D=null;RBGL.mesh=null;RT=null;MAPIMG=null;const pk=packFor(mapid);if(!pk||typeof DecompressionStream==='undefined')return;
-  try{await loadRealTrn(pk.ground);
-    MAPIMG=await new Promise(res=>{const im=new Image();im.onload=()=>res({im,rect:pk.rect});im.onerror=()=>res(null);im.src=pk.img});
+  try{const rt=await loadRealTrn(pk.ground);if(stale())return;RT=rt;
+    const img=await new Promise(res=>{const im=new Image();im.onload=()=>res({im,rect:pk.rect});im.onerror=()=>res(null);im.src=pk.img});if(stale())return;MAPIMG=img;
     RB={mid:mapid,nv:0,ni:0,nA:0,P:new Float32Array(0),I:new Uint32Array(0),note:pk.name+': ground, map picture, buildings and walls from the game files.'};
     if(VE!==1){c3.ty=c3.ty/VE;VE=1;const ve=$('#ve');if(ve)ve.value='1'}
     if(rtOn())glTerrainFromRT();updMapNote();
-    {const mn=$('#mapnote');if(mn&&!mn.textContent.includes('game files'))mn.textContent+=' '+RB.note}
     for(const o of objs)o.rbTop=undefined;if(!playing)draw();
-    try{const pr=await loadProps(packKey(mapid));if(pr&&RB&&RB.mid===mapid){Object.assign(RB,pr);RB.hidden=propHiddenLoad(pr.key);RB.Iout=null;RBGL.mesh=null;rbCompose()}}catch(e){console.warn('map props',e)}
-  }catch(e){console.warn('map pack',e);RB=null;RT=null}
+    const myRB=RB;try{const pr=await loadProps(packKey(mapid));if(pr&&!stale()&&RB===myRB){Object.assign(RB,pr);RB.hidden=propHiddenLoad(pr.key);RB.Iout=null;RBGL.mesh=null;rbCompose()}}catch(e){console.warn('map props',e)}
+  }catch(e){console.warn('map pack',e);if(!stale()){RB=null;RT=null}}
 }
 const rbOn=()=>!!(RB&&D&&RB.mid===D.mapid);
 // the map's real ground: a height grid from the same map file (columns go east, rows go from north to south in the map's own axis)
@@ -1905,11 +2040,11 @@ async function packBytes(src){
   return Uint8Array.from(atob(src),c=>c.charCodeAt(0));
 }
 async function loadRealTrn(b64){
-  RT=null;if(!b64)return;
+  if(!b64)return null;
   const bin=await packBytes(b64);
   const buf=await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
   const dv=new DataView(buf),W=dv.getUint32(8,true),H=dv.getUint32(12,true),x0=dv.getFloat32(16,true),y0=dv.getFloat32(20,true),dx=dv.getFloat32(24,true),dy=dv.getFloat32(28,true);
-  RT={W,H,x0,y0,dx,dy,h:new Int16Array(buf.slice(32,32+W*H*2))};
+  return {W,H,x0,y0,dx,dy,h:new Int16Array(buf.slice(32,32+W*H*2))};
 }
 const rtOn=()=>!!(RT&&rbOn()&&GL.ok);
 // ground grid in replay coordinates, rows going south, in the layout groundAt() expects
@@ -2563,7 +2698,7 @@ document.addEventListener('keydown',e=>{if(!D||e.target.tagName==='SELECT'||e.ta
     if(k==='q')c3.yaw+=.08;if(k==='e')c3.yaw-=.08;const g=groundAt(c3.tx,c3.tz);if(g!==null)c3.ty+=(g*VE-c3.ty)*.5;if(!playing)draw();return}if(e.code==='Space'){e.preventDefault();togglePlay()}if(e.key==='ArrowRight'){T=Math.min(D.dur,T+5000);draw()}if(e.key==='ArrowLeft'){T=Math.max(0,T-5000);draw()}if(e.key==='.'){T=Math.min(D.dur,T+200);draw()}if(e.key===','){T=Math.max(0,T-200);draw()}});
 function loop(now){if(!playing)return;T+=(now-last)*+$('#speed').value;last=now;tourTick();if(T>=D.dur){T=D.dur;playing=false;$('#play').textContent='▶ Play';tour=null;stopRec()}draw();requestAnimationFrame(loop)}
 new ResizeObserver(()=>draw()).observe(fig);
-window.__app={get D(){return D},mapByName:(i,n)=>mapByName(i,n),get SCORE(){return SCORE},get opt(){return opt},rbCompose:()=>rbCompose(),propPick:(x,y)=>propPick(x,y),get PN(){return PROFNAMES},get PD(){return PROFDATA},get SKm(){return SK},buildUses:()=>{D.minionsOf=null;buildUses()},get SKS(){return SKS},mPos:(m,t)=>mPos(m,t),get NOTES(){return NOTES},get FOLDER(){return FOLDER},get CMP(){return CMP},get GL(){return GL},get T(){return T},get tour(){return tour},get AN(){return AN},get D(){return D},draw:()=>draw(),jump:t=>jump(t),pick:id=>{sel=A.find(a=>a.id===id);lastBar='';draw()},get sel(){return sel},cam:()=>cam,get hitsOpen(){return hitsOpen},get objs(){return objs},c3:()=>c3,get BLD(){return BLD},loadRB:id=>loadRealBld(id),get RB(){return RB},get RB2D(){return RB2D},rbOn:()=>rbOn(),get VE(){return VE},groundAt:(x,y)=>groundNear(x,y)};
+window.__app={get D(){return D},bumpGen:()=>++LOADGEN,get LOADGEN(){return LOADGEN},loadMapT:(i,g)=>loadMap(i,g),get MI(){return MI},mapByName:(i,n)=>mapByName(i,n),get SCORE(){return SCORE},get opt(){return opt},rbCompose:()=>rbCompose(),propPick:(x,y)=>propPick(x,y),get PN(){return PROFNAMES},get PD(){return PROFDATA},get SKm(){return SK},buildUses:()=>{D.minionsOf=null;buildUses()},get SKS(){return SKS},mPos:(m,t)=>mPos(m,t),get NOTES(){return NOTES},get FOLDER(){return FOLDER},get CMP(){return CMP},get GL(){return GL},get T(){return T},get tour(){return tour},get AN(){return AN},get D(){return D},draw:()=>draw(),jump:t=>jump(t),pick:id=>{sel=A.find(a=>a.id===id);lastBar='';draw()},get sel(){return sel},cam:()=>cam,get hitsOpen(){return hitsOpen},get objs(){return objs},c3:()=>c3,get BLD(){return BLD},loadRB:id=>loadRealBld(id),get RB(){return RB},get RB2D(){return RB2D},rbOn:()=>rbOn(),get VE(){return VE},groundAt:(x,y)=>groundNear(x,y)};
 }
 </script>
 </body>
