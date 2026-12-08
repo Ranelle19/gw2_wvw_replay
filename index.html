@@ -493,6 +493,7 @@ async function loadMap(id){
     let ob=[];try{ob=(await (await fetch('https://api.guildwars2.com/v2/wvw/objectives?ids=all')).json()).filter(o=>o.map_id===id&&o.coord).map(o=>[o.name,o.type,...o.coord,+String(o.id).split('-')[1],o.marker||null,o.sector_id??null])}catch(e){}
     let sectors=null;try{if(m.region_id!=null){const sj=await (await fetch(`https://api.guildwars2.com/v2/continents/${m.continent_id}/floors/${m.default_floor}/regions/${m.region_id}/maps/${id}/sectors?ids=all`)).json();if(Array.isArray(sj))sectors=sj.filter(x=>Array.isArray(x.bounds)&&x.bounds.length>2).map(x=>({id:x.id,name:x.name,bounds:x.bounds}))}}catch(e){}
     setMI({name:m.name.trim(),cont:m.continent_id,floor:m.default_floor,maxZ,mr:m.map_rect,cr:m.continent_rect,objs:ob,online:true,sectors});
+    mapByName(id,m.name);
   }catch(e){
     const f=FALLBACK[id];if(f)setMI({...f,online:false});
   }
@@ -1875,8 +1876,12 @@ function propPick(sx,sy){
 function propHideAt(sx,sy){const k=propPick(sx,sy);if(k<0){alertBox('No building, rock or tree under the mouse.');return}
   const f=RB.X.fid[k];let c=0;for(let j=0;j<RB.X.n;j++)if(RB.X.fid[j]===f)c++;RB.hidden.add(f);propHiddenSave();rbCompose();
   alertBox(`Hid this object${c>1?` and its ${c-1} copies on the map`:''}. Layers → “Show hidden objects” brings them back.`)}
-const packFor=id=>Object.values(MAPPACK).find(p=>p.ids.includes(+id));
-const packKey=id=>Object.keys(MAPPACK).find(k=>MAPPACK[k].ids.includes(+id));
+// map ids can change when ArenaNet rotates the borderlands; unknown ids are matched by the map's name from the API
+const MAPALIAS={};
+const packByName=n=>{n=String(n||'').toLowerCase();return n.includes('seared')?'seared':n.includes('alpine')?'alpine':n.includes('desert')?'desert':(n.includes('eternal')||n.includes('obsidian'))?'eb':n.includes('edge of the mists')?'eotm':null};
+const packKey=id=>MAPALIAS[+id]||Object.keys(MAPPACK).find(k=>MAPPACK[k].ids.includes(+id));
+const packFor=id=>{const k=packKey(id);return k?MAPPACK[k]:undefined};
+function mapByName(id,name){if(packKey(id))return null;const k=packByName(name);if(k){MAPALIAS[+id]=k;console.info('map',id,name,'→ using',k,'data');if(D&&D.mapid===+id)loadRealBld(+id)}return k}
 let MAPIMG=null;
 async function loadRealBld(mapid){
   RB=null;RB2D=null;RBGL.mesh=null;RT=null;MAPIMG=null;const pk=packFor(mapid);if(!pk||typeof DecompressionStream==='undefined')return;
@@ -2558,7 +2563,7 @@ document.addEventListener('keydown',e=>{if(!D||e.target.tagName==='SELECT'||e.ta
     if(k==='q')c3.yaw+=.08;if(k==='e')c3.yaw-=.08;const g=groundAt(c3.tx,c3.tz);if(g!==null)c3.ty+=(g*VE-c3.ty)*.5;if(!playing)draw();return}if(e.code==='Space'){e.preventDefault();togglePlay()}if(e.key==='ArrowRight'){T=Math.min(D.dur,T+5000);draw()}if(e.key==='ArrowLeft'){T=Math.max(0,T-5000);draw()}if(e.key==='.'){T=Math.min(D.dur,T+200);draw()}if(e.key===','){T=Math.max(0,T-200);draw()}});
 function loop(now){if(!playing)return;T+=(now-last)*+$('#speed').value;last=now;tourTick();if(T>=D.dur){T=D.dur;playing=false;$('#play').textContent='▶ Play';tour=null;stopRec()}draw();requestAnimationFrame(loop)}
 new ResizeObserver(()=>draw()).observe(fig);
-window.__app={get D(){return D},get SCORE(){return SCORE},get opt(){return opt},rbCompose:()=>rbCompose(),propPick:(x,y)=>propPick(x,y),get PN(){return PROFNAMES},get PD(){return PROFDATA},get SKm(){return SK},buildUses:()=>{D.minionsOf=null;buildUses()},get SKS(){return SKS},mPos:(m,t)=>mPos(m,t),get NOTES(){return NOTES},get FOLDER(){return FOLDER},get CMP(){return CMP},get GL(){return GL},get T(){return T},get tour(){return tour},get AN(){return AN},get D(){return D},draw:()=>draw(),jump:t=>jump(t),pick:id=>{sel=A.find(a=>a.id===id);lastBar='';draw()},get sel(){return sel},cam:()=>cam,get hitsOpen(){return hitsOpen},get objs(){return objs},c3:()=>c3,get BLD(){return BLD},loadRB:id=>loadRealBld(id),get RB(){return RB},get RB2D(){return RB2D},rbOn:()=>rbOn(),get VE(){return VE},groundAt:(x,y)=>groundNear(x,y)};
+window.__app={get D(){return D},mapByName:(i,n)=>mapByName(i,n),get SCORE(){return SCORE},get opt(){return opt},rbCompose:()=>rbCompose(),propPick:(x,y)=>propPick(x,y),get PN(){return PROFNAMES},get PD(){return PROFDATA},get SKm(){return SK},buildUses:()=>{D.minionsOf=null;buildUses()},get SKS(){return SKS},mPos:(m,t)=>mPos(m,t),get NOTES(){return NOTES},get FOLDER(){return FOLDER},get CMP(){return CMP},get GL(){return GL},get T(){return T},get tour(){return tour},get AN(){return AN},get D(){return D},draw:()=>draw(),jump:t=>jump(t),pick:id=>{sel=A.find(a=>a.id===id);lastBar='';draw()},get sel(){return sel},cam:()=>cam,get hitsOpen(){return hitsOpen},get objs(){return objs},c3:()=>c3,get BLD(){return BLD},loadRB:id=>loadRealBld(id),get RB(){return RB},get RB2D(){return RB2D},rbOn:()=>rbOn(),get VE(){return VE},groundAt:(x,y)=>groundNear(x,y)};
 }
 </script>
 </body>
