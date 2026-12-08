@@ -156,9 +156,9 @@ details.imp{margin-top:10px}details.imp summary{cursor:pointer;font-weight:600}
 #drop input{position:absolute;opacity:0;width:1px;height:1px}
 #err{color:var(--ea)}
 @media(max-width:600px){.hud{display:none}#layers .pop{position:fixed;left:8px;right:8px;bottom:auto;top:18vh;min-width:0}}
-@media(max-width:900px){.app{grid-template-columns:1fr;height:auto}.fig{height:62vh}aside{border-top:1px solid var(--line)}}
 
-@media(min-width:901px){
+
+@media all{
  body{overflow:hidden}
  header.top{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;gap:10px;align-items:center;justify-content:space-between;padding:7px 12px;background:linear-gradient(#0e1316f2,#0e1316c8);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
  header.top h1{font-size:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:32vw}header.top h1 small{font-size:12px}
@@ -188,7 +188,32 @@ h1 .tcred{font:500 13px 'Segoe UI',sans-serif;vertical-align:middle;margin-left:
  .fig #mini{position:static;display:block;width:220px;height:220px;border-radius:6px;cursor:crosshair}
  #layers .pop{bottom:auto;top:42px;right:0;left:auto}
 }
-@media(max-width:900px){#miniwrap,#panelbtn,#minibtn,.phead{display:none}#kpis{padding:6px 16px}}
+#mmenu{display:none}
+/* phones: full-screen map, compact top bar, tools in a menu sheet, panel as a bottom sheet */
+@media(max-width:760px){
+ header.top{padding:5px 8px;gap:6px}
+ header.top h1{font-size:15px;max-width:none;flex:1;min-width:0;line-height:1.2}header.top h1 small{display:none}
+ #mmenu{display:inline-flex;align-items:center;min-height:38px;font-size:15px;padding:0 12px;font-weight:700}
+ header.top .tools{display:none}
+ body.menuopen header.top .tools{display:flex;position:fixed;left:6px;right:6px;top:calc(var(--toph,48px) + 4px);flex-wrap:wrap;gap:6px;justify-content:flex-start;background:#151b1ffa;border:1px solid var(--line);border-radius:12px;padding:10px;z-index:45;max-height:72vh;overflow:auto;box-shadow:0 12px 40px #000c}
+ body.menuopen header.top .tools .sep{display:none}body.menuopen header.top{z-index:50}
+ header.top .tools button,header.top .tools select,header.top #layers summary{min-height:42px;font-size:15px}header.top .tools select{max-width:none}
+ #layers .pop{position:fixed;left:8px;right:8px;top:14vh;max-height:70vh}
+ aside{left:0!important;right:0;top:auto!important;bottom:calc(var(--ctlh,90px) + 6px);width:auto;max-height:calc(100vh - var(--toph,48px) - var(--ctlh,90px) - 20px);border-radius:14px 14px 0 0}
+ .phead{cursor:default}aside:not([hidden]):not(.wmin){z-index:42!important}
+ .ctl{left:4px;right:4px;bottom:4px;padding:4px 8px 6px}#tl{height:46px}#tlhint,#tlg{display:none}
+ #score{gap:4px;top:calc(var(--toph,48px) + 6px);max-width:calc(100vw - 8px)}#score .sc{min-width:0;padding:3px 6px 4px}#score .sc h4{font-size:10.5px}
+ #score .sc .nums{font-size:18px;gap:7px}#score .sc .nums small{font-size:9px}#score .sc .lost{display:none}#scoreShow{top:calc(var(--toph,48px) + 6px)}
+ #kfeed{right:8px;left:8px;max-width:none;bottom:calc(var(--safeb,0px) + 6px)}#kfeed .kf{font-size:12px}#kfeed .kf:nth-child(n+4){display:none}
+ #kpis{left:8px;right:8px;max-width:none;top:calc(var(--toph,48px) + 70px)}
+ #sqhud{max-width:calc(100vw - 16px);overflow:auto}
+ .fig #mini{width:170px;height:170px}
+ #spotbar{max-width:calc(100vw - 16px);min-width:0}
+ #skillbar{max-width:calc(100vw - 8px);overflow-x:auto}
+ .wbub{width:44px;height:44px}#ctx{z-index:46!important}
+}
+/* touch screens: bigger targets */
+@media(pointer:coarse){.ctl button,.ctl select,.phead button,.tabs button{min-height:40px}.wx{min-width:34px;min-height:34px}}
 
 /* menu never runs off the window: it scrolls instead */
 #layers .pop{max-height:calc(100vh - var(--toph,52px) - 70px);overflow-y:auto;overscroll-behavior:contain}
@@ -212,6 +237,7 @@ h1 .tcred{font:500 13px 'Segoe UI',sans-serif;vertical-align:middle;margin-left:
 body.cinema aside,body.cinema #kpis,body.cinema #score,body.cinema #scoreShow,body.cinema #legend,body.cinema #miniwrap,body.cinema #sqhud,body.cinema #kfeed,body.cinema #evep,body.cinema #spotbar,body.cinema #skillbar,body.cinema .hud{display:none!important}
 
 #help{position:fixed;inset:0;background:#0009;z-index:60;display:grid;place-items:center;padding:18px}#help[hidden]{display:none}
+#wnew{position:fixed;inset:0;background:#0009;z-index:61;display:grid;place-items:center;padding:18px}#wnew[hidden]{display:none}#wnew .hbox{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 20px;max-width:620px;width:100%;max-height:calc(100vh - 36px);overflow:auto;box-shadow:0 20px 60px #000c}#wnew .wnl{margin:6px 0 0;padding-left:20px;display:grid;gap:7px;font-size:14px;line-height:1.4}#wnew .wnl b{color:var(--us)}
 #help .hbox{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 20px;max-width:1100px;width:100%;max-height:calc(100vh - 36px);overflow:auto;box-shadow:0 20px 60px #000a}
 #help .hcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px 22px}
 #help h4{margin:10px 0 4px;font:700 15px Bahnschrift,'Arial Narrow',sans-serif;color:var(--us);letter-spacing:.03em}
@@ -237,12 +263,24 @@ body.wdrag,body.wdrag *{cursor:grabbing!important;user-select:none!important}
 <body>
 <div id="skillbar" hidden></div><div id="spotbar" hidden></div><div id="hitsp" hidden></div>
 <div id="ctx" hidden role="menu"></div>
+<div id="wnew" hidden><div class="hbox" role="dialog" aria-label="What's new"><div class="row" style="justify-content:space-between;margin-bottom:6px"><b style="font:700 21px Bahnschrift,'Arial Narrow',sans-serif">What's new</b><button id="wnClose" class="sm">Got it</button></div>
+<ul class="wnl">
+<li><b>Sharper map up close:</b> zoom in on the 2D map and buildings, walls, rocks and trees are drawn crisply.</li>
+<li><b>Phones and tablets:</b> pinch to zoom, tap a player for info, hold for the player menu, ☰ Menu for the buttons.</li>
+<li><b>Commander ring:</b> a dashed ring around the tag shows how many of the squad are on tag.</li>
+<li><b>Big fights run smoother:</b> if playback stutters, the replay draws a little simpler by itself.</li>
+<li><b>Movable windows:</b> drag the scoreboard, squad frames, kill feed and the rest; × turns a window into a small bubble.</li>
+<li><b>Report a problem</b> and <b>Suggest an idea</b> links in the help (?).</li>
+</ul><p class="note" style="margin:8px 0 0">Shown once per update. Press ? any time for all controls.</p></div></div>
 <div id="help" hidden><div class="hbox" role="dialog" aria-label="Controls and help">
 <div class="row" style="justify-content:space-between;margin-bottom:6px"><b style="font:700 21px Bahnschrift,'Arial Narrow',sans-serif">How to use the replay</b><button id="helpClose" class="sm">Close (Esc)</button></div>
 <div class="hcols">
 <section><h4>Playback</h4><dl>
 <dt>Space</dt><dd>play / pause</dd><dt>← →</dt><dd>back / forward a few seconds</dd><dt>, .</dt><dd>step frame by frame</dd>
 <dt>Timeline</dt><dd>click or drag to jump; amber S-bands are spikes, ticks are downs and deaths</dd><dt>Spike tour</dt><dd>plays every big spike in a row</dd></dl></section>
+<section><h4>Phone &amp; tablet</h4><dl>
+<dt>☰ Menu</dt><dd>all the buttons from the top bar</dd><dt>Drag</dt><dd>move the map (3D: orbit)</dd><dt>Pinch</dt><dd>zoom; in 3D two fingers also move the camera</dd>
+<dt>Tap a player</dt><dd>their info for a few seconds</dd><dt>Hold a player</dt><dd>the player menu (follow, spotlight, rings…)</dd><dt>Double-tap</dt><dd>zoom in there</dd><dt>Bubbles</dt><dd>tap to open a window, drag to move it</dd></dl></section>
 <section><h4>2D map</h4><dl>
 <dt>Drag</dt><dd>move the map</dd><dt>Wheel</dt><dd>zoom</dd><dt>Click player</dt><dd>follow them and see their skills</dd>
 <dt>Ctrl+click</dt><dd>spotlight: selected players stay bright, others fade</dd><dt>Minimap</dt><dd>click to jump the camera</dd></dl></section>
@@ -287,11 +325,11 @@ body.wdrag,body.wdrag *{cursor:grabbing!important;user-select:none!important}
   </div>
 </div>
 <header class="top">
-  <h1 id="ttl">WvW fight replay<small id="sub"><span class="credit">made by Ranelle</span></small></h1>
+  <button id="mmenu" aria-label="Menu" aria-expanded="false">☰ Menu</button><h1 id="ttl">WvW fight replay<small id="sub"><span class="credit">made by Ranelle</span></small></h1>
   <div class="tools row">
     <button id="v3" aria-pressed="false">3D view</button><select id="cam" aria-label="Camera"><option value="free">Camera: free</option><option value="behind">Camera: follow selected</option><option value="cmd">Camera: commander cam</option></select>
     <span class="sep"></span>
-    <select id="shots" aria-label="Whose skill effects to show"><option value="all">Effects: everyone</option><option value="big">Effects: big ones</option><option value="sel">Effects: followed player</option><option value="party">Effects: their party</option><option value="none">Effects: off</option></select><details id="layers"><summary>Layers ▾</summary><div class="pop"><div class="presets"><span>View:</span><button class="sm" id="winReset" title="Put every window back in its default place">Reset windows</button><button class="sm" id="cinemaBtn" title="Hide the whole interface (U)">Hide UI</button><button class="sm" data-preset="clean">Clean</button><button class="sm" data-preset="std">Standard</button><button class="sm" data-preset="all">Everything</button></div><label><input type="checkbox" data-t="cls" checked> Class icons</label><label><input type="checkbox" data-t="figures" checked> Characters with weapons (3D) and facing arrows</label><label><input type="checkbox" data-t="icons" checked> Skill icons</label><label><input type="checkbox" data-t="proj" checked> Projectiles</label><label><input type="checkbox" data-t="misses"> Misses</label><label title="Afterimages and EVADE / BLOCK pops when an attack is avoided"><input type="checkbox" data-t="defs"> Dodges &amp; blocks</label><label><input type="checkbox" data-t="areas" checked> Skill areas (wells, domes, walls)</label><label><input type="checkbox" data-t="aoe"> AoE fields</label><label><input type="checkbox" data-t="boons" checked> Boons (stab ring, aegis/resist/quick pips)</label><label><input type="checkbox" data-t="marks" checked> Squad markers</label><label><input type="checkbox" data-t="trails" checked> Trails</label><label><input type="checkbox" data-t="names" checked> Names</label><label><input type="checkbox" data-t="blobs" checked> Blob centres</label><label><input type="checkbox" data-t="npcs"> Pets &amp; NPCs</label><label><input type="checkbox" data-t="heat"> Squad heatmap</label><label><input type="checkbox" data-t="height"> Colour by height</label><label><input type="checkbox" data-t="map" checked> Map image</label><label><input type="checkbox" data-t="terr" checked> Territory borders</label><label><input type="checkbox" data-t="siege" checked> Siege &amp; placed gadgets</label><label style="gap:6px">Smaller pieces <select id="detail" style="min-height:28px;font-size:13px"><option value="0">off</option><option value="3500">near the view</option><option value="6000" selected>wider area</option><option value="-1">whole map</option></select></label><label title="Keeps, towers, walls, gates, rocks and trees from the game files (Seared, Desert, Alpine, Eternal Battlegrounds, Obsidian Sanctum, Edge of the Mists)"><input type="checkbox" data-t="bld" checked> 3D buildings, walls &amp; rocks</label><div class="psub" style="padding-left:22px;display:grid;gap:2px"><label><input type="checkbox" data-t="pB" checked> Buildings, walls &amp; gates</label><label><input type="checkbox" data-t="pR" checked> Rocks &amp; cliffs</label><label><input type="checkbox" data-t="pT" checked> Trees &amp; plants</label><label><input type="checkbox" data-t="pD" checked> Small details</label><span style="font-size:12px;opacity:.75">Alt+click an object in 3D to hide it (and its copies)</span><button class="sm" id="unhide" hidden>Show hidden objects (0)</button></div><label style="gap:6px" title="Look inside buildings: cut away everything above a height, or the side facing the camera, around where you are looking">Slice <select id="slice" style="min-height:28px;font-size:13px"><option value="0">off</option><option value="1">height cut</option><option value="2">cutaway (camera side)</option></select></label><label style="gap:6px" title="Height above the ground at the view centre. Keys [ and ] also move it.">Cut height <input type="range" id="sliceH" min="-300" max="4000" step="25" value="900" style="width:120px"> <span id="sliceHv">900</span></label><label style="gap:6px">Cut area <select id="sliceR" style="min-height:28px;font-size:13px"><option value="1500">small (1500)</option><option value="3000" selected>keep size (3000)</option><option value="6000">large (6000)</option><option value="100000">whole map</option></select></label><label title="Top-down picture of the map (Seared, Desert, Alpine, Eternal Battlegrounds, Obsidian Sanctum, Edge of the Mists), under the 2D view"><input type="checkbox" data-t="map2d" checked> Map picture (2D)</label><label title="Downs and kills each side caused, counted up to the current moment"><input type="checkbox" data-t="score" checked> Scoreboard</label><label title="Recent downs and kills: who, whom and with what"><input type="checkbox" data-t="killfeed" checked> Kill feed</label><label title="Big-hit numbers, down/kill markers and spike warnings on the map"><input type="checkbox" data-t="fightinfo" checked> Fight info on map</label><label title="In-game style squad frames: health, downed/dead, stability and aegis"><input type="checkbox" data-t="hud" checked> Squad frames</label><label><input type="checkbox" data-t="wvwcol"> Real WvW colours (red/blue/green)</label><label><input type="checkbox" data-t="contours" checked> Height contour lines (3D)</label><label><input type="checkbox" data-t="grid3d" checked> 1200-range grid (3D)</label></div></details>
+    <select id="shots" aria-label="Whose skill effects to show"><option value="all">Effects: everyone</option><option value="big">Effects: big ones</option><option value="sel">Effects: followed player</option><option value="party">Effects: their party</option><option value="none">Effects: off</option></select><details id="layers"><summary>Layers ▾</summary><div class="pop"><div class="presets"><span>View:</span><button class="sm" id="winReset" title="Put every window back in its default place">Reset windows</button><button class="sm" id="cinemaBtn" title="Hide the whole interface (U)">Hide UI</button><button class="sm" data-preset="clean">Clean</button><button class="sm" data-preset="std">Standard</button><button class="sm" data-preset="all">Everything</button></div><label><input type="checkbox" data-t="cls" checked> Class icons</label><label><input type="checkbox" data-t="figures" checked> Characters with weapons (3D) and facing arrows</label><label><input type="checkbox" data-t="icons" checked> Skill icons</label><label><input type="checkbox" data-t="proj" checked> Projectiles</label><label><input type="checkbox" data-t="misses"> Misses</label><label title="Afterimages and EVADE / BLOCK pops when an attack is avoided"><input type="checkbox" data-t="defs"> Dodges &amp; blocks</label><label><input type="checkbox" data-t="areas" checked> Skill areas (wells, domes, walls)</label><label><input type="checkbox" data-t="aoe"> AoE fields</label><label><input type="checkbox" data-t="boons" checked> Boons (stab ring, aegis/resist/quick pips)</label><label><input type="checkbox" data-t="marks" checked> Squad markers</label><label><input type="checkbox" data-t="trails" checked> Trails</label><label><input type="checkbox" data-t="names" checked> Names</label><label><input type="checkbox" data-t="blobs" checked> Blob centres</label><label><input type="checkbox" data-t="npcs"> Pets &amp; NPCs</label><label><input type="checkbox" data-t="heat"> Squad heatmap</label><label><input type="checkbox" data-t="height"> Colour by height</label><label><input type="checkbox" data-t="map" checked> Map image</label><label><input type="checkbox" data-t="terr" checked> Territory borders</label><label><input type="checkbox" data-t="siege" checked> Siege &amp; placed gadgets</label><label style="gap:6px">Smaller pieces <select id="detail" style="min-height:28px;font-size:13px"><option value="0">off</option><option value="3500">near the view</option><option value="6000" selected>wider area</option><option value="-1">whole map</option></select></label><label title="Keeps, towers, walls, gates, rocks and trees from the game files (Seared, Desert, Alpine, Eternal Battlegrounds, Obsidian Sanctum, Edge of the Mists)"><input type="checkbox" data-t="bld" checked> 3D buildings, walls &amp; rocks</label><div class="psub" style="padding-left:22px;display:grid;gap:2px"><label><input type="checkbox" data-t="pB" checked> Buildings, walls &amp; gates</label><label><input type="checkbox" data-t="pR" checked> Rocks &amp; cliffs</label><label><input type="checkbox" data-t="pT" checked> Trees &amp; plants</label><label><input type="checkbox" data-t="pD" checked> Small details</label><span style="font-size:12px;opacity:.75">Alt+click an object in 3D to hide it (and its copies)</span><button class="sm" id="unhide" hidden>Show hidden objects (0)</button></div><label style="gap:6px" title="Look inside buildings: cut away everything above a height, or the side facing the camera, around where you are looking">Slice <select id="slice" style="min-height:28px;font-size:13px"><option value="0">off</option><option value="1">height cut</option><option value="2">cutaway (camera side)</option></select></label><label style="gap:6px" title="Height above the ground at the view centre. Keys [ and ] also move it.">Cut height <input type="range" id="sliceH" min="-300" max="4000" step="25" value="900" style="width:120px"> <span id="sliceHv">900</span></label><label style="gap:6px">Cut area <select id="sliceR" style="min-height:28px;font-size:13px"><option value="1500">small (1500)</option><option value="3000" selected>keep size (3000)</option><option value="6000">large (6000)</option><option value="100000">whole map</option></select></label><label title="Top-down picture of the map (Seared, Desert, Alpine, Eternal Battlegrounds, Obsidian Sanctum, Edge of the Mists), under the 2D view"><input type="checkbox" data-t="map2d" checked> Map picture (2D)</label><label title="When you zoom in, buildings, walls, rocks and trees are drawn sharply from the 3D data"><input type="checkbox" data-t="sharp" checked> Sharp buildings when zoomed (2D)</label><label title="If playback stutters in a big fight, lower the drawing resolution and hide extras automatically"><input type="checkbox" data-t="autoq" checked> Auto speed-up for big fights</label><label title="Dashed ring around the commander: how many of the squad are within 600 range"><input type="checkbox" data-t="tagring" checked> Commander ring (on tag)</label><label title="Downs and kills each side caused, counted up to the current moment"><input type="checkbox" data-t="score" checked> Scoreboard</label><label title="Recent downs and kills: who, whom and with what"><input type="checkbox" data-t="killfeed" checked> Kill feed</label><label title="Big-hit numbers, down/kill markers and spike warnings on the map"><input type="checkbox" data-t="fightinfo" checked> Fight info on map</label><label title="In-game style squad frames: health, downed/dead, stability and aegis"><input type="checkbox" data-t="hud" checked> Squad frames</label><label><input type="checkbox" data-t="wvwcol"> Real WvW colours (red/blue/green)</label><label><input type="checkbox" data-t="contours" checked> Height contour lines (3D)</label><label><input type="checkbox" data-t="grid3d" checked> 1200-range grid (3D)</label></div></details>
     <span class="sep"></span>
     <button id="tour" title="Play every spike back to back">Spike tour</button><button id="recbtn" title="Record the replay as a video">● Record</button><button id="fit">Reset view</button>
     <span class="sep"></span>
@@ -366,8 +404,9 @@ const RES={0:'hit',1:'crit',2:'glance',3:'blocked',4:'evaded',5:'interrupt',6:'i
 const MISS=new Set([3,4,6,7]);
 // Offline fallback for Seared Borderlands (map 1651), used if the GW2 API can't be reached
 const FALLBACK={1651:{name:'Seared Borderlands',cont:2,floor:3,maxZ:6,mr:[[-30720,-43008],[30720,43008]],cr:[[5630,11518],[8190,15102]],objs:[["Titanpaw","Camp",6914.78,11868.4,-3676.89,39],["Cragtop","Tower",7515.42,12670.3,-4839.9,40],["Sunnyhill","Tower",6276.77,12718.2,-3758.65,38],["Garrison","Keep",6888.59,13070.9,-2800.76,37],["Faithleap","Camp",6043.87,12835.7,-46.16,52],["Foghaven","Camp",7857.45,12808.3,-1533.33,51],["Shadaran Hills","Keep",8084.25,13520.7,-3107.91,32],["Dreadfall Bay","Keep",5867.06,13596.6,-300.69,33],["Bluebriar","Tower",6520.89,13979,-1892.9,35],["Redlake","Tower",7413.05,14049.9,-1821.91,36],["Hero's Lodge","Camp",6915.25,14673.2,-307.1,34],["Bluevale Refuge","Camp",6094.29,14097.1,-687.91,53],["Redwater Lowlands","Camp",7847.75,14142.9,-10.36,50],["Temple of the Fallen","Ruins",6897.13,13979.5,-1168,62],["Norfolk's Hollow","Ruins",6593,13714.7,-0.65,63],["Patrick's Ascent","Ruins",7194.27,13752.1,-2742,66],["Gertzz's Estate","Ruins",6691.21,13343.1,-393,64],["Cohen's Overlook","Ruins",7159.09,13397,-711,65]]}};
+let qCap=3,qStep=0,qSlow=0,qEma=16;const QDPR=()=>Math.min(devicePixelRatio||1,qCap);
 const C={bg:'#12171a',line:'#2a343a',ink:'#e6ece9',mute:'#a3b1b0',us:'#3fd0c0',ea:'#ff5f5a',eb:'#f0b43c'};
-const opt={areas:true,figures:true,terr:true,siege:true,wvwcol:false,cls:true,contours:true,grid3d:true,aoe:false,boons:true,marks:true,icons:true,proj:true,trails:true,names:true,npcs:false,heat:false,height:false,blobs:true,misses:true,map:true,defs:true,score:true,killfeed:true,fightinfo:true,hud:true,ctMin:4000,spikeMin:12000,bld:true,pB:true,pR:true,pT:true,pD:true,slice:0,sliceH:900,sliceR:3000,map2d:true,detail:6000};
+const opt={areas:true,figures:true,terr:true,siege:true,wvwcol:false,cls:true,contours:true,grid3d:true,aoe:false,boons:true,marks:true,icons:true,proj:true,trails:true,names:true,npcs:false,heat:false,height:false,blobs:true,misses:true,map:true,defs:true,score:true,killfeed:true,fightinfo:true,hud:true,ctMin:4000,spikeMin:12000,bld:true,pB:true,pR:true,pT:true,pD:true,slice:0,sliceH:900,sliceR:3000,map2d:true,sharp:true,autoq:true,tagring:true,detail:6000};
 let D=null,A=[],P=[],T=0,playing=false,sel=null,teams={},hmin=0,hmax=1,heat=null,alive=null,MI=null,flip=false,SK={},objs=[];
 const cam={x:0,y:0,z:.05};
 let cv=$('#cv'),cx=cv.getContext('2d');const tl=$('#tl'),tx=tl.getContext('2d'),fig=$('#fig');
@@ -644,7 +683,7 @@ function draw(){
   if(!D)return;
   LBL=[];FXSEEN=new Set();
   if(view3d){draw3d();drawFightInfo(true);$('#clock').textContent=fmt(T);$('#hl').style.display=opt.height?'block':'none';drawTL();updPanels();renderBar();drawMini();fig.style.setProperty('--safeb',safeB()+'px');recFrame();return}
-  const W=cv.clientWidth,H=cv.clientHeight,dpr=devicePixelRatio||1;
+  const W=cv.clientWidth,H=cv.clientHeight,dpr=QDPR();
   if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
   cx.setTransform(dpr,0,0,dpr,0,0);cx.fillStyle=C.bg;cx.fillRect(0,0,W,H);
   {const fol=camMode==='cmd'?cmdAt(T):sel;const s=fol&&sample(fol,T);if(s){cam.x+=(s[1]-cam.x)*.15;cam.y+=(s[2]-cam.y)*.15}}
@@ -674,6 +713,7 @@ function draw(){
     cx.strokeStyle=teamCol(+t);cx.lineWidth=1.5;cx.setLineDash([4,4]);cx.beginPath();cx.arc(sx,sy,Math.max(18,240*cam.z),0,7);cx.stroke();cx.setLineDash([]);cx.beginPath();cx.moveTo(sx-6,sy);cx.lineTo(sx+6,sy);cx.moveTo(sx,sy-6);cx.lineTo(sx,sy+6);cx.stroke()}
   if(opt.siege){const GR=Math.max(5,Math.min(9,80*cam.z));for(const a of A){if(!a.gad||!a.cur||skipA(a))continue;const [sx,sy]=W2S(a.cur.s[1],a.cur.s[2]);drawGadget(a,sx,sy,GR)}}
   drawAreas2D();
+  drawTagRing2D();
   drawOverlays2D();
   drawPlayerUI2D();drawDefs2D();
   drawShots();
@@ -734,7 +774,7 @@ function drawCasts(R){
 }
 
 function drawTL(){
-  const W=tl.clientWidth,H=tl.clientHeight,dpr=devicePixelRatio||1;
+  const W=tl.clientWidth,H=tl.clientHeight,dpr=QDPR();
   if(tl.width!==Math.round(W*dpr)){tl.width=Math.round(W*dpr);tl.height=Math.round(H*dpr)}
   tx.setTransform(dpr,0,0,dpr,0,0);tx.clearRect(0,0,W,H);
   const X=t=>t/D.dur*W,top=4,bot=H-34,mx=Math.max(1,...Object.values(alive).flat());
@@ -933,6 +973,10 @@ async function openEsum(){
 function esumText(){const X=ESUM;if(!X)return'';const S=X.S,top=(k,n=3)=>X.ppl.slice().sort((a,b)=>b[k]-a[k]).slice(0,n).filter(p=>p[k]>0).map(p=>`${p.n} ${k==='dmg'?fmtN(p.dmg):p[k]}`).join(', ');
   return [`**WvW evening** · ${X.n} fights · ${fmt(X.dur)} · ${X.maps.join(', ')}`,`Kills ${S.us.k} · Deaths ${S.us.lk} · Downs ${S.us.d} / downed ${S.us.ld}`,`Damage: ${top('dmg')}`,`Kills: ${top('kl')}`,`Strips: ${top('st')}`,`Cleanses: ${top('cl')}`,'— GW2 WvW Replay by Ranelle'].join('\n')}
 // ---------- feedback: prefilled GitHub issue (nothing is sent until the person submits it on GitHub) ----------
+const WNVER='2026-12-08';
+let WNUSED=false;try{WNUSED=Object.keys(localStorage).some(k=>k.startsWith('gw2r_')&&k!=='gw2r_wn')}catch(e){}
+function whatsNew(){try{const seen=localStorage.getItem('gw2r_wn');const used=WNUSED;localStorage.setItem('gw2r_wn',WNVER);if(seen===WNVER||!used||new URLSearchParams(location.search).has('nonew'))return;
+  $('#wnew').hidden=false}catch(e){}}
 const APPVER='2026-12-08',REPO='https://github.com/Ranelle19/gw2_wvw_replay';
 function reportURL(kind,extra){
   const bug=kind!=='idea';const L=bug?['**What happened?**','','','**What did you expect?**','','','---']:['**Your idea**','','','---'];
@@ -944,9 +988,10 @@ function reportURL(kind,extra){
 const reportA=(txt,kind,extra)=>`<a href="${esc(reportURL(kind,extra))}" target="_blank" rel="noopener">${txt}</a>`;
 function showErr(msg){$('#err').innerHTML=esc(msg)+' · '+reportA('Report a problem','bug',msg);if(D)alertBox(msg)}
 // ---------- movable windows: drag to move, × shrinks them to a round bubble, click the bubble to bring them back ----------
-const WIN={};let winZ=30;
-const winStore=()=>{try{return JSON.parse(localStorage.getItem('gw2r_win')||'{}')}catch(e){return {}}};
-const winSave=()=>{const o={};for(const w of Object.values(WIN))o[w.id]={pos:w.pos||null,min:w.min,bpos:w.bpos||null};try{localStorage.setItem('gw2r_win',JSON.stringify(o))}catch(e){}};
+const PHONE=()=>innerWidth<=760;const TOUCH=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0;
+const WIN={};let winZ=30;const WKEY=()=>innerWidth<=760?'gw2r_win_m':'gw2r_win';
+const winStore=()=>{try{return JSON.parse(localStorage.getItem(WKEY())||'{}')}catch(e){return {}}};
+const winSave=()=>{const o={};for(const w of Object.values(WIN))o[w.id]={pos:w.pos||null,min:w.min,bpos:w.bpos||null};try{localStorage.setItem(WKEY(),JSON.stringify(o))}catch(e){}};
 const clampXY=(x,y,wd,ht)=>[Math.max(0,Math.min(innerWidth-Math.min(wd,innerWidth)-0,x)),Math.max(0,Math.min(innerHeight-Math.min(ht,40),y))];
 function winPlace(w,pos){const el=w.el;const r=el.getBoundingClientRect();const [x,y]=clampXY(pos[0],pos[1],r.width||120,r.height||40);
   el.style.position='fixed';el.style.left=x+'px';el.style.top=y+'px';el.style.right='auto';el.style.bottom='auto';el.style.transform='none';el.dataset.placed='1';w.pos=[x,y]}
@@ -969,12 +1014,12 @@ function winMin(w,on,quiet){
   if(typeof w==='string')w=WIN[w];if(!w)return;const r0=w.el.getBoundingClientRect();w.min=on;w.el.classList.toggle('wmin',on);
   if(on){if(!w.bub){const b=document.createElement('button');b.className='wbub';b.textContent=w.icon;b.title=w.title+' · click to open, drag to move';document.body.appendChild(b);w.bub=b;
       let s0=null;dragger(b,{onMove:(ph,dx,dy)=>{if(ph==='start'){const r=b.getBoundingClientRect();s0=[r.left,r.top]}else{const [x,y]=clampXY(s0[0]+dx,s0[1]+dy,40,40);b.style.left=x+'px';b.style.top=y+'px';w.bpos=[x,y]}},onEnd:winSave});b.addEventListener('click',()=>winMin(w,false))}
-    let p=w.bpos;if(!p){const k=Object.keys(WIN).indexOf(w.id);p=r0.width?[r0.left+4,r0.top+4]:[16,innerHeight*.3+k*48];p=clampXY(p[0],p[1],40,40)}
+    let p=w.bpos;if(!p&&innerWidth<=1100){const k=Object.values(WIN).filter(v=>v.min&&v!==w&&v.bub&&!v.bub.hidden).length;p=[innerWidth-52,($('header.top').offsetHeight||48)+70+k*50]}if(!p){const k=Object.keys(WIN).indexOf(w.id);p=r0.width?[r0.left+4,r0.top+4]:[16,innerHeight*.3+k*48];p=clampXY(p[0],p[1],40,40)}
     w.bub.style.left=p[0]+'px';w.bub.style.top=p[1]+'px';w.bub.hidden=false;w.bpos=p;w.onMin&&w.onMin()}
   else{if(w.bub)w.bub.hidden=true;w.onRestore&&w.onRestore()}
   if(!quiet)winSave();if(D&&!playing)draw();
 }
-function winReset(){try{localStorage.removeItem('gw2r_win')}catch(e){}
+function winReset(){try{localStorage.removeItem(WKEY())}catch(e){}
   for(const w of Object.values(WIN)){const el=w.el;for(const k of ['position','left','top','right','bottom','transform','zIndex'])el.style[k]='';delete el.dataset.placed;w.pos=null;w.bpos=null;if(w.min)winMin(w,false,true);if(w.bub){w.bub.remove();w.bub=null}}
   alertBox('Windows are back in their default places.');if(D)draw()}
 function winDecorate(){for(const id of ['kpis','legend']){const el=$('#'+id);if(el&&!el.querySelector(':scope > .wx'))el.insertAdjacentHTML('beforeend','<button class="wx" title="Shrink to a bubble">×</button>')}}
@@ -1113,11 +1158,21 @@ for(const id of ['#kfeed','#sqhud'])for(const ev of ['pointerdown','mousedown','
 $('#kfeed').addEventListener('click',e=>{const r=e.target.closest('.kf');if(r){jump(Math.max(0,+r.dataset.t-3000));draw()}});
 $('#sqhud').addEventListener('click',e=>{if(e.target.closest('.hx')){winMin('hud',true);return}const r=e.target.closest('.fr');if(r){const a=A.find(x=>x.id===+r.dataset.id);sel=sel===a?null:a;lastBar='';draw()}});
 const helpOpen=on=>{if(on){$('#repBug').href=reportURL('bug');$('#repIdea').href=reportURL('idea')}$('#help').hidden=!on;if(on)try{localStorage.setItem('gw2r_helpseen','1')}catch(e){}};
+$('#wnClose').onclick=()=>$('#wnew').hidden=true;$('#wnew').addEventListener('click',e=>{if(e.target.id==='wnew')$('#wnew').hidden=true});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#wnew').hidden){$('#wnew').hidden=true;e.preventDefault()}});setTimeout(whatsNew,700);
 $('#helpBtn').onclick=()=>helpOpen(true);$('#repStart').addEventListener('pointerdown',()=>$('#repStart').href=reportURL('bug'));$('#repStart').href=reportURL('bug');$('#helpClose').onclick=()=>helpOpen(false);$('#help').addEventListener('click',e=>{if(e.target.id==='help')helpOpen(false)});
 document.addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)||e.ctrlKey||e.altKey||e.metaKey)return;if(e.key==='h'||e.key==='H'||e.key==='?'){helpOpen($('#help').hidden);e.preventDefault()}else if(e.key==='Escape'&&!$('#help').hidden){helpOpen(false);e.preventDefault()}});
 winReg('panel',$('aside'),{title:'Squad & analysis',icon:'📋',drag:false,onRestore:()=>{$('aside').hidden=false;$('#panelbtn').setAttribute('aria-pressed',true)}});
 winReg('hud',$('#sqhud'),{title:'Squad frames',icon:'👥'});winReg('score',$('#score'),{title:'Scoreboard',icon:'⚔'});winReg('kfeed',$('#kfeed'),{title:'Kill feed',icon:'☠'});
 winReg('legend',$('#legend'),{title:'Legend',icon:'ℹ'});winReg('mini',$('#miniwrap'),{title:'Minimap',icon:'🗺'});winReg('kpis',$('#kpis'),{title:'Fight stats',icon:'📊'});
+// first visit on a phone: start with a clear map, everything else as bubbles
+try{if(PHONE()&&!localStorage.getItem('gw2r_win_m')){for(const id of ['panel','hud','kfeed','mini','legend','kpis'])winMin(id,true,true);$('aside').hidden=true;winSave()}
+  else if(!PHONE()&&innerWidth<=1100&&!localStorage.getItem('gw2r_win')){for(const id of ['hud','mini','kpis'])winMin(id,true,true);winSave()}}catch(e){}
+document.body.classList.toggle('touch',TOUCH);
+{const mb=$('#mmenu'),setM=on=>{document.body.classList.toggle('menuopen',on);mb.setAttribute('aria-expanded',on);mb.textContent=on?'✕ Close':'☰ Menu'};
+  mb.onclick=e=>{e.stopPropagation();setM(!document.body.classList.contains('menuopen'))};
+  $('header.top .tools').addEventListener('click',e=>{if(e.target.closest('button')&&!e.target.closest('#layers')&&!e.target.closest('#evnav'))setTimeout(()=>setM(false),120)});
+  document.addEventListener('pointerdown',e=>{if(document.body.classList.contains('menuopen')&&!e.target.closest('header.top')&&!e.target.closest('#layers'))setM(false)},true)}
+if(TOUCH){const h=$('#hud');if(h)h.textContent='Drag to pan · pinch to zoom · tap a player for info · hold for options · double-tap to zoom in'}
 $('#winReset').onclick=()=>{$('#layers').open=false;winReset()};
 $('#cinemaBtn').onclick=()=>{$('#layers').open=false;setCinema(true)};
 document.addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)||e.ctrlKey||e.altKey||e.metaKey)return;if(e.key==='u'||e.key==='U'){setCinema(!document.body.classList.contains('cinema'));e.preventDefault()}});
@@ -1233,6 +1288,17 @@ function drawCmdTag(g,x,y,s){g.save();g.translate(x,y);const pulse=1+.06*Math.si
   g.beginPath();g.moveTo(0,0);g.bezierCurveTo(-s*.25,-s*.35,-s*.62,-s*.62,-s*.62,-s*1.02);g.arc(0,-s*1.02,s*.62,Math.PI,0);g.bezierCurveTo(s*.62,-s*.62,s*.25,-s*.35,0,0);g.closePath();g.fill();g.shadowBlur=0;g.stroke();
   g.fillStyle='#f3e2ff';g.beginPath();g.arc(0,-s*1.02,s*.26,0,7);g.fill();g.restore()}
 const GMK=['➤','●','♥','■','★','✹','▲','✖'];
+const TAGR=600;
+function tagInfo(){if(opt.tagring===false||SPF==='spot')return null;const c=cmdAt(T);if(!c||!c.cur||c.cur.st==='dead')return null;const x=c.cur.s[1],y=c.cur.s[2];let on=0,n=0;
+  for(const a of P){if(!a.sq||a===c||!a.cur||a.cur.st==='dead'||skipA(a))continue;n++;if(Math.hypot(a.cur.s[1]-x,a.cur.s[2]-y)<=TAGR)on++}return n?{c,x,y,h:c.cur.s[3],on,n}:null}
+function tagLabel(t,sx,sy){const txt=`On tag ${t.on}/${t.n}`;cx.save();cx.font='700 12px "Segoe UI",system-ui,sans-serif';const w=cx.measureText(txt).width+12;
+  cx.fillStyle='#1a0b24d9';cx.strokeStyle=CMDC;cx.lineWidth=1;cx.beginPath();cx.roundRect?cx.roundRect(sx-w/2,sy,w,19,9):cx.rect(sx-w/2,sy,w,19);cx.fill();cx.stroke();cx.fillStyle='#f3e2ff';cx.textAlign='center';cx.fillText(txt,sx,sy+14);cx.restore()}
+function drawTagRing2D(){const t=tagInfo();if(!t)return;const [sx,sy]=W2S(t.x,t.y),r=TAGR*cam.z;if(r<6)return;
+  cx.save();cx.strokeStyle=CMDC;cx.globalAlpha=.75;cx.lineWidth=1.6;cx.setLineDash([7,5]);cx.beginPath();cx.arc(sx,sy,r,0,7);cx.stroke();cx.setLineDash([]);cx.globalAlpha=.07;cx.fillStyle=CMDC;cx.fill();cx.restore();
+  tagLabel(t,sx,sy+r+4)}
+function drawTagRing3D(){const t=tagInfo();if(!t)return;const g=groundAt(t.x,t.y)??t.h,pts=groundPoly(t.x,t.y,TAGR,g);if(!pts)return;
+  cx.save();cx.strokeStyle=CMDC;cx.globalAlpha=.8;cx.lineWidth=1.8;cx.setLineDash([8,6]);cx.beginPath();pts.forEach((p,k)=>k?cx.lineTo(p[0],p[1]):cx.moveTo(p[0],p[1]));cx.closePath();cx.stroke();cx.setLineDash([]);cx.globalAlpha=.06;cx.fillStyle=CMDC;cx.fill();cx.restore();
+  let lo=pts[0];for(const p of pts)if(p[1]>lo[1])lo=p;tagLabel(t,lo[0],lo[1]+4)}
 function drawOverlays2D(){
   if(opt.aoe){const F=D.fx;let i=0;while(i<F.length&&F[i].t<T-30000)i++;
     for(;i<F.length&&F[i].t<=T;i++){const f=F[i];if(T>f.t1)continue;if(!shotFilter({own:f.own,d:null},'fx'))continue;const [sx,sy]=W2S(f.x,f.y),r=f.r*cam.z;if(r<2)continue;
@@ -1575,16 +1641,16 @@ function drawFigure(a,foot,head,st,alpha){
 }
 
 /* ---------- overlay layout helpers, floating panel, minimap ---------- */
-const overlay=()=>innerWidth>900;
+const overlay=()=>true;
 const safeB=()=>overlay()?($('.ctl').offsetHeight+24):0;
-const panelW=()=>overlay()&&!$('aside').hidden?$('aside').offsetLeft+$('aside').offsetWidth+12:0;
+const panelW=()=>!PHONE()&&!$('aside').hidden?$('aside').offsetLeft+$('aside').offsetWidth+12:0;
 let miniOn=true,miniB=null;
 function miniBounds(){
   if(MI){const x0=MI.mr[0][0],x1=MI.mr[1][0],y0=flip?-MI.mr[1][1]:MI.mr[0][1],y1=flip?-MI.mr[0][1]:MI.mr[1][1];return [x0,y0,x1,y1]}
   if(TER)return [TER.x0,TER.y0,TER.x0+TER.nx*TER.G,TER.y0+TER.ny*TER.G];return null}
 function drawMini(){
   const c=$('#mini');if(!c||!miniOn||!overlay()||!D)return;const b=miniBounds();if(!b)return;
-  const S=c.clientWidth,dpr=devicePixelRatio||1;if(c.width!==Math.round(S*dpr)){c.width=c.height=Math.round(S*dpr)}
+  const S=c.clientWidth,dpr=QDPR();if(c.width!==Math.round(S*dpr)){c.width=c.height=Math.round(S*dpr)}
   const m=c.getContext('2d');m.setTransform(dpr,0,0,dpr,0,0);m.fillStyle='#0e1316';m.fillRect(0,0,S,S);
   const span=Math.max(b[2]-b[0],b[3]-b[1]),k=S/span,ox=(S-(b[2]-b[0])*k)/2,oy=(S-(b[3]-b[1])*k)/2;
   const M2=(x,y)=>[ox+(x-b[0])*k,oy+(y-b[1])*k];miniB={b,k,ox,oy,S};
@@ -1614,7 +1680,7 @@ function setupOverlayUI(){
   const showPanel=v=>{aside.hidden=!v;$('#panelbtn').setAttribute('aria-pressed',v);draw()};
   $('#panelbtn').onclick=()=>{if(WIN.panel&&WIN.panel.min){winMin('panel',false);return}showPanel(aside.hidden)};$('#pclose').onclick=()=>winMin('panel',true);
   $('#pcol').onclick=()=>{aside.classList.toggle('col');$('#pcol').textContent=aside.classList.contains('col')?'+':'–'};
-  let drag=null;$('#phead').addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;drag={x:e.clientX,y:e.clientY,l:aside.offsetLeft,t:aside.offsetTop};$('#phead').setPointerCapture(e.pointerId)});
+  let drag=null;$('#phead').addEventListener('pointerdown',e=>{if(e.target.closest('button')||PHONE())return;drag={x:e.clientX,y:e.clientY,l:aside.offsetLeft,t:aside.offsetTop};$('#phead').setPointerCapture(e.pointerId)});
   $('#phead').addEventListener('pointermove',e=>{if(!drag)return;const l=Math.max(0,Math.min(innerWidth-120,drag.l+e.clientX-drag.x)),t=Math.max(50,Math.min(innerHeight-80,drag.t+e.clientY-drag.y));aside.style.left=l+'px';aside.style.top=t+'px'});
   $('#phead').addEventListener('pointerup',()=>drag=null);
 }
@@ -1787,7 +1853,7 @@ const SPOT=new Set();let SPF=null,spotA=+(localStorage.getItem('gw2spotA')||.18)
 const skipA=a=>{if(!SPF)return false;const s=SPOT.has(a);return SPF==='spot'?!s:s};
 function withSpot(fn){
   if(!SPOT.size){fn();return}
-  const main=cx,dpr=devicePixelRatio||1;
+  const main=cx,dpr=QDPR();
   if(!spotLayer)spotLayer=document.createElement('canvas');
   if(spotLayer.width!==cv.width||spotLayer.height!==cv.height){spotLayer.width=cv.width;spotLayer.height=cv.height}
   const lc=spotLayer.getContext('2d');lc.setTransform(1,0,0,1,0,0);lc.clearRect(0,0,spotLayer.width,spotLayer.height);lc.setTransform(dpr,0,0,dpr,0,0);
@@ -2115,7 +2181,7 @@ function propHiddenSave(){if(!RB||!RB.key)return;try{localStorage.setItem('gw2r_
 function rbCompose(){
   if(!RB||!RB.Ib)return;const X=RB.X,on=PROPCAT.map(k=>opt[k]!==false);if(!RB.Iout)RB.Iout=new Uint32Array(RB.Ib.length);const I=RB.Iout;let n=0,nA=0;
   for(const pass of [1,0]){for(let k=0;k<X.n;k++){if(X.al[k]!==pass||!on[X.cat[k]]||RB.hidden.has(X.fid[k]))continue;I.set(RB.Ib.subarray(X.ts[k],X.ts[k]+X.tc[k]),n);n+=X.tc[k]}if(pass)nA=n}
-  RB.I=I;RB.ni=n;RB.nA=nA;
+  RB.I=I;RB.ni=n;RB.nA=nA;RB.ver=(RB.ver||0)+1;
   if(RBGL.mesh&&GL.gl){const gl=GL.gl;gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,RBGL.mesh.ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,I.subarray(0,Math.max(n,3)),gl.STATIC_DRAW);RBGL.mesh.n=n}
   const ub=$('#unhide');if(ub){const c=RB.hidden.size;ub.hidden=!c;ub.textContent=`Show hidden objects (${c})`}
   if(!playing)draw();
@@ -2241,7 +2307,8 @@ function rbInit(){
 }
 function rbDraw(){if(!RB||!RB.ni)return true;
   const gl=GL.gl;if(!RBGL.prog&&!rbInit())return false;
-  if(!RBGL.mesh){const m={};m.pb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,m.pb);gl.bufferData(gl.ARRAY_BUFFER,RB.P,gl.STATIC_DRAW);
+  if(!RBGL.mesh)rbMesh();
+  if(0){const m={};m.pb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,m.pb);gl.bufferData(gl.ARRAY_BUFFER,RB.P,gl.STATIC_DRAW);
     m.cb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,m.cb);gl.bufferData(gl.ARRAY_BUFFER,RB.Cv||new Uint8Array(RB.P.length/3),gl.STATIC_DRAW);
     m.ib=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,m.ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,RB.I.subarray(0,Math.max(RB.ni,3)),gl.STATIC_DRAW);m.n=RB.ni;RBGL.mesh=m}
   const M=RBGL.mesh,L=RBGL.loc,W=cv.clientWidth,H=cv.clientHeight,n=20,far=400000;
@@ -2259,6 +2326,9 @@ function rbDraw(){if(!RB||!RB.ni)return true;
   const rad=+opt.detail||0;if(rad!==0){gl.uniform3f(L.focus,c3.tx,c3.tz,rad<0?0:rad);gl.drawElements(gl.TRIANGLES,M.n-RB.nA,gl.UNSIGNED_INT,RB.nA*4)}  // everything else: near the view
   gl.disableVertexAttribArray(L.p);if(L.c>=0)gl.disableVertexAttribArray(L.c);return true;
 }
+function rbMesh(){const gl=GL.gl,m={};m.pb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,m.pb);gl.bufferData(gl.ARRAY_BUFFER,RB.P,gl.STATIC_DRAW);
+  m.cb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,m.cb);gl.bufferData(gl.ARRAY_BUFFER,RB.Cv||new Uint8Array(RB.P.length/3),gl.STATIC_DRAW);
+  m.ib=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,m.ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,RB.I.subarray(0,Math.max(RB.ni,3)),gl.STATIC_DRAW);m.n=RB.ni;RBGL.mesh=m;return m}
 // 2D: a top-down drawing of the whole map, plus sharper pictures around each objective
 function rbPaint(g,tris,x0,y0,kx,ky,ys){
   const P=RB.P,I=RB.I;let h0=1e18,h1=-1e18;for(const t of tris)for(let k=0;k<3;k++){const hh=P[I[t+k]*3+2];if(hh<h0)h0=hh;if(hh>h1)h1=hh}
@@ -2272,7 +2342,7 @@ function rbPaint(g,tris,x0,y0,kx,ky,ys){
 }
 function buildRB2D(){
   const ys=rbY();let ground=null;
-  if(MAPIMG)ground=mapImgCanvas([MAPIMG.im.naturalWidth*2,MAPIMG.im.naturalHeight*2]);
+  if(MAPIMG){ground=mapImgCanvas([MAPIMG.im.naturalWidth*2,MAPIMG.im.naturalHeight*2]);try{unsharp(ground.c,.55)}catch(e){}}
   RB2D={ys,objs,rt:RT,img:MAPIMG,ground};
 }
 function drawRB2D(){
@@ -2280,6 +2350,70 @@ function drawRB2D(){
   const t=RB2D.ground;if(!t)return;const W=cv.clientWidth,H=cv.clientHeight;cx.save();cx.globalAlpha=.95;cx.imageSmoothingEnabled=true;
   const [p,q]=W2S(t.x0,t.y0),[r,s]=W2S(t.x1,t.y1);if(!(Math.max(p,r)<0||Math.max(q,s)<0||Math.min(p,r)>W||Math.min(q,s)>H))cx.drawImage(t.c,Math.min(p,r),Math.min(q,s),Math.abs(r-p),Math.abs(s-q));
   cx.restore();
+  sharpTiles();
+}
+// light unsharp mask, so the picture looks crisper when it is stretched
+function unsharp(c,k){const g=c.getContext('2d',{willReadFrequently:true}),W=c.width,H=c.height,d=g.getImageData(0,0,W,H),a=d.data,b=new Uint8ClampedArray(a);
+  for(let y=1;y<H-1;y++){let i=(y*W+1)*4;for(let x=1;x<W-1;x++,i+=4)for(let ch=0;ch<3;ch++){const j=i+ch,m=(b[j-4]+b[j+4]+b[j-W*4]+b[j+W*4]+b[j]*4)/8;a[j]=b[j]+k*(b[j]-m)*2}}
+  g.putImageData(d,0,0)}
+// sharp detail when zoomed in: buildings, walls, rocks and trees rendered from above with WebGL into cached tiles
+const SHARP={key:'',tiles:new Map(),prog:null,fb:null,rb:null,tex:null,px:512};
+function sharpProg(){const gl=GL.gl,gl2=RBGL.gl2||(typeof WebGL2RenderingContext!=='undefined'&&gl instanceof WebGL2RenderingContext),deriv=gl2||!!gl.getExtension('OES_standard_derivatives');
+  const vs=(gl2?'#version 300 es\nin vec3 p;in float c;out vec3 wp;out float vc;':'attribute vec3 p;attribute float c;varying vec3 wp;varying float vc;')+`uniform vec4 tl;uniform vec2 hr;
+    void main(){vc=c;float wy=p.y*tl.w;wp=vec3(p.x,wy,p.z);gl_Position=vec4((p.x-tl.x)/tl.z*2.-1.,(wy-tl.y)/tl.z*2.-1.,1.-2.*clamp((p.z-hr.x)/(hr.y-hr.x),0.,1.),1.);}`;
+  const fs=(gl2?'#version 300 es\nprecision highp float;in vec3 wp;in float vc;out vec4 oc;':(deriv?'#extension GL_OES_standard_derivatives : enable\n':'')+'precision highp float;varying vec3 wp;varying float vc;')+`uniform sampler2D tex;uniform vec4 tr;uniform float useTex;
+    void main(){vec3 N=${deriv?'normalize(cross(dFdx(wp),dFdy(wp)))':'vec3(0.,0.,1.)'};if(N.z<0.)N=-N;
+      float up=N.z,cat=floor(vc/50.+.01),vr=mod(vc,50.)/49.-.5;
+      vec3 tc=vec3(.55,.53,.48);if(useTex>.5)tc=${gl2?'texture':'texture2D'}(tex,clamp((wp.xy-tr.xy)/tr.zw,0.,1.)).rgb;
+      vec3 base;
+      if(cat<.5){vec3 stone=vec3(.74,.71,.64)+vr*.06;stone=mix(stone,tc,.15);base=up<.35?stone*.82:up>.8?mix(tc*1.05,vec3(.62,.56,.48),.45):mix(stone*.85,vec3(.48,.40,.32),.35);}
+      else if(cat<1.5){vec3 rock=vec3(.50,.47,.43)+vr*.07;rock=mix(rock,tc,.3);base=up>.65?mix(rock,tc*1.05,.55):rock*.9;}
+      else if(cat<2.5){vec3 leaf=vec3(.22,.34,.17)+vec3(.05,.07,.02)*vr*2.;base=mix(leaf,tc*.8,.2);}
+      else{base=vec3(.52,.41,.30)+vr*.08;}
+      vec3 L=normalize(vec3(-.45,-.55,.7));float lam=max(0.,dot(N,L));vec3 col=base*(.42+.62*lam);
+      ${gl2?'oc':'gl_FragColor'}=vec4(col,cat>1.5&&cat<2.5?.9:1.);}`;
+  const sh=(t,src)=>{const s=gl.createShader(t);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(s));return s};
+  const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,vs));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS))throw new Error('link');
+  SHARP.prog=pr;SHARP.loc={};for(const u of ['tl','hr','tex','tr','useTex'])SHARP.loc[u]=gl.getUniformLocation(pr,u);SHARP.loc.p=gl.getAttribLocation(pr,'p');SHARP.loc.c=gl.getAttribLocation(pr,'c');
+  const N=SHARP.px;SHARP.ctex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,SHARP.ctex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,N,N,0,gl.RGBA,gl.UNSIGNED_BYTE,null);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
+  SHARP.rb=gl.createRenderbuffer();gl.bindRenderbuffer(gl.RENDERBUFFER,SHARP.rb);gl.renderbufferStorage(gl.RENDERBUFFER,gl.DEPTH_COMPONENT16,N,N);
+  SHARP.fb=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,SHARP.fb);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,SHARP.ctex,0);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,SHARP.rb);
+  const ok=gl.checkFramebufferStatus(gl.FRAMEBUFFER)===gl.FRAMEBUFFER_COMPLETE;gl.bindFramebuffer(gl.FRAMEBUFFER,null);if(!ok)throw new Error('framebuffer');
+  SHARP.buf=new Uint8Array(N*N*4);
+}
+function sharpRender(x0,y0,S){
+  const gl=GL.gl,N=SHARP.px;if(!SHARP.prog)sharpProg();if(!RBGL.mesh)rbMesh();const M=RBGL.mesh,L=SHARP.loc;
+  gl.bindFramebuffer(gl.FRAMEBUFFER,SHARP.fb);gl.viewport(0,0,N,N);gl.clearColor(0,0,0,0);gl.clearDepth(1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+  for(let i=0;i<8;i++)gl.disableVertexAttribArray(i);
+  gl.useProgram(SHARP.prog);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LESS);gl.disable(gl.CULL_FACE);gl.disable(gl.BLEND);
+  gl.uniform4f(L.tl,x0,y0,S,rbY());gl.uniform2f(L.hr,-30000,30000);
+  {const ok=GL.texState==='ok'&&GL.tex&&GL.texRect;gl.uniform1f(L.useTex,ok?1:0);if(ok){gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,GL.tex);gl.uniform1i(L.tex,0);gl.uniform4f(L.tr,...GL.texRect)}}
+  gl.bindBuffer(gl.ARRAY_BUFFER,M.pb);gl.enableVertexAttribArray(L.p);gl.vertexAttribPointer(L.p,3,gl.FLOAT,false,0,0);
+  if(L.c>=0){gl.bindBuffer(gl.ARRAY_BUFFER,M.cb);gl.enableVertexAttribArray(L.c);gl.vertexAttribPointer(L.c,1,gl.UNSIGNED_BYTE,false,0,0)}
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,M.ib);gl.drawElements(gl.TRIANGLES,M.n,gl.UNSIGNED_INT,0);
+  gl.readPixels(0,0,N,N,gl.RGBA,gl.UNSIGNED_BYTE,SHARP.buf);
+  gl.disableVertexAttribArray(L.p);if(L.c>=0)gl.disableVertexAttribArray(L.c);gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+  const tmp=SHARP.tmp||(SHARP.tmp=Object.assign(document.createElement('canvas'),{width:N,height:N}));tmp.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(SHARP.buf),N,N),0,0);
+  const c=document.createElement('canvas');c.width=c.height=N;const g=c.getContext('2d');const sh=Math.max(1.5,Math.min(6,N/S*60));
+  g.shadowColor='rgba(0,0,0,.5)';g.shadowBlur=sh;g.shadowOffsetX=sh*.6;g.shadowOffsetY=sh*.8;g.drawImage(tmp,0,0);return c;
+}
+function sharpOn(){return opt.sharp!==false&&opt.map2d&&rbOn()&&GL.ok&&RB&&RB.ni&&RB2D&&RB2D.ground}
+function sharpTiles(){
+  if(!sharpOn())return;const g=RB2D.ground,gp=(g.c.width/(g.x1-g.x0))*.6,dpr=QDPR(),want=cam.z*dpr;
+  if(want<gp*1.2)return;                                  // the picture is still sharp enough
+  let lv=Math.ceil(Math.log2(want*64));lv=Math.max(0,Math.min(5,lv));const ppu=2**lv/64,S=SHARP.px/ppu;
+  const key=[RB.key,RB.ver,rbY()].join('|');if(SHARP.key!==key){SHARP.key=key;SHARP.tiles.clear()}
+  const W=cv.clientWidth,H=cv.clientHeight,[ax,ay]=S2W(0,0),[bx,by]=S2W(W,H),t0=performance.now();let pending=0;
+  cx.save();cx.imageSmoothingEnabled=true;
+  for(let ty=Math.floor(Math.min(ay,by)/S);ty*S<Math.max(ay,by);ty++)for(let tx=Math.floor(Math.min(ax,bx)/S);tx*S<Math.max(ax,bx);tx++){
+    const k=lv+'/'+tx+'/'+ty;let c=SHARP.tiles.get(k);
+    if(!c){if(performance.now()-t0>(playing?8:40)){pending++;c=null}else{try{c=sharpRender(tx*S,ty*S,S)}catch(e){console.warn('sharp',e);opt.sharp=false;break}SHARP.tiles.set(k,c)}}
+    else{SHARP.tiles.delete(k);SHARP.tiles.set(k,c)}
+    if(!c){const up=SHARP.tiles.get((lv-1)+'/'+Math.floor(tx/2)+'/'+Math.floor(ty/2));if(up){const h=SHARP.px/2,[p,q]=W2S(tx*S,ty*S);cx.drawImage(up,(tx&1)*h,(ty&1)*h,h,h,p,q,S*cam.z,S*cam.z)}continue}
+    const [p,q]=W2S(tx*S,ty*S);cx.drawImage(c,p,q,S*cam.z+.5,S*cam.z+.5)}
+  cx.restore();while(SHARP.tiles.size>80)SHARP.tiles.delete(SHARP.tiles.keys().next().value);
+  if(pending&&!playing)requestAnimationFrame(()=>{if(!playing)draw()});
+  if(GL.gl&&view3d===false){const c=$('#gl');GL.gl.viewport(0,0,c.width,c.height)}
 }
 
 /* ---------- 3D view (own renderer, no libraries) ---------- */
@@ -2338,7 +2472,7 @@ function fit3d(){
   c3.dist=Math.max(2500,Math.max(q(xs,.95)-q(xs,.05),q(ys,.95)-q(ys,.05))*1.1);c3.yaw=.35;c3.pitch=.55;
 }
 function draw3d(){
-  const W=cv.clientWidth,H=cv.clientHeight,dpr=devicePixelRatio||1;
+  const W=cv.clientWidth,H=cv.clientHeight,dpr=QDPR();
   if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
   cx.setTransform(dpr,0,0,dpr,0,0);
   if(GL.ok)cx.clearRect(0,0,W,H);else{const sky=cx.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#1b2a33');sky.addColorStop(1,'#0e1316');cx.fillStyle=sky;cx.fillRect(0,0,W,H)}
@@ -2390,6 +2524,7 @@ function draw3d(){
   if(opt.marks&&SPF!=='others'){const last=new Map();for(const g of D.gm){if(g.t>T)break;last.set(g.i,g)}
     for(const g of last.values()){if(g.rm)continue;const pp=P3(g.x,g.h+150,g.y);if(!pp)continue;cx.font='700 22px sans-serif';cx.lineWidth=4;cx.strokeStyle='#000a';cx.strokeText(GMK[g.i]||'◆',pp[0]-9,pp[1]);cx.fillStyle='#ff7ad9';cx.fillText(GMK[g.i]||'◆',pp[0]-9,pp[1])}}
   drawAreas3D();
+  drawTagRing3D();
   // players and npcs, far to near
   const ents=[];
   for(const a of A){if(!a.cur||(!a.p&&!(a.gad?opt.siege:opt.npcs)))continue;const s=a.cur.s,g=groundAt(s[1],s[2]),p=P3(s[1],s[3],s[2]);if(!p)continue;a.scr=p;ents.push([p[2],a,g])}
@@ -2543,7 +2678,7 @@ function updMapNote(){const el=$('#glnote');if(!el)return;
   el.textContent=!GL.ok?'3D uses the simple renderer (WebGL not available).':
     `3D terrain: ${GL.meshKind==='imported'?'imported model':GL.meshKind==='real'?'real ground from the game files':'rebuilt from player positions'}. Map image on terrain: ${GL.texState==='ok'?(GL.texSrc==='pack'?'yes (top-down picture of the map)':'yes'):GL.texState==='loading'?'loading…':GL.texState==='failed'?'not available (offline, or the tile server blocked it)':'needs the GW2 API'}.`}
 function glDraw(){
-  const c=$('#gl'),W=cv.clientWidth,H=cv.clientHeight,dpr=devicePixelRatio||1;
+  const c=$('#gl'),W=cv.clientWidth,H=cv.clientHeight,dpr=QDPR();
   if(c.width!==Math.round(W*dpr)||c.height!==Math.round(H*dpr)){c.width=Math.round(W*dpr);c.height=Math.round(H*dpr)}
   const gl=GL.gl;gl.viewport(0,0,c.width,c.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
   const m=GL.mesh;if(!m){bldDraw();return}
@@ -2750,20 +2885,41 @@ async function scanFolder(){
 /* ---------- interaction ---------- */
 let drag=null;
 fig.addEventListener('contextmenu',e=>e.preventDefault());
-fig.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,cx:cam.x,cy:cam.y,moved:false,pan:e.button===2||e.shiftKey,yaw:c3.yaw,pitch:c3.pitch,tx:c3.tx,tz:c3.tz};fig.setPointerCapture(e.pointerId)});
+const TP=new Map();let pinch=null,lpTimer=0,lastTap=null;
+function pinchNow(){const [a,b]=[...TP.values()];return {d:Math.hypot(a[0]-b[0],a[1]-b[1])||1,mx:(a[0]+b[0])/2,my:(a[1]+b[1])/2}}
+function pinchMove(){const s=pinchNow(),k=s.d/pinch.d,dx=s.mx-pinch.mx,dy=s.my-pinch.my;
+  if(view3d){c3.dist=Math.max(300,Math.min(80000,pinch.dist/k));const kk=c3.dist/c3.F,fx=-Math.sin(c3.yaw),fz=-Math.cos(c3.yaw);sel=null;c3.tx=pinch.tx-dx*kk*Math.cos(c3.yaw)+dy*kk*fx*1.4;c3.tz=pinch.tz+dx*kk*Math.sin(c3.yaw)+dy*kk*fz*1.4}
+  else{const r=cv.getBoundingClientRect(),W2=cv.clientWidth/2,H2=cv.clientHeight/2,wx=(pinch.mx-r.left-W2)/pinch.z+pinch.cx,wy=(pinch.my-r.top-H2)/pinch.z+pinch.cy;
+    cam.z=Math.max(.003,Math.min(2,pinch.z*k));cam.x=wx-(s.mx-r.left-W2)/cam.z;cam.y=wy-(s.my-r.top-H2)/cam.z;if(Math.abs(dx)+Math.abs(dy)>8)sel=null}
+  if(!playing)draw()}
+fig.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'){TP.set(e.pointerId,[e.clientX,e.clientY]);clearTimeout(lpTimer);
+    if(TP.size>=2){const s=pinchNow();pinch={...s,z:cam.z,cx:cam.x,cy:cam.y,dist:c3.dist,tx:c3.tx,tz:c3.tz};drag=null;fig.setPointerCapture(e.pointerId);return}
+    if(pinch)return;
+    lpTimer=setTimeout(()=>{if(!drag||drag.moved||!D||TP.size!==1)return;const r=cv.getBoundingClientRect(),h=pick(e.clientX-r.left,e.clientY-r.top);if(h){drag.lp=true;$('#tip').style.display='none';openCtx(h,e.clientX,e.clientY);navigator.vibrate&&navigator.vibrate(15)}},550)}
+  drag={x:e.clientX,y:e.clientY,cx:cam.x,cy:cam.y,moved:false,pan:e.button===2||e.shiftKey,yaw:c3.yaw,pitch:c3.pitch,tx:c3.tx,tz:c3.tz};fig.setPointerCapture(e.pointerId)});
 fig.addEventListener('pointermove',e=>{
+  if(e.pointerType==='touch'&&TP.has(e.pointerId)){TP.set(e.pointerId,[e.clientX,e.clientY]);if(pinch){if(TP.size>=2&&D)pinchMove();return}}
   if(!D)return;
+  if(e.pointerType==='touch'&&!drag)return;
   if(drag&&view3d){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>4)drag.moved=true;
     if(drag.pan){sel=null;const k=c3.dist/c3.F,fx=-Math.sin(c3.yaw),fz=-Math.cos(c3.yaw);c3.tx=drag.tx-dx*k*Math.cos(c3.yaw)+dy*k*fx*1.4;c3.tz=drag.tz+dx*k*Math.sin(c3.yaw)+dy*k*fz*1.4}
     else{c3.yaw=drag.yaw-dx*.006;c3.pitch=Math.max(.06,Math.min(1.5,drag.pitch+dy*.005))}
     if(!playing)draw();return}
   if(drag){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>4){drag.moved=true;sel=null}cam.x=drag.cx-dx/cam.z;cam.y=drag.cy-dy/cam.z;if(!playing)draw();return}
+  showTip(e)});
+function showTip(e){
   const r=cv.getBoundingClientRect(),h=pick(e.clientX-r.left,e.clientY-r.top),tip=$('#tip');
   if(h){const s=h.cur.s;tip.style.display='block';tip.style.top=(e.clientY-r.top+10)+'px';
     const cl=h.bc?Object.keys(CN).filter(id=>boonAt(h,id,T)).map(id=>`<span style="color:${CN[id][1]}">${CN[id][0]}${boonAt(h,id,T)>1?' ×'+boonAt(h,id,T):''}</span>`).join(' · '):'';
     const bl=h.bc?Object.keys(BN).filter(id=>boonAt(h,id,T)).map(id=>`<span style="color:${BN[id][1]}">${BN[id][0]}${boonAt(h,id,T)>1?' ×'+boonAt(h,id,T):''}</span>`).join(' · '):'';
-    tip.innerHTML=`<b>${esc(dn(h))}</b><br>${esc(h.sp)} · ${esc(teamName(h.t))}${h.sq?' · group '+esc(h.g):''}<br>Health ${Math.round(hpAt(h,T))}%${barAt(h,T)>0?` + ${Math.round(barAt(h,T))}% barrier`:''} · ${h.cur.st==='ok'?'fighting':h.cur.st==='down'?'<b style="color:var(--eb)">downed</b>':'dead'}<br>height ${Math.round(s[3])}${bl?'<br>'+bl:''}${cl?'<br>'+cl:''}`;tip.style.whiteSpace='normal';tip.style.maxWidth='300px';const lx=e.clientX-r.left+14;tip.style.left=Math.max(4,Math.min(lx,r.width-tip.offsetWidth-8))+'px'}else tip.style.display='none'});
-fig.addEventListener('pointerup',e=>{if(e.button===2){if(drag&&!drag.moved&&D){const r=cv.getBoundingClientRect(),h=pick(e.clientX-r.left,e.clientY-r.top);if(h)openCtx(h,e.clientX,e.clientY)}drag=null;return}
+    tip.innerHTML=`<b>${esc(dn(h))}</b><br>${esc(h.sp)} · ${esc(teamName(h.t))}${h.sq?' · group '+esc(h.g):''}<br>Health ${Math.round(hpAt(h,T))}%${barAt(h,T)>0?` + ${Math.round(barAt(h,T))}% barrier`:''} · ${h.cur.st==='ok'?'fighting':h.cur.st==='down'?'<b style="color:var(--eb)">downed</b>':'dead'}<br>height ${Math.round(s[3])}${bl?'<br>'+bl:''}${cl?'<br>'+cl:''}`;tip.style.whiteSpace='normal';tip.style.maxWidth='300px';const lx=e.clientX-r.left+14;tip.style.left=Math.max(4,Math.min(lx,r.width-tip.offsetWidth-8))+'px'}else tip.style.display='none';return h}
+const tEnd=e=>{if(e.pointerType!=='touch')return false;TP.delete(e.pointerId);clearTimeout(lpTimer);if(pinch){if(TP.size<2){pinch=null;drag=null}return true}
+  if(drag&&drag.lp){drag=null;const sw=c=>{c.stopPropagation();c.preventDefault()};for(const k of ['mousedown','mouseup','click'])addEventListener(k,sw,true);setTimeout(()=>{for(const k of ['mousedown','mouseup','click'])removeEventListener(k,sw,true)},450);return true}
+  if(drag&&!drag.moved&&D){const now=performance.now();
+    lastTap={t:now,x:e.clientX,y:e.clientY};const tip=$('#tip');const h=showTip(e);clearTimeout(tEnd.tt);if(h)tEnd.tt=setTimeout(()=>tip.style.display='none',3500)}
+  return false};
+fig.addEventListener('pointercancel',e=>{if(e.pointerType==='touch'){TP.delete(e.pointerId);clearTimeout(lpTimer);if(TP.size<2)pinch=null;drag=null}});
+fig.addEventListener('pointerup',e=>{if(tEnd(e))return;if(e.button===2){if(drag&&!drag.moved&&D){const r=cv.getBoundingClientRect(),h=pick(e.clientX-r.left,e.clientY-r.top);if(h)openCtx(h,e.clientX,e.clientY)}drag=null;return}
   if(drag&&!drag.moved&&D&&view3d&&e.altKey){const r=cv.getBoundingClientRect();propHideAt(e.clientX-r.left,e.clientY-r.top);drag=null;return}
   if(drag&&!drag.moved&&D){const r=cv.getBoundingClientRect(),h=pick(e.clientX-r.left,e.clientY-r.top);if(h&&(e.ctrlKey||e.shiftKey||e.metaKey)){spotToggle([h])}else if(h){sel=h;lastRoster=lastFeed=''}}drag=null;if(!playing)draw()});
 fig.addEventListener('wheel',e=>{e.preventDefault();if(!D)return;if(view3d){c3.dist=Math.max(300,Math.min(80000,c3.dist*Math.exp(e.deltaY*.0015)));if(!playing)draw();return}const r=cv.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top,[wx,wy]=S2W(mx,my);cam.z=Math.max(.003,Math.min(2,cam.z*Math.exp(-e.deltaY*.0015)));const [nx,ny]=S2W(mx,my);cam.x+=wx-nx;cam.y+=wy-ny;if(!playing)draw()},{passive:false});
@@ -2839,9 +2995,15 @@ document.addEventListener('keydown',e=>{if(!D||e.target.tagName==='SELECT'||e.ta
   if(view3d&&/^[wasdqe]$/i.test(e.key)){const k=e.key.toLowerCase(),st=c3.dist*.06,fx=-Math.sin(c3.yaw),fz=-Math.cos(c3.yaw);sel=null;
     if(k==='w'){c3.tx+=fx*st;c3.tz+=fz*st}if(k==='s'){c3.tx-=fx*st;c3.tz-=fz*st}if(k==='a'){c3.tx+=fz*st;c3.tz-=fx*st}if(k==='d'){c3.tx-=fz*st;c3.tz+=fx*st}
     if(k==='q')c3.yaw+=.08;if(k==='e')c3.yaw-=.08;const g=groundAt(c3.tx,c3.tz);if(g!==null)c3.ty+=(g*VE-c3.ty)*.5;if(!playing)draw();return}if(e.code==='Space'){e.preventDefault();togglePlay()}if(e.key==='ArrowRight'){T=Math.min(D.dur,T+5000);draw()}if(e.key==='ArrowLeft'){T=Math.max(0,T-5000);draw()}if(e.key==='.'){T=Math.min(D.dur,T+200);draw()}if(e.key===','){T=Math.max(0,T-200);draw()}});
-function loop(now){if(!playing)return;T+=(now-last)*+$('#speed').value;last=now;tourTick();if(T>=D.dur){T=D.dur;playing=false;$('#play').textContent='▶ Play';tour=null;stopRec()}draw();requestAnimationFrame(loop)}
+// big fights: if playback keeps stuttering, draw at a lower resolution first, then drop the extras
+function perfTick(dt){if(opt.autoq===false||qStep>=3||dt<=0||dt>500)return;qEma=qEma*.92+dt*.08;if(qEma>42)qSlow++;else qSlow=Math.max(0,qSlow-2);
+  if(qSlow<120)return;qSlow=0;qEma=20;const hi=(devicePixelRatio||1)>1.01;
+  if(qStep===0&&hi&&qCap>1.5){qCap=1.5;qStep=1}else if(qStep<=1&&hi&&qCap>1){qCap=1;qStep=2}
+  else{qStep=3;opt.npcs=false;opt.trails=false;opt.misses=false;if($('#shots').value==='all')$('#shots').value='big';for(const k of ['npcs','trails','misses']){const b=document.querySelector(`input[data-t="${k}"]`);if(b)b.checked=false}}
+  alertBox(qStep<3?'Big fight: drawing at a lower resolution to keep playback smooth.':'Big fight: hid NPCs, trails and misses and showed only big effects to keep playback smooth. You can turn them back on in Layers.')}
+function loop(now){if(!playing)return;perfTick(now-last);T+=(now-last)*+$('#speed').value;last=now;tourTick();if(T>=D.dur){T=D.dur;playing=false;$('#play').textContent='▶ Play';tour=null;stopRec()}draw();requestAnimationFrame(loop)}
 new ResizeObserver(()=>draw()).observe(fig);
-window.__app={get D(){return D},newestIn:(d,n)=>newestIn(d,n),bumpGen:()=>++LOADGEN,get LOADGEN(){return LOADGEN},loadMapT:(i,g)=>loadMap(i,g),get MI(){return MI},mapByName:(i,n)=>mapByName(i,n),get SCORE(){return SCORE},get opt(){return opt},rbCompose:()=>rbCompose(),propPick:(x,y)=>propPick(x,y),get PN(){return PROFNAMES},get PD(){return PROFDATA},get SKm(){return SK},buildUses:()=>{D.minionsOf=null;buildUses()},get SKS(){return SKS},mPos:(m,t)=>mPos(m,t),get NOTES(){return NOTES},get FOLDER(){return FOLDER},get CMP(){return CMP},get GL(){return GL},get T(){return T},get tour(){return tour},get AN(){return AN},get D(){return D},draw:()=>draw(),jump:t=>jump(t),pick:id=>{sel=A.find(a=>a.id===id);lastBar='';draw()},get sel(){return sel},cam:()=>cam,get hitsOpen(){return hitsOpen},get objs(){return objs},c3:()=>c3,get BLD(){return BLD},loadRB:id=>loadRealBld(id),get RB(){return RB},get RB2D(){return RB2D},rbOn:()=>rbOn(),get VE(){return VE},groundAt:(x,y)=>groundNear(x,y)};
+window.__app={get D(){return D},newestIn:(d,n)=>newestIn(d,n),bumpGen:()=>++LOADGEN,get LOADGEN(){return LOADGEN},loadMapT:(i,g)=>loadMap(i,g),get MI(){return MI},mapByName:(i,n)=>mapByName(i,n),get SCORE(){return SCORE},get opt(){return opt},rbCompose:()=>rbCompose(),propPick:(x,y)=>propPick(x,y),get PN(){return PROFNAMES},get PD(){return PROFDATA},get SKm(){return SK},buildUses:()=>{D.minionsOf=null;buildUses()},get SKS(){return SKS},mPos:(m,t)=>mPos(m,t),get NOTES(){return NOTES},get FOLDER(){return FOLDER},get CMP(){return CMP},get GL(){return GL},get T(){return T},get tour(){return tour},get AN(){return AN},get D(){return D},draw:()=>draw(),jump:t=>jump(t),pick:id=>{sel=A.find(a=>a.id===id);lastBar='';draw()},get sel(){return sel},cam:()=>cam,get hitsOpen(){return hitsOpen},get objs(){return objs},c3:()=>c3,get BLD(){return BLD},loadRB:id=>loadRealBld(id),get RB(){return RB},get RB2D(){return RB2D},get SHARP(){return SHARP},perfTick:d=>perfTick(d),get qCap(){return qCap},get qStep(){return qStep},tagInfo:()=>tagInfo(),rbOn:()=>rbOn(),get VE(){return VE},groundAt:(x,y)=>groundNear(x,y)};
 }
 </script>
 </body>
