@@ -188,6 +188,9 @@ h1 .tcred{font:500 13px 'Segoe UI',sans-serif;vertical-align:middle;margin-left:
  #layers .pop{bottom:auto;top:42px;right:0;left:auto}
 }
 @media(max-width:900px){#miniwrap,#panelbtn,#minibtn,.phead{display:none}#kpis{padding:6px 16px}}
+
+/* menu never runs off the window: it scrolls instead */
+#layers .pop{max-height:calc(100vh - var(--toph,52px) - 70px);overflow-y:auto;overscroll-behavior:contain}
 </style>
 </head>
 <body>
