@@ -6,6 +6,8 @@ Made by Ranelle. Free, non-commercial fan project.
 Open the page, drop one or more `.zevtc` / `.evtc` logs on it, and the fight plays back.
 Logs are read in your browser and are never uploaded anywhere.
 
+Website: https://ranelle19.github.io/gw2_wvw_replay/
+
 ## Features
 
 - 2D and 3D replay of every player, with class icons, health, downs and deaths
