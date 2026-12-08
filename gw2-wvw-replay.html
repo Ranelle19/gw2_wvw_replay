@@ -279,6 +279,7 @@ body.wdrag,body.wdrag *{cursor:grabbing!important;user-select:none!important}
 <section><h4>Playback</h4><dl>
 <dt>Space</dt><dd>play / pause</dd><dt>← →</dt><dd>back / forward a few seconds</dd><dt>, .</dt><dd>step frame by frame</dd>
 <dt>Timeline</dt><dd>click or drag to jump; amber S-bands are spikes, ticks are downs and deaths</dd><dt>Spike tour</dt><dd>plays every big spike in a row</dd></dl></section>
+<section><h4>Object labels</h4><dl><dt>Hover / tap</dt><dd>the full name</dd><dt>STD TAC STR SPB GLD BAN</dt><dd>Battle Standard, Banners of Tactics / Strength, Spirit Banner, Guild Heroes Banner, other banners</dd><dt>CAT TRB BAL AC RAM SG GOL</dt><dd>catapult, trebuchet, ballista, arrow cart, ram, shield generator, golem</dd><dt>RFT BH POR TAB AID</dt><dd>Continuum Rift, Black Hole, portal, tablet, first aid kit</dd><dt>?</dt><dd>an object arcdps did not name</dd></dl></section>
 <section><h4>Fight focus</h4><dl><dt>F or 🎯 Focus</dt><dd>only draw a circle around your squad: smoother big fights</dd><dt>Layers</dt><dd>circle size, or pin it to one spot</dd></dl></section>
 <section><h4>Phone &amp; tablet</h4><dl>
 <dt>☰ Menu</dt><dd>all the buttons from the top bar</dd><dt>Drag</dt><dd>move the map (3D: orbit)</dd><dt>Pinch</dt><dd>zoom; in 3D two fingers also move the camera</dd>
@@ -683,7 +684,7 @@ function shotFilter(h,kind='hit'){const k=$('#shots').value;if(k==='none')return
 
 function draw(){
   if(!D)return;
-  LBL=[];FXSEEN=new Set();FOCC=focusNow();
+  LBL=[];GADS=[];FXSEEN=new Set();FOCC=focusNow();
   if(view3d){draw3d();drawFightInfo(true);$('#clock').textContent=fmt(T);$('#hl').style.display=opt.height?'block':'none';drawTL();updPanels();renderBar();drawMini();fig.style.setProperty('--safeb',safeB()+'px');recFrame();return}
   const W=cv.clientWidth,H=cv.clientHeight,dpr=QDPR();
   if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
@@ -1427,10 +1428,12 @@ function drawTerritories3D(){
 }
 /* siege and other placed gadgets (gates and walls show up here too when a fight happens at them) */
 const SIEGE=/catapult|trebuchet|ballista|arrow cart|flame ram|ram$|shield generator|cannon|mortar|oil|gate|wall|golem/i;
-function gadgetLabel(a){const n=a.n||'';const m={catapult:'CAT',trebuchet:'TRB',ballista:'BAL','arrow cart':'AC','flame ram':'RAM','shield generator':'SG',cannon:'CAN',mortar:'MOR',oil:'OIL',gate:'GATE',wall:'WALL',golem:'GOL',banner:'BAN',standard:'BAN',portal:'POR',tablet:'TAB','black hole':'BH','first aid':'AID'};
+const GADUNK=n=>/^it\d+(-\d+)?$/i.test(n||'');
+function gadgetName(a){const n=a.n||'';if(GADUNK(n))return `Unnamed object (game id ${n.match(/\d+/)[0]})`;return n||'Object'}
+function gadgetLabel(a){const n=a.n||'';if(GADUNK(n))return '?';const m={'battle standard':'STD','banner of tactics':'TAC','banner of strength':'STR','banner of discipline':'DIS','banner of defense':'DEF','spirit banner':'SPB','guild heroes banner':'GLD','continuum rift':'RFT',catapult:'CAT',trebuchet:'TRB',ballista:'BAL','arrow cart':'AC','flame ram':'RAM','shield generator':'SG',cannon:'CAN',mortar:'MOR',oil:'OIL',gate:'GATE',wall:'WALL',golem:'GOL',banner:'BAN',standard:'BAN',portal:'POR',tablet:'TAB','black hole':'BH','first aid':'AID'};
   for(const k in m)if(n.toLowerCase().includes(k))return m[k];return n.slice(0,3).toUpperCase()}
 function drawGadget(a,x,y,R){
-  const siege=SIEGE.test(a.n),col=teamCol(a.t),hp=hpAt(a,T),w=R*2.6,h=R*1.5;
+  const siege=SIEGE.test(a.n),col=teamCol(a.t),hp=hpAt(a,T),w=R*2.6,h=R*1.5;GADS.push([a,x,y,w/2+3,h/2+3]);
   cx.fillStyle=siege?'#2a2f33':'#1d2326';cx.strokeStyle=col;cx.lineWidth=siege?2.5:1.5;cx.beginPath();cx.roundRect?cx.roundRect(x-w/2,y-h/2,w,h,3):cx.rect(x-w/2,y-h/2,w,h);cx.fill();cx.stroke();
   cx.fillStyle=siege?'#ffd27a':C.mute;cx.font=`800 ${Math.max(8,Math.round(h*.6))}px Bahnschrift,"Arial Narrow",sans-serif`;cx.textAlign='center';cx.textBaseline='middle';cx.fillText(gadgetLabel(a),x,y+.5);cx.textAlign='start';cx.textBaseline='alphabetic';
   if(hp<99.5&&hp>0){cx.fillStyle='#000000b0';cx.fillRect(x-w/2,y+h/2+2,w,3);cx.fillStyle=hp>60?'#5bd46b':hp>30?'#f0b43c':'#ff5f5a';cx.fillRect(x-w/2,y+h/2+2,w*hp/100,3)}
@@ -1853,7 +1856,7 @@ function drawDefs3D(){
 
 /* ---------- spotlight: chosen players stay bright, everyone else fades ---------- */
 const SPOT=new Set();let SPF=null,spotA=+(localStorage.getItem('gw2spotA')||.18),spotLayer=null;
-let FOCC=null,FOCP=null,FOCS=null;
+let FOCC=null,FOCP=null,FOCS=null,GADS=[];
 function focusNow(){const m=opt.focus;if(!m||m==='off'||!D)return null;const r=+opt.focusR||6000;
   if(m==='pin'){if(!FOCP||FOCP[2]!==D.mapid)return null;return {x:FOCP[0],y:FOCP[1],r}}
   const xs=[],ys=[];for(const a of P){if(!a.sq)continue;const s=sample(a,T);if(!s||state(a,T)==='dead')continue;xs.push(s[1]);ys.push(s[2])}
@@ -2948,15 +2951,19 @@ fig.addEventListener('pointermove',e=>{
   if(drag){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>4){drag.moved=true;sel=null}cam.x=drag.cx-dx/cam.z;cam.y=drag.cy-dy/cam.z;if(!playing)draw();return}
   showTip(e)});
 function showTip(e){
-  const r=cv.getBoundingClientRect(),h=pick(e.clientX-r.left,e.clientY-r.top),tip=$('#tip');
+  const r=cv.getBoundingClientRect(),tip=$('#tip');let h=pick(e.clientX-r.left,e.clientY-r.top);
+  const gx=e.clientX-r.left,gy=e.clientY-r.top,gHere=[...new Set(GADS.filter(([a,x,y,hw,hh])=>Math.abs(gx-x)<=hw+4&&Math.abs(gy-y)<=hh+4).map(g=>gadgetName(g[0])))];
   if(h){const s=h.cur.s;tip.style.display='block';tip.style.top=(e.clientY-r.top+10)+'px';
     const cl=h.bc?Object.keys(CN).filter(id=>boonAt(h,id,T)).map(id=>`<span style="color:${CN[id][1]}">${CN[id][0]}${boonAt(h,id,T)>1?' ×'+boonAt(h,id,T):''}</span>`).join(' · '):'';
     const bl=h.bc?Object.keys(BN).filter(id=>boonAt(h,id,T)).map(id=>`<span style="color:${BN[id][1]}">${BN[id][0]}${boonAt(h,id,T)>1?' ×'+boonAt(h,id,T):''}</span>`).join(' · '):'';
-    tip.innerHTML=`<b>${esc(dn(h))}</b><br>${esc(h.sp)} · ${esc(teamName(h.t))}${h.sq?' · group '+esc(h.g):''}<br>Health ${Math.round(hpAt(h,T))}%${barAt(h,T)>0?` + ${Math.round(barAt(h,T))}% barrier`:''} · ${h.cur.st==='ok'?'fighting':h.cur.st==='down'?'<b style="color:var(--eb)">downed</b>':'dead'}<br>height ${Math.round(s[3])}${bl?'<br>'+bl:''}${cl?'<br>'+cl:''}`;tip.style.whiteSpace='normal';tip.style.maxWidth='300px';const lx=e.clientX-r.left+14;tip.style.left=Math.max(4,Math.min(lx,r.width-tip.offsetWidth-8))+'px'}else tip.style.display='none';return h}
+    tip.innerHTML=`<b>${esc(dn(h))}</b><br>${esc(h.sp)} · ${esc(teamName(h.t))}${h.sq?' · group '+esc(h.g):''}<br>Health ${Math.round(hpAt(h,T))}%${barAt(h,T)>0?` + ${Math.round(barAt(h,T))}% barrier`:''} · ${h.cur.st==='ok'?'fighting':h.cur.st==='down'?'<b style="color:var(--eb)">downed</b>':'dead'}<br>height ${Math.round(s[3])}${bl?'<br>'+bl:''}${cl?'<br>'+cl:''}${gHere.length?`<br><span style="opacity:.8">Also here: ${gHere.map(esc).join(', ')}</span>`:''}`;tip.style.whiteSpace='normal';tip.style.maxWidth='300px';const lx=e.clientX-r.left+14;tip.style.left=Math.max(4,Math.min(lx,r.width-tip.offsetWidth-8))+'px'}
+  else{const mx=e.clientX-r.left,my=e.clientY-r.top;let g=null;for(let i=GADS.length-1;i>=0;i--){const [a,x,y,hw,hh]=GADS[i];if(Math.abs(mx-x)<=hw&&Math.abs(my-y)<=hh){g=a;break}}
+    if(g){const hp=hpAt(g,T),lab=gadgetLabel(g);tip.style.display='block';tip.style.top=(my+10)+'px';tip.innerHTML=`<b>${esc(gadgetName(g))}</b>${lab!=='?'?` <span style="opacity:.7">(${esc(lab)})</span>`:''}<br>${g.t!=null?esc(teamName(g.t))+' · ':''}${SIEGE.test(g.n||'')?'siege':'placed object'}${hp>0&&hp<99.5?` · health ${Math.round(hp)}%`:''}${GADUNK(g.n)?'<br><span style="opacity:.7">arcdps did not record a name for it</span>':''}`;tip.style.whiteSpace='normal';tip.style.maxWidth='300px';tip.style.left=Math.max(4,Math.min(mx+14,r.width-tip.offsetWidth-8))+'px';return null}
+    tip.style.display='none'}return h}
 const tEnd=e=>{if(e.pointerType!=='touch')return false;TP.delete(e.pointerId);clearTimeout(lpTimer);if(pinch){if(TP.size<2){pinch=null;drag=null}return true}
   if(drag&&drag.lp){drag=null;const sw=c=>{c.stopPropagation();c.preventDefault()};for(const k of ['mousedown','mouseup','click'])addEventListener(k,sw,true);setTimeout(()=>{for(const k of ['mousedown','mouseup','click'])removeEventListener(k,sw,true)},450);return true}
   if(drag&&!drag.moved&&D){const now=performance.now();
-    lastTap={t:now,x:e.clientX,y:e.clientY};const tip=$('#tip');const h=showTip(e);clearTimeout(tEnd.tt);if(h)tEnd.tt=setTimeout(()=>tip.style.display='none',3500)}
+    lastTap={t:now,x:e.clientX,y:e.clientY};const tip=$('#tip');showTip(e);clearTimeout(tEnd.tt);tEnd.tt=setTimeout(()=>tip.style.display='none',3500)}
   return false};
 fig.addEventListener('pointercancel',e=>{if(e.pointerType==='touch'){TP.delete(e.pointerId);clearTimeout(lpTimer);if(TP.size<2)pinch=null;drag=null}});
 fig.addEventListener('pointerup',e=>{if(tEnd(e))return;if(e.button===2){if(drag&&!drag.moved&&D){const r=cv.getBoundingClientRect(),h=pick(e.clientX-r.left,e.clientY-r.top);if(h)openCtx(h,e.clientX,e.clientY)}drag=null;return}
