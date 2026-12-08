@@ -267,6 +267,7 @@ body.wdrag,body.wdrag *{cursor:grabbing!important;user-select:none!important}
 <ul class="wnl">
 <li><b>Sharper map up close:</b> zoom in on the 2D map and buildings, walls, rocks and trees are drawn crisply.</li>
 <li><b>Phones and tablets:</b> pinch to zoom, tap a player for info, hold for the player menu, ☰ Menu for the buttons.</li>
+<li><b>Fight focus (🎯 or F):</b> only the area around your squad is drawn, so big fights play smoother. Size and a pinned spot are in Layers.</li>
 <li><b>Commander ring:</b> a dashed ring around the tag shows how many of the squad are on tag.</li>
 <li><b>Big fights run smoother:</b> if playback stutters, the replay draws a little simpler by itself.</li>
 <li><b>Movable windows:</b> drag the scoreboard, squad frames, kill feed and the rest; × turns a window into a small bubble.</li>
@@ -278,6 +279,7 @@ body.wdrag,body.wdrag *{cursor:grabbing!important;user-select:none!important}
 <section><h4>Playback</h4><dl>
 <dt>Space</dt><dd>play / pause</dd><dt>← →</dt><dd>back / forward a few seconds</dd><dt>, .</dt><dd>step frame by frame</dd>
 <dt>Timeline</dt><dd>click or drag to jump; amber S-bands are spikes, ticks are downs and deaths</dd><dt>Spike tour</dt><dd>plays every big spike in a row</dd></dl></section>
+<section><h4>Fight focus</h4><dl><dt>F or 🎯 Focus</dt><dd>only draw a circle around your squad: smoother big fights</dd><dt>Layers</dt><dd>circle size, or pin it to one spot</dd></dl></section>
 <section><h4>Phone &amp; tablet</h4><dl>
 <dt>☰ Menu</dt><dd>all the buttons from the top bar</dd><dt>Drag</dt><dd>move the map (3D: orbit)</dd><dt>Pinch</dt><dd>zoom; in 3D two fingers also move the camera</dd>
 <dt>Tap a player</dt><dd>their info for a few seconds</dd><dt>Hold a player</dt><dd>the player menu (follow, spotlight, rings…)</dd><dt>Double-tap</dt><dd>zoom in there</dd><dt>Bubbles</dt><dd>tap to open a window, drag to move it</dd></dl></section>
@@ -329,7 +331,7 @@ body.wdrag,body.wdrag *{cursor:grabbing!important;user-select:none!important}
   <div class="tools row">
     <button id="v3" aria-pressed="false">3D view</button><select id="cam" aria-label="Camera"><option value="free">Camera: free</option><option value="behind">Camera: follow selected</option><option value="cmd">Camera: commander cam</option></select>
     <span class="sep"></span>
-    <select id="shots" aria-label="Whose skill effects to show"><option value="all">Effects: everyone</option><option value="big">Effects: big ones</option><option value="sel">Effects: followed player</option><option value="party">Effects: their party</option><option value="none">Effects: off</option></select><details id="layers"><summary>Layers ▾</summary><div class="pop"><div class="presets"><span>View:</span><button class="sm" id="winReset" title="Put every window back in its default place">Reset windows</button><button class="sm" id="cinemaBtn" title="Hide the whole interface (U)">Hide UI</button><button class="sm" data-preset="clean">Clean</button><button class="sm" data-preset="std">Standard</button><button class="sm" data-preset="all">Everything</button></div><label><input type="checkbox" data-t="cls" checked> Class icons</label><label><input type="checkbox" data-t="figures" checked> Characters with weapons (3D) and facing arrows</label><label><input type="checkbox" data-t="icons" checked> Skill icons</label><label><input type="checkbox" data-t="proj" checked> Projectiles</label><label><input type="checkbox" data-t="misses"> Misses</label><label title="Afterimages and EVADE / BLOCK pops when an attack is avoided"><input type="checkbox" data-t="defs"> Dodges &amp; blocks</label><label><input type="checkbox" data-t="areas" checked> Skill areas (wells, domes, walls)</label><label><input type="checkbox" data-t="aoe"> AoE fields</label><label><input type="checkbox" data-t="boons" checked> Boons (stab ring, aegis/resist/quick pips)</label><label><input type="checkbox" data-t="marks" checked> Squad markers</label><label><input type="checkbox" data-t="trails" checked> Trails</label><label><input type="checkbox" data-t="names" checked> Names</label><label><input type="checkbox" data-t="blobs" checked> Blob centres</label><label><input type="checkbox" data-t="npcs"> Pets &amp; NPCs</label><label><input type="checkbox" data-t="heat"> Squad heatmap</label><label><input type="checkbox" data-t="height"> Colour by height</label><label><input type="checkbox" data-t="map" checked> Map image</label><label><input type="checkbox" data-t="terr" checked> Territory borders</label><label><input type="checkbox" data-t="siege" checked> Siege &amp; placed gadgets</label><label style="gap:6px">Smaller pieces <select id="detail" style="min-height:28px;font-size:13px"><option value="0">off</option><option value="3500">near the view</option><option value="6000" selected>wider area</option><option value="-1">whole map</option></select></label><label title="Keeps, towers, walls, gates, rocks and trees from the game files (Seared, Desert, Alpine, Eternal Battlegrounds, Obsidian Sanctum, Edge of the Mists)"><input type="checkbox" data-t="bld" checked> 3D buildings, walls &amp; rocks</label><div class="psub" style="padding-left:22px;display:grid;gap:2px"><label><input type="checkbox" data-t="pB" checked> Buildings, walls &amp; gates</label><label><input type="checkbox" data-t="pR" checked> Rocks &amp; cliffs</label><label><input type="checkbox" data-t="pT" checked> Trees &amp; plants</label><label><input type="checkbox" data-t="pD" checked> Small details</label><span style="font-size:12px;opacity:.75">Alt+click an object in 3D to hide it (and its copies)</span><button class="sm" id="unhide" hidden>Show hidden objects (0)</button></div><label style="gap:6px" title="Look inside buildings: cut away everything above a height, or the side facing the camera, around where you are looking">Slice <select id="slice" style="min-height:28px;font-size:13px"><option value="0">off</option><option value="1">height cut</option><option value="2">cutaway (camera side)</option></select></label><label style="gap:6px" title="Height above the ground at the view centre. Keys [ and ] also move it.">Cut height <input type="range" id="sliceH" min="-300" max="4000" step="25" value="900" style="width:120px"> <span id="sliceHv">900</span></label><label style="gap:6px">Cut area <select id="sliceR" style="min-height:28px;font-size:13px"><option value="1500">small (1500)</option><option value="3000" selected>keep size (3000)</option><option value="6000">large (6000)</option><option value="100000">whole map</option></select></label><label title="Top-down picture of the map (Seared, Desert, Alpine, Eternal Battlegrounds, Obsidian Sanctum, Edge of the Mists), under the 2D view"><input type="checkbox" data-t="map2d" checked> Map picture (2D)</label><label title="When you zoom in, buildings, walls, rocks and trees are drawn sharply from the 3D data"><input type="checkbox" data-t="sharp" checked> Sharp buildings when zoomed (2D)</label><label title="If playback stutters in a big fight, lower the drawing resolution and hide extras automatically"><input type="checkbox" data-t="autoq" checked> Auto speed-up for big fights</label><label title="Dashed ring around the commander: how many of the squad are within 600 range"><input type="checkbox" data-t="tagring" checked> Commander ring (on tag)</label><label title="Downs and kills each side caused, counted up to the current moment"><input type="checkbox" data-t="score" checked> Scoreboard</label><label title="Recent downs and kills: who, whom and with what"><input type="checkbox" data-t="killfeed" checked> Kill feed</label><label title="Big-hit numbers, down/kill markers and spike warnings on the map"><input type="checkbox" data-t="fightinfo" checked> Fight info on map</label><label title="In-game style squad frames: health, downed/dead, stability and aegis"><input type="checkbox" data-t="hud" checked> Squad frames</label><label><input type="checkbox" data-t="wvwcol"> Real WvW colours (red/blue/green)</label><label><input type="checkbox" data-t="contours" checked> Height contour lines (3D)</label><label><input type="checkbox" data-t="grid3d" checked> 1200-range grid (3D)</label></div></details>
+    <select id="shots" aria-label="Whose skill effects to show"><option value="all">Effects: everyone</option><option value="big">Effects: big ones</option><option value="sel">Effects: followed player</option><option value="party">Effects: their party</option><option value="none">Effects: off</option></select><button id="focusBtn" aria-pressed="false" title="Fight focus: only draw the area around your squad, for smoother playback (F)">🎯 Focus</button><details id="layers"><summary>Layers ▾</summary><div class="pop"><div class="presets"><span>View:</span><button class="sm" id="winReset" title="Put every window back in its default place">Reset windows</button><button class="sm" id="cinemaBtn" title="Hide the whole interface (U)">Hide UI</button><button class="sm" data-preset="clean">Clean</button><button class="sm" data-preset="std">Standard</button><button class="sm" data-preset="all">Everything</button></div><label><input type="checkbox" data-t="cls" checked> Class icons</label><label><input type="checkbox" data-t="figures" checked> Characters with weapons (3D) and facing arrows</label><label><input type="checkbox" data-t="icons" checked> Skill icons</label><label><input type="checkbox" data-t="proj" checked> Projectiles</label><label><input type="checkbox" data-t="misses"> Misses</label><label title="Afterimages and EVADE / BLOCK pops when an attack is avoided"><input type="checkbox" data-t="defs"> Dodges &amp; blocks</label><label><input type="checkbox" data-t="areas" checked> Skill areas (wells, domes, walls)</label><label><input type="checkbox" data-t="aoe"> AoE fields</label><label><input type="checkbox" data-t="boons" checked> Boons (stab ring, aegis/resist/quick pips)</label><label><input type="checkbox" data-t="marks" checked> Squad markers</label><label><input type="checkbox" data-t="trails" checked> Trails</label><label><input type="checkbox" data-t="names" checked> Names</label><label><input type="checkbox" data-t="blobs" checked> Blob centres</label><label><input type="checkbox" data-t="npcs"> Pets &amp; NPCs</label><label><input type="checkbox" data-t="heat"> Squad heatmap</label><label><input type="checkbox" data-t="height"> Colour by height</label><label><input type="checkbox" data-t="map" checked> Map image</label><label><input type="checkbox" data-t="terr" checked> Territory borders</label><label><input type="checkbox" data-t="siege" checked> Siege &amp; placed gadgets</label><label style="gap:6px" title="Only draw a circle around the fight: smoother playback in big fights">Fight focus <select id="focusSel" style="min-height:28px;font-size:13px"><option value="off">off</option><option value="follow">follow the squad</option><option value="pin">pinned spot</option></select></label><label style="gap:6px">Focus size <select id="focusR" style="min-height:28px;font-size:13px"><option value="3000">small (3000)</option><option value="4500">medium (4500)</option><option value="6000" selected>large (6000)</option><option value="9000">very large (9000)</option><option value="13000">huge (13000)</option></select><button class="sm" id="focusPin" title="Pin the focus circle to the middle of the view">Pin to view centre</button></label><label style="gap:6px">Smaller pieces <select id="detail" style="min-height:28px;font-size:13px"><option value="0">off</option><option value="3500">near the view</option><option value="6000" selected>wider area</option><option value="-1">whole map</option></select></label><label title="Keeps, towers, walls, gates, rocks and trees from the game files (Seared, Desert, Alpine, Eternal Battlegrounds, Obsidian Sanctum, Edge of the Mists)"><input type="checkbox" data-t="bld" checked> 3D buildings, walls &amp; rocks</label><div class="psub" style="padding-left:22px;display:grid;gap:2px"><label><input type="checkbox" data-t="pB" checked> Buildings, walls &amp; gates</label><label><input type="checkbox" data-t="pR" checked> Rocks &amp; cliffs</label><label><input type="checkbox" data-t="pT" checked> Trees &amp; plants</label><label><input type="checkbox" data-t="pD" checked> Small details</label><span style="font-size:12px;opacity:.75">Alt+click an object in 3D to hide it (and its copies)</span><button class="sm" id="unhide" hidden>Show hidden objects (0)</button></div><label style="gap:6px" title="Look inside buildings: cut away everything above a height, or the side facing the camera, around where you are looking">Slice <select id="slice" style="min-height:28px;font-size:13px"><option value="0">off</option><option value="1">height cut</option><option value="2">cutaway (camera side)</option></select></label><label style="gap:6px" title="Height above the ground at the view centre. Keys [ and ] also move it.">Cut height <input type="range" id="sliceH" min="-300" max="4000" step="25" value="900" style="width:120px"> <span id="sliceHv">900</span></label><label style="gap:6px">Cut area <select id="sliceR" style="min-height:28px;font-size:13px"><option value="1500">small (1500)</option><option value="3000" selected>keep size (3000)</option><option value="6000">large (6000)</option><option value="100000">whole map</option></select></label><label title="Top-down picture of the map (Seared, Desert, Alpine, Eternal Battlegrounds, Obsidian Sanctum, Edge of the Mists), under the 2D view"><input type="checkbox" data-t="map2d" checked> Map picture (2D)</label><label title="When you zoom in, buildings, walls, rocks and trees are drawn sharply from the 3D data"><input type="checkbox" data-t="sharp" checked> Sharp buildings when zoomed (2D)</label><label title="If playback stutters in a big fight, lower the drawing resolution and hide extras automatically"><input type="checkbox" data-t="autoq" checked> Auto speed-up for big fights</label><label title="Dashed ring around the commander: how many of the squad are within 600 range"><input type="checkbox" data-t="tagring" checked> Commander ring (on tag)</label><label title="Downs and kills each side caused, counted up to the current moment"><input type="checkbox" data-t="score" checked> Scoreboard</label><label title="Recent downs and kills: who, whom and with what"><input type="checkbox" data-t="killfeed" checked> Kill feed</label><label title="Big-hit numbers, down/kill markers and spike warnings on the map"><input type="checkbox" data-t="fightinfo" checked> Fight info on map</label><label title="In-game style squad frames: health, downed/dead, stability and aegis"><input type="checkbox" data-t="hud" checked> Squad frames</label><label><input type="checkbox" data-t="wvwcol"> Real WvW colours (red/blue/green)</label><label><input type="checkbox" data-t="contours" checked> Height contour lines (3D)</label><label><input type="checkbox" data-t="grid3d" checked> 1200-range grid (3D)</label></div></details>
     <span class="sep"></span>
     <button id="tour" title="Play every spike back to back">Spike tour</button><button id="recbtn" title="Record the replay as a video">● Record</button><button id="fit">Reset view</button>
     <span class="sep"></span>
@@ -406,7 +408,7 @@ const MISS=new Set([3,4,6,7]);
 const FALLBACK={1651:{name:'Seared Borderlands',cont:2,floor:3,maxZ:6,mr:[[-30720,-43008],[30720,43008]],cr:[[5630,11518],[8190,15102]],objs:[["Titanpaw","Camp",6914.78,11868.4,-3676.89,39],["Cragtop","Tower",7515.42,12670.3,-4839.9,40],["Sunnyhill","Tower",6276.77,12718.2,-3758.65,38],["Garrison","Keep",6888.59,13070.9,-2800.76,37],["Faithleap","Camp",6043.87,12835.7,-46.16,52],["Foghaven","Camp",7857.45,12808.3,-1533.33,51],["Shadaran Hills","Keep",8084.25,13520.7,-3107.91,32],["Dreadfall Bay","Keep",5867.06,13596.6,-300.69,33],["Bluebriar","Tower",6520.89,13979,-1892.9,35],["Redlake","Tower",7413.05,14049.9,-1821.91,36],["Hero's Lodge","Camp",6915.25,14673.2,-307.1,34],["Bluevale Refuge","Camp",6094.29,14097.1,-687.91,53],["Redwater Lowlands","Camp",7847.75,14142.9,-10.36,50],["Temple of the Fallen","Ruins",6897.13,13979.5,-1168,62],["Norfolk's Hollow","Ruins",6593,13714.7,-0.65,63],["Patrick's Ascent","Ruins",7194.27,13752.1,-2742,66],["Gertzz's Estate","Ruins",6691.21,13343.1,-393,64],["Cohen's Overlook","Ruins",7159.09,13397,-711,65]]}};
 let qCap=3,qStep=0,qSlow=0,qEma=16;const QDPR=()=>Math.min(devicePixelRatio||1,qCap);
 const C={bg:'#12171a',line:'#2a343a',ink:'#e6ece9',mute:'#a3b1b0',us:'#3fd0c0',ea:'#ff5f5a',eb:'#f0b43c'};
-const opt={areas:true,figures:true,terr:true,siege:true,wvwcol:false,cls:true,contours:true,grid3d:true,aoe:false,boons:true,marks:true,icons:true,proj:true,trails:true,names:true,npcs:false,heat:false,height:false,blobs:true,misses:true,map:true,defs:true,score:true,killfeed:true,fightinfo:true,hud:true,ctMin:4000,spikeMin:12000,bld:true,pB:true,pR:true,pT:true,pD:true,slice:0,sliceH:900,sliceR:3000,map2d:true,sharp:true,autoq:true,tagring:true,detail:6000};
+const opt={areas:true,figures:true,terr:true,siege:true,wvwcol:false,cls:true,contours:true,grid3d:true,aoe:false,boons:true,marks:true,icons:true,proj:true,trails:true,names:true,npcs:false,heat:false,height:false,blobs:true,misses:true,map:true,defs:true,score:true,killfeed:true,fightinfo:true,hud:true,ctMin:4000,spikeMin:12000,bld:true,pB:true,pR:true,pT:true,pD:true,slice:0,sliceH:900,sliceR:3000,map2d:true,sharp:true,autoq:true,tagring:true,focus:'off',focusR:6000,detail:6000};
 let D=null,A=[],P=[],T=0,playing=false,sel=null,teams={},hmin=0,hmax=1,heat=null,alive=null,MI=null,flip=false,SK={},objs=[];
 const cam={x:0,y:0,z:.05};
 let cv=$('#cv'),cx=cv.getContext('2d');const tl=$('#tl'),tx=tl.getContext('2d'),fig=$('#fig');
@@ -681,7 +683,7 @@ function shotFilter(h,kind='hit'){const k=$('#shots').value;if(k==='none')return
 
 function draw(){
   if(!D)return;
-  LBL=[];FXSEEN=new Set();
+  LBL=[];FXSEEN=new Set();FOCC=focusNow();
   if(view3d){draw3d();drawFightInfo(true);$('#clock').textContent=fmt(T);$('#hl').style.display=opt.height?'block':'none';drawTL();updPanels();renderBar();drawMini();fig.style.setProperty('--safeb',safeB()+'px');recFrame();return}
   const W=cv.clientWidth,H=cv.clientHeight,dpr=QDPR();
   if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
@@ -712,6 +714,7 @@ function draw(){
   if(opt.blobs&&SPF!=='spot')for(const t in cen){const L=cen[t];if(L.length<3)continue;const mx=L.reduce((v,p)=>v+p[1],0)/L.length,my=L.reduce((v,p)=>v+p[2],0)/L.length;const [sx,sy]=W2S(mx,my);
     cx.strokeStyle=teamCol(+t);cx.lineWidth=1.5;cx.setLineDash([4,4]);cx.beginPath();cx.arc(sx,sy,Math.max(18,240*cam.z),0,7);cx.stroke();cx.setLineDash([]);cx.beginPath();cx.moveTo(sx-6,sy);cx.lineTo(sx+6,sy);cx.moveTo(sx,sy-6);cx.lineTo(sx,sy+6);cx.stroke()}
   if(opt.siege){const GR=Math.max(5,Math.min(9,80*cam.z));for(const a of A){if(!a.gad||!a.cur||skipA(a))continue;const [sx,sy]=W2S(a.cur.s[1],a.cur.s[2]);drawGadget(a,sx,sy,GR)}}
+  drawFocus2D();
   drawAreas2D();
   drawTagRing2D();
   drawOverlays2D();
@@ -738,7 +741,7 @@ function drawShots(){
   const H=D.hits;let i=lowerBound(H,T-SHOT);
   for(;i<H.length&&H[i].t<=T;i++){
     const h=H[i];if(!shotFilter(h)||!skillVisible(h.sk))continue;const miss=MISS.has(h.r);if(miss&&!opt.misses)continue;
-    const a=sample(h.s,h.t)||sample(h.own,h.t),b=sample(h.d,h.t);if(!a||!b)continue;
+    const a=sample(h.s,h.t)||sample(h.own,h.t),b=sample(h.d,h.t);if(!a||!b)continue;if(FOCC&&outF(a[1],a[2])&&outF(b[1],b[2]))continue;
     const r=renderHit(h,W2S(a[1],a[2]),W2S(b[1],b[2]),cam.z,1);if(!r||r.dup)continue;
     const {hx,hy,fly,age,col}=r;cx.globalAlpha=1-age;
     if(fly>=1&&opt.icons&&(cam.z>=.22||h.own===sel)&&(h.v>=800||h.own===sel||miss)){const im=icon(h.sk);if(im)drawIcon(im,hx-10,hy-14-12*age,14,miss?C.mute:col,1-age)}
@@ -973,7 +976,7 @@ async function openEsum(){
 function esumText(){const X=ESUM;if(!X)return'';const S=X.S,top=(k,n=3)=>X.ppl.slice().sort((a,b)=>b[k]-a[k]).slice(0,n).filter(p=>p[k]>0).map(p=>`${p.n} ${k==='dmg'?fmtN(p.dmg):p[k]}`).join(', ');
   return [`**WvW evening** · ${X.n} fights · ${fmt(X.dur)} · ${X.maps.join(', ')}`,`Kills ${S.us.k} · Deaths ${S.us.lk} · Downs ${S.us.d} / downed ${S.us.ld}`,`Damage: ${top('dmg')}`,`Kills: ${top('kl')}`,`Strips: ${top('st')}`,`Cleanses: ${top('cl')}`,'— GW2 WvW Replay by Ranelle'].join('\n')}
 // ---------- feedback: prefilled GitHub issue (nothing is sent until the person submits it on GitHub) ----------
-const WNVER='2026-12-08';
+const WNVER='2026-12-08b';
 let WNUSED=false;try{WNUSED=Object.keys(localStorage).some(k=>k.startsWith('gw2r_')&&k!=='gw2r_wn')}catch(e){}
 function whatsNew(){try{const seen=localStorage.getItem('gw2r_wn');const used=WNUSED;localStorage.setItem('gw2r_wn',WNVER);if(seen===WNVER||!used||new URLSearchParams(location.search).has('nonew'))return;
   $('#wnew').hidden=false}catch(e){}}
@@ -1850,7 +1853,26 @@ function drawDefs3D(){
 
 /* ---------- spotlight: chosen players stay bright, everyone else fades ---------- */
 const SPOT=new Set();let SPF=null,spotA=+(localStorage.getItem('gw2spotA')||.18),spotLayer=null;
-const skipA=a=>{if(!SPF)return false;const s=SPOT.has(a);return SPF==='spot'?!s:s};
+let FOCC=null,FOCP=null,FOCS=null;
+function focusNow(){const m=opt.focus;if(!m||m==='off'||!D)return null;const r=+opt.focusR||6000;
+  if(m==='pin'){if(!FOCP||FOCP[2]!==D.mapid)return null;return {x:FOCP[0],y:FOCP[1],r}}
+  const xs=[],ys=[];for(const a of P){if(!a.sq)continue;const s=sample(a,T);if(!s||state(a,T)==='dead')continue;xs.push(s[1]);ys.push(s[2])}
+  if(!xs.length)for(const a of P){const s=sample(a,T);if(s&&state(a,T)!=='dead'){xs.push(s[1]);ys.push(s[2])}}
+  if(!xs.length)return FOCS?{x:FOCS.x,y:FOCS.y,r}:null;
+  xs.sort((a,b)=>a-b);ys.sort((a,b)=>a-b);const tx=xs[xs.length>>1],ty=ys[ys.length>>1];
+  if(!FOCS||Math.abs(FOCS.t-T)>1500||Math.hypot(tx-FOCS.x,ty-FOCS.y)>r*.8)FOCS={x:tx,y:ty,t:T};else{FOCS.x+=(tx-FOCS.x)*.12;FOCS.y+=(ty-FOCS.y)*.12;FOCS.t=T}
+  return {x:FOCS.x,y:FOCS.y,r}}
+const outF=(x,y,m=0)=>FOCC&&Math.hypot(x-FOCC.x,y-FOCC.y)>FOCC.r+m;
+function drawFocus2D(){if(!FOCC)return;const [sx,sy]=W2S(FOCC.x,FOCC.y),r=FOCC.r*cam.z,W=cv.clientWidth,H=cv.clientHeight;
+  cx.save();cx.fillStyle='rgba(6,10,13,.62)';cx.beginPath();cx.rect(0,0,W,H);cx.arc(sx,sy,r,0,Math.PI*2,true);cx.fill('evenodd');
+  cx.strokeStyle='#ffd36acc';cx.lineWidth=1.5;cx.setLineDash([10,6]);cx.beginPath();cx.arc(sx,sy,r,0,7);cx.stroke();cx.restore()}
+function drawFocus3D(){if(!FOCC)return;const g=groundAt(FOCC.x,FOCC.y)??0,pts=groundPoly(FOCC.x,FOCC.y,FOCC.r,g);if(!pts)return;
+  cx.save();cx.strokeStyle='#ffd36acc';cx.lineWidth=2;cx.setLineDash([12,8]);cx.beginPath();pts.forEach((p,k)=>k?cx.lineTo(p[0],p[1]):cx.moveTo(p[0],p[1]));cx.closePath();cx.stroke();cx.restore()}
+function setFocus(m,quiet){if(m==='pin'&&D){const c=view3d?[c3.tx,c3.tz]:[cam.x,cam.y];FOCP=[c[0],c[1],D.mapid]}
+  opt.focus=m;FOCS=null;const s=$('#focusSel');if(s)s.value=m;const b=$('#focusBtn');if(b)b.setAttribute('aria-pressed',m!=='off');
+  if(!quiet&&m!=='off')alertBox(m==='pin'?'Fight focus pinned here: only this circle is drawn. Change the size in Layers.':'Fight focus on: only the area around your squad is drawn (F to turn off).');
+  if(!playing)draw()}
+const skipA=a=>{if(FOCC&&a.cur&&a.cur.s&&outF(a.cur.s[1],a.cur.s[2],150))return true;if(!SPF)return false;const s=SPOT.has(a);return SPF==='spot'?!s:s};
 function withSpot(fn){
   if(!SPOT.size){fn();return}
   const main=cx,dpr=QDPR();
@@ -2178,14 +2200,29 @@ async function loadProps(key){
 const PROPCAT=['pB','pR','pT','pD'];
 function propHiddenLoad(key){try{return new Set(JSON.parse(localStorage.getItem('gw2r_hide_'+key)||'[]'))}catch(e){return new Set()}}
 function propHiddenSave(){if(!RB||!RB.key)return;try{localStorage.setItem('gw2r_hide_'+RB.key,JSON.stringify([...RB.hidden]))}catch(e){}}
+const CELL=3072;
 function rbCompose(){
   if(!RB||!RB.Ib)return;const X=RB.X,on=PROPCAT.map(k=>opt[k]!==false);if(!RB.Iout)RB.Iout=new Uint32Array(RB.Ib.length);const I=RB.Iout;let n=0,nA=0;
-  for(const pass of [1,0]){for(let k=0;k<X.n;k++){if(X.al[k]!==pass||!on[X.cat[k]]||RB.hidden.has(X.fid[k]))continue;I.set(RB.Ib.subarray(X.ts[k],X.ts[k]+X.tc[k]),n);n+=X.tc[k]}if(pass)nA=n}
+  const ys=rbY();let x0=1e18,y0=1e18,x1=-1e18,y1=-1e18;for(let k=0;k<X.n;k++){const x=X.bs[k*4],y=X.bs[k*4+1]*ys;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+  const nx=Math.max(1,Math.ceil((x1-x0+1)/CELL)),ny=Math.max(1,Math.ceil((y1-y0+1)/CELL)),cell=new Uint32Array(X.n),cr=new Float32Array(nx*ny);
+  for(let k=0;k<X.n;k++){const c=Math.min(ny-1,Math.floor((X.bs[k*4+1]*ys-y0)/CELL))*nx+Math.min(nx-1,Math.floor((X.bs[k*4]-x0)/CELL));cell[k]=c;if(X.bs[k*4+3]>cr[c])cr[c]=X.bs[k*4+3]}
+  const runs={0:[],1:[]};
+  for(const pass of [1,0]){const ks=[];for(let k=0;k<X.n;k++){if(X.al[k]!==pass||!on[X.cat[k]]||RB.hidden.has(X.fid[k]))continue;ks.push(k)}
+    ks.sort((a,b)=>cell[a]-cell[b]);let cur=-1;
+    for(const k of ks){if(cell[k]!==cur){cur=cell[k];runs[pass].push([cur,n,0])}I.set(RB.Ib.subarray(X.ts[k],X.ts[k]+X.tc[k]),n);n+=X.tc[k];runs[pass][runs[pass].length-1][2]+=X.tc[k]}
+    if(pass)nA=n}
+  RB.grid={x0,y0,nx,ny,cr,runs};
   RB.I=I;RB.ni=n;RB.nA=nA;RB.ver=(RB.ver||0)+1;
   if(RBGL.mesh&&GL.gl){const gl=GL.gl;gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,RBGL.mesh.ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,I.subarray(0,Math.max(n,3)),gl.STATIC_DRAW);RBGL.mesh.n=n}
   const ub=$('#unhide');if(ub){const c=RB.hidden.size;ub.hidden=!c;ub.textContent=`Show hidden objects (${c})`}
   if(!playing)draw();
 }
+// index ranges of the cells touching every given circle [x,y,r] (no circles: everything)
+function rbRanges(pass,circles){const g=RB.grid;if(!g){return pass?[[0,RB.nA]]:[[RB.nA,RB.ni-RB.nA]]}
+  const out=[];for(const [c,st,cnt] of g.runs[pass]){if(circles.length){const cx=c%g.nx,cy=(c/g.nx)|0,ax=g.x0+cx*CELL,ay=g.y0+cy*CELL,m=g.cr[c];let ok=true;
+      for(const [x,y,r] of circles){const dx=Math.max(ax-m-x,0,x-(ax+CELL+m)),dy=Math.max(ay-m-y,0,y-(ay+CELL+m));if(dx*dx+dy*dy>r*r){ok=false;break}}if(!ok)continue}
+    const l=out[out.length-1];if(l&&l[0]+l[1]===st)l[1]+=cnt;else out.push([st,cnt])}
+  return out}
 // Alt+click in 3D: find the object under the mouse (bounding spheres first, then its triangles)
 function propPick(sx,sy){
   if(!RB||!RB.X||!RB.ni)return -1;setup3dCam();const W=cv.clientWidth,H=cv.clientHeight,ys=rbY();
@@ -2322,8 +2359,9 @@ function rbDraw(){if(!RB||!RB.ni)return true;
   gl.bindBuffer(gl.ARRAY_BUFFER,M.pb);gl.enableVertexAttribArray(L.p);gl.vertexAttribPointer(L.p,3,gl.FLOAT,false,0,0);
   if(L.c>=0){gl.bindBuffer(gl.ARRAY_BUFFER,M.cb);gl.enableVertexAttribArray(L.c);gl.vertexAttribPointer(L.c,1,gl.UNSIGNED_BYTE,false,0,0)}
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,M.ib);
-  gl.uniform3f(L.focus,0,0,0);gl.drawElements(gl.TRIANGLES,RB.nA,gl.UNSIGNED_INT,0);          // keeps, towers, camps, ruins: always
-  const rad=+opt.detail||0;if(rad!==0){gl.uniform3f(L.focus,c3.tx,c3.tz,rad<0?0:rad);gl.drawElements(gl.TRIANGLES,M.n-RB.nA,gl.UNSIGNED_INT,RB.nA*4)}  // everything else: near the view
+  const fc=FOCC?[[FOCC.x,FOCC.y,FOCC.r]]:[];
+  gl.uniform3f(L.focus,0,0,0);for(const [st,c] of rbRanges(1,fc))gl.drawElements(gl.TRIANGLES,c,gl.UNSIGNED_INT,st*4);          // keeps, towers, camps, ruins: always (inside the fight focus)
+  const rad=+opt.detail||0;if(rad!==0){gl.uniform3f(L.focus,c3.tx,c3.tz,rad<0?0:rad);const cc=rad<0?fc:[[c3.tx,c3.tz,rad],...fc];for(const [st,c] of rbRanges(0,cc))gl.drawElements(gl.TRIANGLES,c,gl.UNSIGNED_INT,st*4)}  // everything else: near the view
   gl.disableVertexAttribArray(L.p);if(L.c>=0)gl.disableVertexAttribArray(L.c);return true;
 }
 function rbMesh(){const gl=GL.gl,m={};m.pb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,m.pb);gl.bufferData(gl.ARRAY_BUFFER,RB.P,gl.STATIC_DRAW);
@@ -2390,7 +2428,7 @@ function sharpRender(x0,y0,S){
   {const ok=GL.texState==='ok'&&GL.tex&&GL.texRect;gl.uniform1f(L.useTex,ok?1:0);if(ok){gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,GL.tex);gl.uniform1i(L.tex,0);gl.uniform4f(L.tr,...GL.texRect)}}
   gl.bindBuffer(gl.ARRAY_BUFFER,M.pb);gl.enableVertexAttribArray(L.p);gl.vertexAttribPointer(L.p,3,gl.FLOAT,false,0,0);
   if(L.c>=0){gl.bindBuffer(gl.ARRAY_BUFFER,M.cb);gl.enableVertexAttribArray(L.c);gl.vertexAttribPointer(L.c,1,gl.UNSIGNED_BYTE,false,0,0)}
-  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,M.ib);gl.drawElements(gl.TRIANGLES,M.n,gl.UNSIGNED_INT,0);
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,M.ib);{const c=[[x0+S/2,y0+S/2,S*.72]];for(const p of [1,0])for(const [st,n] of rbRanges(p,c))gl.drawElements(gl.TRIANGLES,n,gl.UNSIGNED_INT,st*4)}
   gl.readPixels(0,0,N,N,gl.RGBA,gl.UNSIGNED_BYTE,SHARP.buf);
   gl.disableVertexAttribArray(L.p);if(L.c>=0)gl.disableVertexAttribArray(L.c);gl.bindFramebuffer(gl.FRAMEBUFFER,null);
   const tmp=SHARP.tmp||(SHARP.tmp=Object.assign(document.createElement('canvas'),{width:N,height:N}));tmp.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(SHARP.buf),N,N),0,0);
@@ -2406,6 +2444,7 @@ function sharpTiles(){
   const W=cv.clientWidth,H=cv.clientHeight,[ax,ay]=S2W(0,0),[bx,by]=S2W(W,H),t0=performance.now();let pending=0;
   cx.save();cx.imageSmoothingEnabled=true;
   for(let ty=Math.floor(Math.min(ay,by)/S);ty*S<Math.max(ay,by);ty++)for(let tx=Math.floor(Math.min(ax,bx)/S);tx*S<Math.max(ax,bx);tx++){
+    if(FOCC){const dx=Math.max(tx*S-FOCC.x,0,FOCC.x-(tx+1)*S),dy=Math.max(ty*S-FOCC.y,0,FOCC.y-(ty+1)*S);if(dx*dx+dy*dy>FOCC.r*FOCC.r)continue}
     const k=lv+'/'+tx+'/'+ty;let c=SHARP.tiles.get(k);
     if(!c){if(performance.now()-t0>(playing?8:40)){pending++;c=null}else{try{c=sharpRender(tx*S,ty*S,S)}catch(e){console.warn('sharp',e);opt.sharp=false;break}SHARP.tiles.set(k,c)}}
     else{SHARP.tiles.delete(k);SHARP.tiles.set(k,c)}
@@ -2511,7 +2550,7 @@ function draw3d(){
     cx.globalAlpha=1}
   // hits
   if($('#shots').value!=='none'){const Hh=D.hits;for(let i=lowerBound(Hh,T-SHOT);i<Hh.length&&Hh[i].t<=T;i++){const h=Hh[i];if(!shotFilter(h)||!skillVisible(h.sk))continue;const miss=MISS.has(h.r);if(miss&&!opt.misses)continue;
-    const a=sample(h.s,h.t)||sample(h.own,h.t),b=sample(h.d,h.t);if(!a||!b)continue;const p=P3(a[1],a[3]+80,a[2]),q=P3(b[1],b[3]+80,b[2]);if(!p||!q)continue;
+    const a=sample(h.s,h.t)||sample(h.own,h.t),b=sample(h.d,h.t);if(!a||!b)continue;if(FOCC&&outF(a[1],a[2])&&outF(b[1],b[2]))continue;const p=P3(a[1],a[3]+80,a[2]),q=P3(b[1],b[3]+80,b[2]);if(!p||!q)continue;
     const r=renderHit(h,p,q,c3.F/q[2],fogA((p[2]+q[2])/2));if(!r||r.dup)continue;const {hx,hy,fly,age,col}=r;
     if(fly>=1&&opt.icons&&(h.own===sel||(h.v>=800&&q[2]<5000))){const im=icon(h.sk);if(im)drawIcon(im,hx,hy-18-14*age,14,miss?C.mute:col,1-age)}
     cx.globalAlpha=1}}
@@ -2525,6 +2564,7 @@ function draw3d(){
     for(const g of last.values()){if(g.rm)continue;const pp=P3(g.x,g.h+150,g.y);if(!pp)continue;cx.font='700 22px sans-serif';cx.lineWidth=4;cx.strokeStyle='#000a';cx.strokeText(GMK[g.i]||'◆',pp[0]-9,pp[1]);cx.fillStyle='#ff7ad9';cx.fillText(GMK[g.i]||'◆',pp[0]-9,pp[1])}}
   drawAreas3D();
   drawTagRing3D();
+  drawFocus3D();
   // players and npcs, far to near
   const ents=[];
   for(const a of A){if(!a.cur||(!a.p&&!(a.gad?opt.siege:opt.npcs)))continue;const s=a.cur.s,g=groundAt(s[1],s[2]),p=P3(s[1],s[3],s[2]);if(!p)continue;a.scr=p;ents.push([p[2],a,g])}
@@ -2940,6 +2980,9 @@ tl.addEventListener('pointermove',e=>{if(!D||!AN)return;const r=tl.getBoundingCl
   tip.innerHTML=parts.join(' · ');tip.style.display='block';tip.style.left=Math.min(innerWidth-tip.offsetWidth-8,e.clientX+12)+'px';tip.style.top=(r.top-34)+'px'});
 document.querySelectorAll('input[data-t]').forEach(b=>b.onchange=()=>{opt[b.dataset.t]=b.checked;if(b.dataset.t==='bld'&&D&&GL.ok&&!GL.imported){glTerrainFromGrid();glBuildTexture();updMapNote()}draw()});
 $('#detail').onchange=e=>{opt.detail=+e.target.value;draw()};
+$('#focusSel').onchange=e=>setFocus(e.target.value);$('#focusR').onchange=e=>{opt.focusR=+e.target.value;FOCS=null;if(!playing)draw()};$('#focusPin').onclick=()=>setFocus('pin');
+$('#focusBtn').onclick=()=>setFocus(opt.focus&&opt.focus!=='off'?'off':'follow');
+document.addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)||e.ctrlKey||e.metaKey||e.altKey||!D)return;if(e.key==='f'||e.key==='F'){setFocus(opt.focus&&opt.focus!=='off'?'off':'follow');e.preventDefault()}});
 document.querySelectorAll('input[data-t^="p"]').forEach(b=>{if(/^p[BRTD]$/.test(b.dataset.t))b.addEventListener('change',()=>rbCompose())});
 $('#unhide').onclick=()=>{if(RB&&RB.hidden){RB.hidden.clear();propHiddenSave();rbCompose();alertBox('All hidden objects are shown again.')}};
 $('#slice').onchange=e=>{opt.slice=+e.target.value;if(opt.slice&&!view3d)alertBox('Slice works in the 3D view.');draw()};
@@ -2996,14 +3039,15 @@ document.addEventListener('keydown',e=>{if(!D||e.target.tagName==='SELECT'||e.ta
     if(k==='w'){c3.tx+=fx*st;c3.tz+=fz*st}if(k==='s'){c3.tx-=fx*st;c3.tz-=fz*st}if(k==='a'){c3.tx+=fz*st;c3.tz-=fx*st}if(k==='d'){c3.tx-=fz*st;c3.tz+=fx*st}
     if(k==='q')c3.yaw+=.08;if(k==='e')c3.yaw-=.08;const g=groundAt(c3.tx,c3.tz);if(g!==null)c3.ty+=(g*VE-c3.ty)*.5;if(!playing)draw();return}if(e.code==='Space'){e.preventDefault();togglePlay()}if(e.key==='ArrowRight'){T=Math.min(D.dur,T+5000);draw()}if(e.key==='ArrowLeft'){T=Math.max(0,T-5000);draw()}if(e.key==='.'){T=Math.min(D.dur,T+200);draw()}if(e.key===','){T=Math.max(0,T-200);draw()}});
 // big fights: if playback keeps stuttering, draw at a lower resolution first, then drop the extras
-function perfTick(dt){if(opt.autoq===false||qStep>=3||dt<=0||dt>500)return;qEma=qEma*.92+dt*.08;if(qEma>42)qSlow++;else qSlow=Math.max(0,qSlow-2);
+function perfTick(dt){if(opt.autoq===false||qStep>=4||dt<=0||dt>500)return;qEma=qEma*.92+dt*.08;if(qEma>42)qSlow++;else qSlow=Math.max(0,qSlow-2);
   if(qSlow<120)return;qSlow=0;qEma=20;const hi=(devicePixelRatio||1)>1.01;
   if(qStep===0&&hi&&qCap>1.5){qCap=1.5;qStep=1}else if(qStep<=1&&hi&&qCap>1){qCap=1;qStep=2}
-  else{qStep=3;opt.npcs=false;opt.trails=false;opt.misses=false;if($('#shots').value==='all')$('#shots').value='big';for(const k of ['npcs','trails','misses']){const b=document.querySelector(`input[data-t="${k}"]`);if(b)b.checked=false}}
+  else if(qStep<3&&(!opt.focus||opt.focus==='off')){qStep=3;setFocus('follow',true);alertBox('Big fight: turned on the fight focus, so only the area around your squad is drawn (F to turn off).');return}
+  else{qStep=4;opt.npcs=false;opt.trails=false;opt.misses=false;if($('#shots').value==='all')$('#shots').value='big';for(const k of ['npcs','trails','misses']){const b=document.querySelector(`input[data-t="${k}"]`);if(b)b.checked=false}}
   alertBox(qStep<3?'Big fight: drawing at a lower resolution to keep playback smooth.':'Big fight: hid NPCs, trails and misses and showed only big effects to keep playback smooth. You can turn them back on in Layers.')}
 function loop(now){if(!playing)return;perfTick(now-last);T+=(now-last)*+$('#speed').value;last=now;tourTick();if(T>=D.dur){T=D.dur;playing=false;$('#play').textContent='▶ Play';tour=null;stopRec()}draw();requestAnimationFrame(loop)}
 new ResizeObserver(()=>draw()).observe(fig);
-window.__app={get D(){return D},newestIn:(d,n)=>newestIn(d,n),bumpGen:()=>++LOADGEN,get LOADGEN(){return LOADGEN},loadMapT:(i,g)=>loadMap(i,g),get MI(){return MI},mapByName:(i,n)=>mapByName(i,n),get SCORE(){return SCORE},get opt(){return opt},rbCompose:()=>rbCompose(),propPick:(x,y)=>propPick(x,y),get PN(){return PROFNAMES},get PD(){return PROFDATA},get SKm(){return SK},buildUses:()=>{D.minionsOf=null;buildUses()},get SKS(){return SKS},mPos:(m,t)=>mPos(m,t),get NOTES(){return NOTES},get FOLDER(){return FOLDER},get CMP(){return CMP},get GL(){return GL},get T(){return T},get tour(){return tour},get AN(){return AN},get D(){return D},draw:()=>draw(),jump:t=>jump(t),pick:id=>{sel=A.find(a=>a.id===id);lastBar='';draw()},get sel(){return sel},cam:()=>cam,get hitsOpen(){return hitsOpen},get objs(){return objs},c3:()=>c3,get BLD(){return BLD},loadRB:id=>loadRealBld(id),get RB(){return RB},get RB2D(){return RB2D},get SHARP(){return SHARP},perfTick:d=>perfTick(d),get qCap(){return qCap},get qStep(){return qStep},tagInfo:()=>tagInfo(),rbOn:()=>rbOn(),get VE(){return VE},groundAt:(x,y)=>groundNear(x,y)};
+window.__app={get D(){return D},newestIn:(d,n)=>newestIn(d,n),bumpGen:()=>++LOADGEN,get LOADGEN(){return LOADGEN},loadMapT:(i,g)=>loadMap(i,g),get MI(){return MI},mapByName:(i,n)=>mapByName(i,n),get SCORE(){return SCORE},get opt(){return opt},rbCompose:()=>rbCompose(),propPick:(x,y)=>propPick(x,y),get PN(){return PROFNAMES},get PD(){return PROFDATA},get SKm(){return SK},buildUses:()=>{D.minionsOf=null;buildUses()},get SKS(){return SKS},mPos:(m,t)=>mPos(m,t),get NOTES(){return NOTES},get FOLDER(){return FOLDER},get CMP(){return CMP},get GL(){return GL},get T(){return T},get tour(){return tour},get AN(){return AN},get D(){return D},draw:()=>draw(),jump:t=>jump(t),pick:id=>{sel=A.find(a=>a.id===id);lastBar='';draw()},get sel(){return sel},cam:()=>cam,get hitsOpen(){return hitsOpen},get objs(){return objs},c3:()=>c3,get BLD(){return BLD},loadRB:id=>loadRealBld(id),get RB(){return RB},get RB2D(){return RB2D},get SHARP(){return SHARP},get FOCC(){return FOCC},setFocus:(m,q)=>setFocus(m,q),rbRanges:(p,c)=>rbRanges(p,c),perfTick:d=>perfTick(d),get qCap(){return qCap},get qStep(){return qStep},tagInfo:()=>tagInfo(),rbOn:()=>rbOn(),get VE(){return VE},groundAt:(x,y)=>groundNear(x,y)};
 }
 </script>
 </body>
