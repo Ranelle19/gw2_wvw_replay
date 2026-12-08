@@ -99,7 +99,8 @@ tr.j{cursor:pointer}tr.j:hover td{background:#3fd0c01a}
 #evep{position:fixed;top:104px;right:18px;width:min(720px,calc(100vw - 36px));background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;z-index:30;box-shadow:0 10px 30px #0008}
 .evt tbody tr{cursor:pointer}.evt tbody tr:hover{background:#ffffff0d}.evt tr.cur{background:#3fd0c022}.evt tr.cur td:first-child{color:var(--us);font-weight:700}
 .evnav{display:inline-flex;gap:0}.evnav button{border-radius:0}.evnav button:first-child{border-radius:7px 0 0 7px}.evnav button:last-child{border-radius:0 7px 7px 0}
-#score{position:fixed;top:calc(var(--toph,52px) + 54px);left:50%;transform:translateX(-50%);display:flex;gap:8px;z-index:12;pointer-events:none}#score .sc{pointer-events:auto}
+#score{position:fixed;top:calc(var(--toph,52px) + 54px);left:50%;transform:translateX(-50%);display:flex;gap:8px;z-index:12;pointer-events:none}#score .sc{pointer-events:auto}#score .schide{pointer-events:auto;align-self:flex-start;background:#12171ae6;border:1px solid var(--line);border-radius:7px;color:var(--mute);width:26px;height:26px;padding:0;font-size:16px;line-height:1;cursor:pointer}#score .schide:hover{color:var(--ink)}
+#scoreShow{position:fixed;top:calc(var(--toph,52px) + 54px);left:50%;transform:translateX(-50%);z-index:12;opacity:.85}
 #score .sc{background:#12171ae6;border:1px solid var(--line);border-top:3px solid var(--c);border-radius:8px;padding:5px 12px 6px;min-width:150px;text-align:center}
 #score .sc h4{margin:0 0 2px;font:700 13px Bahnschrift,'Arial Narrow',sans-serif;color:var(--c);letter-spacing:.03em;white-space:nowrap}
 #score .sc .nums{display:flex;justify-content:center;gap:14px;font:700 26px/1 Bahnschrift,'Arial Narrow',sans-serif;font-variant-numeric:tabular-nums}
@@ -191,6 +192,7 @@ h1 .tcred{font:500 13px 'Segoe UI',sans-serif;vertical-align:middle;margin-left:
 
 /* menu never runs off the window: it scrolls instead */
 #layers .pop{max-height:calc(100vh - var(--toph,52px) - 70px);overflow-y:auto;overscroll-behavior:contain}
+#score[hidden],#scoreShow[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -217,7 +219,7 @@ h1 .tcred{font:500 13px 'Segoe UI',sans-serif;vertical-align:middle;margin-left:
 <header class="top">
   <h1 id="ttl">WvW fight replay<small id="sub"><span class="credit">made by Ranelle</span></small></h1>
   <div class="tools row">
-    <button id="v3" aria-pressed="false">3D view</button><select id="ve" aria-label="Height exaggeration"><option value="1">Height ×1</option><option value="2" selected>Height ×2</option><option value="3">Height ×3</option><option value="5">Height ×5</option></select><select id="cam" aria-label="Camera"><option value="free">Camera: free</option><option value="behind">Camera: follow selected</option><option value="cmd">Camera: commander cam</option></select>
+    <button id="v3" aria-pressed="false">3D view</button><select id="cam" aria-label="Camera"><option value="free">Camera: free</option><option value="behind">Camera: follow selected</option><option value="cmd">Camera: commander cam</option></select>
     <span class="sep"></span>
     <select id="shots" aria-label="Whose skill effects to show"><option value="all">Effects: everyone</option><option value="big">Effects: big ones</option><option value="sel">Effects: followed player</option><option value="party">Effects: their party</option><option value="none">Effects: off</option></select><details id="layers"><summary>Layers ▾</summary><div class="pop"><div class="presets"><span>View:</span><button class="sm" data-preset="clean">Clean</button><button class="sm" data-preset="std">Standard</button><button class="sm" data-preset="all">Everything</button></div><label><input type="checkbox" data-t="cls" checked> Class icons</label><label><input type="checkbox" data-t="figures" checked> Characters with weapons (3D) and facing arrows</label><label><input type="checkbox" data-t="icons" checked> Skill icons</label><label><input type="checkbox" data-t="proj" checked> Projectiles</label><label><input type="checkbox" data-t="misses"> Misses</label><label title="Afterimages and EVADE / BLOCK pops when an attack is avoided"><input type="checkbox" data-t="defs"> Dodges &amp; blocks</label><label><input type="checkbox" data-t="areas" checked> Skill areas (wells, domes, walls)</label><label><input type="checkbox" data-t="aoe"> AoE fields</label><label><input type="checkbox" data-t="boons" checked> Boons (stab ring, aegis/resist/quick pips)</label><label><input type="checkbox" data-t="marks" checked> Squad markers</label><label><input type="checkbox" data-t="trails" checked> Trails</label><label><input type="checkbox" data-t="names" checked> Names</label><label><input type="checkbox" data-t="blobs" checked> Blob centres</label><label><input type="checkbox" data-t="npcs"> Pets &amp; NPCs</label><label><input type="checkbox" data-t="heat"> Squad heatmap</label><label><input type="checkbox" data-t="height"> Colour by height</label><label><input type="checkbox" data-t="map" checked> Map image</label><label><input type="checkbox" data-t="terr" checked> Territory borders</label><label><input type="checkbox" data-t="siege" checked> Siege &amp; placed gadgets</label><label style="gap:6px">Smaller pieces <select id="detail" style="min-height:28px;font-size:13px"><option value="0">off</option><option value="3500">near the view</option><option value="6000" selected>wider area</option><option value="-1">whole map</option></select></label><label title="Keeps, towers, walls, gates, rocks and trees from the game files (Seared, Desert, Alpine, Eternal Battlegrounds, Obsidian Sanctum, Edge of the Mists)"><input type="checkbox" data-t="bld" checked> 3D buildings, walls &amp; rocks</label><div class="psub" style="padding-left:22px;display:grid;gap:2px"><label><input type="checkbox" data-t="pB" checked> Buildings, walls &amp; gates</label><label><input type="checkbox" data-t="pR" checked> Rocks &amp; cliffs</label><label><input type="checkbox" data-t="pT" checked> Trees &amp; plants</label><label><input type="checkbox" data-t="pD" checked> Small details</label><span style="font-size:12px;opacity:.75">Alt+click an object in 3D to hide it (and its copies)</span><button class="sm" id="unhide" hidden>Show hidden objects (0)</button></div><label style="gap:6px" title="Look inside buildings: cut away everything above a height, or the side facing the camera, around where you are looking">Slice <select id="slice" style="min-height:28px;font-size:13px"><option value="0">off</option><option value="1">height cut</option><option value="2">cutaway (camera side)</option></select></label><label style="gap:6px" title="Height above the ground at the view centre. Keys [ and ] also move it.">Cut height <input type="range" id="sliceH" min="-300" max="4000" step="25" value="900" style="width:120px"> <span id="sliceHv">900</span></label><label style="gap:6px">Cut area <select id="sliceR" style="min-height:28px;font-size:13px"><option value="1500">small (1500)</option><option value="3000" selected>keep size (3000)</option><option value="6000">large (6000)</option><option value="100000">whole map</option></select></label><label title="Top-down picture of the map (Seared, Desert, Alpine, Eternal Battlegrounds, Obsidian Sanctum, Edge of the Mists), under the 2D view"><input type="checkbox" data-t="map2d" checked> Map picture (2D)</label><label title="Downs and kills each side caused, counted up to the current moment"><input type="checkbox" data-t="score" checked> Scoreboard</label><label><input type="checkbox" data-t="wvwcol"> Real WvW colours (red/blue/green)</label><label><input type="checkbox" data-t="contours" checked> Height contour lines (3D)</label><label><input type="checkbox" data-t="grid3d" checked> 1200-range grid (3D)</label></div></details>
     <span class="sep"></span>
@@ -235,7 +237,7 @@ h1 .tcred{font:500 13px 'Segoe UI',sans-serif;vertical-align:middle;margin-left:
       <canvas id="gl" hidden></canvas>
       <canvas id="cv"></canvas>
       <div id="toast" hidden></div>
-      <div id="score" hidden></div>
+      <div id="score" hidden></div><button id="scoreShow" class="sm" hidden title="Show the scoreboard again">Score ▾</button>
       <div class="hud" id="hud">Drag to pan · scroll to zoom · click a player to follow · Ctrl+click = spotlight · space = play</div>
       <div class="legend" id="legend"></div>
       <div class="legend" id="hl" style="top:auto;bottom:12px;display:none"><span id="hlt">Height</span><span id="hbar" style="display:block;height:8px;border-radius:4px;margin-top:4px"></span></div>
@@ -760,7 +762,7 @@ function buildScore(){
   SCORE.sort((x,y)=>x.t-y.t);
 }
 function renderScore(){
-  const el=$('#score');if(!el)return;if(!D||!opt.score||!SCORE){el.hidden=true;lastScore='';return}
+  const el=$('#score');if(!el)return;{const sb=$('#scoreShow');if(sb)sb.hidden=!D||opt.score!==false}if(!D||!opt.score||!SCORE){el.hidden=true;lastScore='';return}
   const ts=Object.keys(teams).filter(t=>P.some(a=>String(a.t)===t)).sort((x,y)=>({us:0,ea:1,eb:2}[teams[x]]-{us:0,ea:1,eb:2}[teams[y]]));
   const c={};for(const t of ts)c[t]={d:0,k:0,ld:0,lk:0};let unk=0,ud=0,uk=0;
   for(const s of SCORE){if(s.t>T)break;const v=c[s.vic];if(v){if(s.k==='d')v.ld++;else v.lk++}const b=s.by!==null&&c[s.by];if(b){if(s.k==='d')b.d++;else b.k++}else{unk++;if(s.k==='d')ud++;else uk++}}
@@ -768,7 +770,7 @@ function renderScore(){
   const prev=lastScore.split(':')[0].split('|');lastScore=key;el.hidden=false;
   el.innerHTML=ts.map((t,i)=>{const v=c[t],nm=wvwName(+t),col=wvwColour(+t)||teamCol(+t),pop=prev[i]&&prev[i]!==[v.d,v.k,v.ld,v.lk].join(',')&&(v.d+v.k)>0&&prev[i].split(',').slice(0,2).join()!==[v.d,v.k].join();
     return `<div class="sc${pop?' pop':''}" style="--c:${col}"><h4>${nm?nm+' · ':''}${teamName(t)}</h4><div class="nums"><span>${v.d}<small>downs</small></span><span>${v.k}<small>kills</small></span></div><div class="lost">lost ${v.ld} downed · ${v.lk} dead</div></div>`}).join('')
-    +(unk?`<div class="sc" style="--c:var(--mute)" title="Downs and deaths where the log has no hit on that player: arcdps only records damage your side deals or takes, so fights between the two other sides (or far away) can't be credited"><h4>Not in this log</h4><div class="nums"><span>${ud}<small>downs</small></span><span>${uk}<small>kills</small></span></div><div class="lost">other sides / out of range</div></div>`:'');
+    +(unk?`<div class="sc" style="--c:var(--mute)" title="Downs and deaths where the log has no hit on that player: arcdps only records damage your side deals or takes, so fights between the two other sides (or far away) can't be credited"><h4>Not in this log</h4><div class="nums"><span>${ud}<small>downs</small></span><span>${uk}<small>kills</small></span></div><div class="lost">other sides / out of range</div></div>`:'')+'<button class="schide" title="Hide the scoreboard (Layers → Scoreboard brings it back)">×</button>';
 }
 
 // the evening: several logs kept together; one is open, the others wait as raw files
@@ -855,6 +857,9 @@ $('#evsave').onclick=()=>shareReplay(true);
 $('#evclear').onclick=()=>{const c=EVE[EVEcur];EVE=c?[c]:[];EVEcur=c?0:-1;renderEve();alertBox('Fight list cleared; the open fight stays.')};
 document.addEventListener('keydown',e=>{if(EVE.length<2||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;if(e.key==='PageDown'&&EVEcur<EVE.length-1){openEve(EVEcur+1);e.preventDefault()}else if(e.key==='PageUp'&&EVEcur>0){openEve(EVEcur-1);e.preventDefault()}});
 $('#share').onclick=()=>shareReplay(false);
+const setScore=on=>{opt.score=on;const cb=document.querySelector('input[data-t="score"]');if(cb)cb.checked=on;lastScore='';renderScore()};
+$('#score').addEventListener('click',e=>{if(e.target.closest('.schide'))setScore(false)});$('#scoreShow').onclick=()=>setScore(true);
+for(const id of ['#score','#scoreShow'])for(const ev of ['pointerdown','mousedown','dblclick','wheel'])$(id).addEventListener(ev,e=>e.stopPropagation());
 if(window.__EMBED)setTimeout(openEmbedded,60);
 const drop=$('#drop');
 addEventListener('dragover',e=>{e.preventDefault();drop.style.display='grid';drop.classList.add('over')});
@@ -1995,7 +2000,7 @@ function drawRB2D(){
 }
 
 /* ---------- 3D view (own renderer, no libraries) ---------- */
-let view3d=false,VE=2,TER=null;
+let view3d=false,VE=1,TER=null;
 const c3={tx:0,ty:0,tz:0,yaw:.35,pitch:.55,dist:6000,F:800,W:0,H:0,pos:[0,0,0],r:[1,0,0],u:[0,1,0],f:[0,0,-1]};
 // world: X = game x (east), Y = height * VE (up), Z = game y (south)
 const fogD=()=>Math.max(16000,c3.dist*5);
@@ -2134,7 +2139,7 @@ function draw3d(){
   const cxp=W-46-(miniOn&&overlay()?250:0),cyp=H-safeB()-46,ang=Math.atan2(-c3.f[0],-c3.f[2]);
   cx.fillStyle='#12171acc';cx.beginPath();cx.arc(cxp,cyp,24,0,7);cx.fill();cx.strokeStyle=C.line;cx.stroke();
   cx.save();cx.translate(cxp,cyp);cx.rotate(ang);cx.fillStyle=C.ea;cx.beginPath();cx.moveTo(0,-18);cx.lineTo(5,0);cx.lineTo(-5,0);cx.fill();cx.fillStyle=C.ink;cx.font='700 11px sans-serif';cx.fillText('N',-4,-21+0);cx.restore();
-  cx.fillStyle=C.mute;cx.font='600 12px "Segoe UI",system-ui,sans-serif';cx.fillText(`Height ×${VE} · ${GL.meshKind==='imported'?'imported terrain':GL.meshKind==='real'?(RB&&RB.ni?'real ground, buildings and walls from the game files':'real ground and map picture from the game files'):'terrain rebuilt from where players walked'}`,panelW()+14,H-safeB()-10);
+  cx.fillStyle=C.mute;cx.font='600 12px "Segoe UI",system-ui,sans-serif';cx.fillText(`${GL.meshKind==='imported'?'imported terrain':GL.meshKind==='real'?(RB&&RB.ni?'real ground, buildings and walls from the game files':'real ground and map picture from the game files'):'terrain rebuilt from where players walked'}`,panelW()+14,H-safeB()-10);
 }
 // missile position helper (3D): returns [x,y,h,ux,uy,uh,dist]
 function mPos(m,t){const K=m.kf;if(!K.length||t<K[0][0]||t>K[K.length-1][0])return null;
@@ -2537,7 +2542,7 @@ document.querySelector('aside').addEventListener('click',e=>{const j=e.target.cl
 $('#shots').onchange=()=>{lastFeed='';if(tab==='effects')renderEffects();draw()};
 $('#fit').onclick=()=>{sel=null;view3d?fit3d():fit();draw()};
 $('#v3').onclick=()=>{if(!D)return;view3d=!view3d;$('#v3').setAttribute('aria-pressed',view3d);$('#gl').hidden=!(view3d&&GL.ok);fig.classList.toggle('d3',view3d);$('#hud').textContent=view3d?'Drag to orbit · right-drag to pan · scroll to zoom · double-click to focus · W/A/S/D move · Q/E turn':'Drag to pan · scroll to zoom · click a player to follow · Ctrl+click = spotlight · space = play';if(view3d&&!c3.init){fit3d();c3.init=true}draw()};
-$('#ve').onchange=e=>{const nv=+e.target.value;c3.ty=c3.ty/VE*nv;VE=nv;draw()};
+
 $('#retry').onclick=()=>{if(!D)return;$('#iconbar').textContent='Loading skill icons…';loadSkills();if(!MI||!MI.online)loadMap(D.mapid)};
 $('#flip').onclick=()=>{if(D)doFlip()};
 let last=0;
