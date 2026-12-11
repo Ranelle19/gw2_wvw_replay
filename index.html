@@ -116,7 +116,7 @@ details.imp{margin-top:10px}details.imp summary{cursor:pointer;font-weight:600}
 #browser{position:fixed;inset:0;z-index:40;background:var(--bg);padding:18px}#browser .bwrap{max-width:1200px;margin:0 auto}
 #drop label.alt{background:transparent;color:var(--ink);border:1px solid var(--line);margin-left:8px}
 #hitsp{position:fixed;right:12px;top:calc(var(--toph,60px) + 12px);z-index:24;width:min(470px,calc(100vw - 24px));max-height:calc(100vh - var(--toph,60px) - var(--ctlh,130px) - 48px);overflow:auto;background:#151b1f;border:1px solid var(--line);border-radius:12px;padding:8px 10px;box-shadow:0 10px 30px #0009}
-#hitsp .seg{display:flex;gap:4px;margin:2px 0 8px}#hitsp .seg button{flex:1;min-height:28px;font-size:13px}#hitsp .seg button{color:var(--ink);opacity:1}#hitsp .seg button[aria-pressed=true]{background:#3fd0c0;color:#071214;border-color:#3fd0c0;font-weight:700}
+#hitsp .sbh{cursor:grab}#hitsp .sbh:active{cursor:grabbing}#hitsp .seg{display:flex;gap:4px;margin:2px 0 8px}#hitsp .seg button{flex:1;min-height:28px;font-size:13px}#hitsp .seg button{color:var(--ink);opacity:1}#hitsp .seg button[aria-pressed=true]{background:#3fd0c0;color:#071214;border-color:#3fd0c0;font-weight:700}
 .hsum{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:6px}.hsum div{background:#0c1114;border-radius:8px;padding:4px 8px}.hsum b{display:block;font-size:17px}.hsum span{font-size:12px;color:var(--mute)}
 .hms{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px;font-size:13px}.hm{border-radius:20px;padding:1px 9px;background:#0c1114;border:1px solid}.hm.r4{color:#5ff3ff}.hm.r3{color:#ffd23f}.hm.r7{color:#b8c0c6}.hm.r6{color:#fff}
 .ht{width:100%;border-collapse:collapse;font-size:13px}.ht td,.ht th{padding:2px 4px;border-bottom:1px solid #ffffff10;text-align:left;vertical-align:middle}.ht th{color:var(--mute);font-weight:600;font-size:12px}
@@ -1210,7 +1210,7 @@ document.addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA/.test(e.target
 winReg('panel',$('aside'),{title:'Squad & analysis',icon:'📋',drag:false,onRestore:()=>{$('aside').hidden=false;$('#panelbtn').setAttribute('aria-pressed',true)}});
 winReg('hud',$('#sqhud'),{title:'Squad frames',icon:'👥'});winReg('score',$('#score'),{title:'Scoreboard',icon:'⚔'});winReg('kfeed',$('#kfeed'),{title:'Kill feed',icon:'☠'});
 winReg('legend',$('#legend'),{title:'Legend',icon:'ℹ'});winReg('mini',$('#miniwrap'),{title:'Minimap',icon:'🗺'});winReg('kpis',$('#kpis'),{title:'Fight stats',icon:'📊'});
-winReg('skillbar',$('#skillbar'),{title:'Skill bar',icon:'🗡️',onRestore:()=>{lastBar=''}});{const SW=WIN.skillbar;if(SW&&SW.bub&&!sel)SW.bub.hidden=true}
+winReg('skillbar',$('#skillbar'),{title:'Skill bar',icon:'🗡️',onRestore:()=>{lastBar=''}});winReg('hits',$('#hitsp'),{title:'What hit them',icon:'🎯'});{const SW=WIN.skillbar;if(SW&&SW.bub&&!sel)SW.bub.hidden=true}
 // first visit on a phone: start with a clear map, everything else as bubbles
 try{if(PHONE()&&!localStorage.getItem('gw2r_win_m')){for(const id of ['panel','hud','kfeed','mini','legend','kpis'])winMin(id,true,true);$('aside').hidden=true;winSave()}
   else if(!PHONE()&&innerWidth<=1100&&!localStorage.getItem('gw2r_win')){for(const id of ['hud','mini','kpis'])winMin(id,true,true);winSave()}}catch(e){}
