@@ -1312,29 +1312,37 @@ function renderBoons(){
    <p class="note">${AN.stabStrips.length} stability stacks were stripped off your squad by enemies.</p>`;
 }
 // ---- commander pressure: 5 s window ending at the cursor, tag vs squadmates facing the same enemies
-const PRESS={win:5000,step:500,band:300,gate:1200,front:5};
+const PRESS={win:5000,step:500,band:300,gate:1200,front:5,group:300};
+// which hit results count: strikes that landed, and contacts the target defended. Crowd-control rows, downs, kills and other outcomes are left out.
+const STRIKE_R=new Set([0,1,2]),DEF_R=new Set([3,4,6,7]),contact=h=>STRIKE_R.has(h.r)||DEF_R.has(h.r);
+// time ranges where player c held the squad tag (a manual pick counts for the whole fight)
+function tagSpans(c){if(cmdManual)return c===cmdManual?[[0,Infinity]]:[];const S=[];let on=null;for(const [tt,r,o] of D.cmd){if(r!==c)continue;if(o){if(on==null)on=tt}else if(on!=null){S.push([on,tt]);on=null}}if(on!=null)S.push([on,Infinity]);return S}
+const inSpans=(S,t)=>S.some(([a,b])=>t>=a&&t<b);
+const stBefore=(a,t)=>state(a,t-1);
 function freshPos(a,t){const s=sample(a,t);if(!s||t-s[0]>2000||state(a,t)==='dead')return null;return s}
 function median(L){if(!L.length)return 0;const s=[...L].sort((x,y)=>x-y),m=s.length>>1;return s.length%2?s[m]:(s[m-1]+s[m])/2}
 function pressureAt(T){if(!D)return {none:true};const c=cmdLogged(T);if(!c)return {none:true,main:D.mainCmd||null};const t1=T,t0=Math.max(0,T-PRESS.win),N=Math.max(1,Math.round((t1-t0)/PRESS.step)),dt=PRESS.step/1000;
-  const mates=P.filter(a=>a.sq&&a!==c),foes=P.filter(a=>a.t!==c.t);
+  const mates=P.filter(a=>a.sq&&a!==c),foes=P.filter(a=>a.t!==c.t),TS=tagSpans(c),tagged=t=>inSpans(TS,t);
   const eng=new Uint8Array(N),elig=new Map(),tagDown=new Uint8Array(N);
-  for(let i=0;i<N;i++){const ts=t0+(i+.5)*PRESS.step,tp=freshPos(c,ts);if(!tp)continue;if(state(c,ts)==='down'){tagDown[i]=1;continue}
+  for(let i=0;i<N;i++){const ts=t0+(i+.5)*PRESS.step;if(!tagged(t0+i*PRESS.step)||!tagged(Math.min(t1,t0+(i+1)*PRESS.step)-1))continue;const tp=freshPos(c,ts);if(!tp)continue;if(state(c,ts)==='down'){tagDown[i]=1;continue}
     const ep=[];for(const e of foes){const q=freshPos(e,ts);if(q)ep.push([Math.hypot(q[1]-tp[1],q[2]-tp[2]),q])}if(!ep.length)continue;ep.sort((x,y)=>x[0]-y[0]);
     if(ep[0][0]>PRESS.gate)continue;eng[i]=1;const fr=ep.slice(0,PRESS.front).map(x=>x[1]);const dist=p=>fr.reduce((s,q)=>s+Math.hypot(q[1]-p[1],q[2]-p[2]),0)/fr.length,dTag=dist(tp);
     for(const m of mates){const mp=freshPos(m,ts);if(!mp||state(m,ts)!=='ok')continue;if(Math.abs(dist(mp)-dTag)<=PRESS.band){let E=elig.get(m);if(!E){E=new Uint8Array(N);elig.set(m,E)}E[i]=1}}}
   const E=eng.reduce((s,v)=>s+v,0);
-  const isFoe=h=>h.own&&h.own.t!==c.t,stepOf=t=>Math.min(N-1,Math.max(0,Math.floor((t-t0)/PRESS.step)));
-  // single observed recipient: same attacker + skill hit only one squad member within 300 ms
-  const grp=new Map();const Hh=D.hits;const i0=lowerBound(Hh,t0-300);
-  for(let i=i0;i<Hh.length&&Hh[i].t<=t1+300;i++){const h=Hh[i];if(!h.d||!h.d.sq||!isFoe(h))continue;const k=h.own.id+'|'+h.sk+'|'+Math.floor(h.t/300);let g=grp.get(k);if(!g){g=new Set();grp.set(k,g)}g.add(h.d)}
+  // attackers: enemy players only (summons are already credited to their owner); unresolved NPCs are left out
+  const isFoe=h=>h.own&&h.own.p&&h.own.t!==c.t,stepOf=t=>Math.min(N-1,Math.max(0,Math.floor((t-t0)/PRESS.step)));
+  // single observed recipient: no other squad member got a contact from the same attacker and skill within 300 ms either side
+  const grp=new Map();const Hh=D.hits;const G=PRESS.group;
+  for(let i=lowerBound(Hh,t0-G);i<Hh.length&&Hh[i].t<=t1+G;i++){const h=Hh[i];if(!h.d||!h.d.sq||!isFoe(h)||!contact(h))continue;const k=h.own.id+'|'+h.sk;let g=grp.get(k);if(!g){g=[];grp.set(k,g)}g.push(h)}
+  const single=h=>{const g=grp.get(h.own.id+'|'+h.sk)||[];return !g.some(o=>o.d!==h.d&&Math.abs(o.t-h.t)<=G)};
   let tag=0,tagDef=0,tagSingle=0,tagDownN=0;const tagAtk=new Set(),pS=new Map(),pAtk=new Map();
-  for(let i=lowerBound(Hh,t0);i<Hh.length&&Hh[i].t<=t1;i++){const h=Hh[i];if(!h.d||!isFoe(h))continue;const st=stepOf(h.t);
-    if(h.d===c){if(tagDown[st]){tagDownN++;continue}if(!eng[st])continue;tag++;if(MISS.has(h.r))tagDef++;tagAtk.add(h.own);const g=grp.get(h.own.id+'|'+h.sk+'|'+Math.floor(h.t/300));if(g&&g.size===1)tagSingle++}
-    else{const el=elig.get(h.d);if(!el||!el[st])continue;pS.set(h.d,(pS.get(h.d)||0)+1);let A=pAtk.get(h.d);if(!A){A=new Set();pAtk.set(h.d,A)}A.add(h.own)}}
+  for(let i=lowerBound(Hh,t0);i<Hh.length&&Hh[i].t<=t1;i++){const h=Hh[i];if(!h.d||!isFoe(h)||!contact(h))continue;const st=stepOf(h.t);
+    if(h.d===c){if(!tagged(h.t))continue;const s=stBefore(c,h.t);if(s==='down'){tagDownN++;continue}if(s!=='ok'||!eng[st])continue;tag++;if(DEF_R.has(h.r))tagDef++;tagAtk.add(h.own);if(single(h))tagSingle++}
+    else{const el=elig.get(h.d);if(!el||!el[st]||stBefore(h.d,h.t)!=='ok')continue;pS.set(h.d,(pS.get(h.d)||0)+1);let A=pAtk.get(h.d);if(!A){A=new Set();pAtk.set(h.d,A)}A.add(h.own)}}
   // recorded targets (cast animations and missiles aimed at someone)
   let tagA=0,tagM=0;const pA=new Map(),pM=new Map();const AM=D.aims||[];
-  for(let i=lowerBound(AM,t0);i<AM.length&&AM[i].t<=t1;i++){const x=AM[i];if(!x.own||x.own.t===c.t)continue;const st=stepOf(x.t);
-    if(x.d===c){if(eng[st]&&!tagDown[st]){if(x.k==='a')tagA++;else tagM++}}else{const el=elig.get(x.d);if(el&&el[st]){const M=x.k==='a'?pA:pM;M.set(x.d,(M.get(x.d)||0)+1)}}}
+  for(let i=lowerBound(AM,t0);i<AM.length&&AM[i].t<=t1;i++){const x=AM[i];if(!x.own||!x.own.p||x.own.t===c.t)continue;const st=stepOf(x.t);
+    if(x.d===c){if(tagged(x.t)&&eng[st]&&stBefore(c,x.t)==='ok'){if(x.k==='a')tagA++;else tagM++}}else{const el=elig.get(x.d);if(el&&el[st]){const M=x.k==='a'?pA:pM;M.set(x.d,(M.get(x.d)||0)+1)}}}
   // peers: per-second rates over the time each one qualified (at least 1 s)
   const peers=[];for(const [m,el] of elig){const e=el.reduce((s,v)=>s+v,0);if(e*dt<1)continue;const sec=e*dt;peers.push({m,sec,str:(pS.get(m)||0)/sec,atk:(pAtk.get(m)||new Set()).size,an:(pA.get(m)||0)/sec,mi:(pM.get(m)||0)/sec})}
   const tsec=E*dt,r={c,manual:!!cmdManual,t0,t1,tsec,engaged:E>0,peers:peers.length,tag,tagDef,tagSingle,tagDownN,tagAtk:tagAtk.size,tagA,tagM,
@@ -1360,33 +1368,57 @@ function plabLog(){return plabAll()[plabKey()]||{}}
 function plabSet(t,l,r){const A=plabAll(),k=plabKey(),L=A[k]||(A[k]={});if(l==null)delete L[t];else L[t]={l,cmd:dn(r.c),manual:!!r.manual,map:D.mapid,
   m:{ratio:r.ratio,tsec:r.tsec,peers:r.peers,tag:r.tag,peerMed:r.peers?r.base*r.tsec:null,def:r.tagDef,atk:r.tagAtk,peerAtk:r.baseAtk,cast:r.tagA,peerCast:r.baseA,mis:r.tagM,peerMis:r.baseM,single:r.tagSingle,down:r.tagDownN,dmgShare:r.dmgShare}};
   if(!Object.keys(L).length)delete A[k];LSs(PLAB_K,JSON.stringify(A))}
-const PFORM={url:'https://docs.google.com/forms/d/e/1FAIpQLScX-fXtGL5UFHHBd21PYJrv6bKOiHeOFTNuCGVeb4oUp48Z6A/formResponse',labels:'entry.482532885',name:'entry.642298009',ver:'entry.1236910803',com:'entry.1536002850'};
-function plabSent(){try{return new Set(JSON.parse(localStorage.getItem('gw2r_plab_sent')||'[]'))}catch(e){return new Set()}}
-function plabRows(onlyNew){const A=plabAll(),S=plabSent(),rows=[];for(const k in A)for(const t in A[k]){const id=k+'#'+t;if(onlyNew&&S.has(id))continue;rows.push({id,log:k.split('|')[0],t:+t/1000,...A[k][t]})}return rows}
-function pressSendOpen(){const rows=plabRows(true),all=plabRows(false),logs=new Set(rows.map(r=>r.log)),cmds=[...new Set(rows.map(r=>r.cmd))];
-  $('#psInfo').innerHTML=rows.length?`<b>${rows.length}</b> new marked moment${rows.length===1?'':'s'} from <b>${logs.size}</b> fight${logs.size===1?'':'s'} will be sent${all.length>rows.length?` (${all.length-rows.length} were sent before)`:''}.<br>Each one holds: the log file name, the time, your call (focused / not / unsure), the commander's character name (${cmds.slice(0,3).map(esc).join(', ')}${cmds.length>3?'…':''}) and the pressure numbers from the card.`:`Nothing new to send: all ${all.length} marked moments were already sent. Mark more with "Next moment ▸".`;
-  $('#psGo').disabled=!rows.length;$('#psName').value=LSg('gw2r_pname','');$('#psend').hidden=false}
-async function pressSend(){const rows=plabRows(true);if(!rows.length)return;const name=$('#psName').value.trim().slice(0,60);LSs('gw2r_pname',name);$('#psGo').disabled=true;$('#psGo').textContent='Sending…';
-  try{for(let i=0;i<rows.length;i+=40){const part=rows.slice(i,i+40).map(({id,...r})=>r),b=new URLSearchParams();
-      b.set(PFORM.labels,JSON.stringify({v:1,settings:PRESS,part:[i/40+1,Math.ceil(rows.length/40)],labels:part}));b.set(PFORM.name,name);b.set(PFORM.ver,WNVER);b.set(PFORM.com,i?'':$('#psCom').value.trim());
-      await fetch(PFORM.url,{method:'POST',mode:'no-cors',body:b})}
-    const S=plabSent();for(const r of rows)S.add(r.id);LSs('gw2r_plab_sent',JSON.stringify([...S]));$('#psend').hidden=true;$('#psCom').value='';alertBox(`Sent ${rows.length} marked moment${rows.length===1?'':'s'}. Thank you for helping tune it!`);lastPress=-1;renderPress()}
-  catch(e){alertBox('Could not send (no connection?). Your marks are still saved here; try again later, or use Export labels.')}
-  finally{$('#psGo').disabled=false;$('#psGo').textContent='Send'}}
+const PFORM={ack:null,url:'https://docs.google.com/forms/d/e/1FAIpQLScX-fXtGL5UFHHBd21PYJrv6bKOiHeOFTNuCGVeb4oUp48Z6A/formResponse',labels:'entry.482532885',name:'entry.642298009',ver:'entry.1236910803',com:'entry.1536002850'};
+// every mark has a stable record id (fight + time) and a revision (hash of the call and its numbers); a changed mark gets a new revision under the same id
+function plabRev(x){const s=JSON.stringify([x.l,x.m]);let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(36)}
+// delivery record per id: {rev, st}; st 'u' = sent but the receiver could not confirm it, 'a' = receiver confirmed this revision
+function plabSent(){try{const v=JSON.parse(localStorage.getItem('gw2r_plab_sent2')||'null');if(v&&typeof v==='object')return v}catch(e){}
+  const o={};try{const A=plabAll();for(const id of JSON.parse(localStorage.getItem('gw2r_plab_sent')||'[]')){const i=id.lastIndexOf('#'),x=A[id.slice(0,i)]&&A[id.slice(0,i)][id.slice(i+1)];if(x)o[id]={rev:plabRev(x),st:'u'}}}catch(e){}return o}
+function plabSentSave(S){LSs('gw2r_plab_sent2',JSON.stringify(S))}
+// mode: 'all' | 'pending' (never sent, or changed since) | 'unconf' (sent, not confirmed) | 'acked'
+function plabRows(mode){if(mode===true)mode='pending';if(mode===false)mode='all';const A=plabAll(),S=plabSent(),rows=[];
+  for(const k in A)for(const t in A[k]){const x=A[k][t],rid=k+'#'+t,rev=plabRev(x),s=S[rid],st=!s||s.rev!==rev?'pending':s.st==='a'?'acked':'unconf';if(mode!=='all'&&mode!==st)continue;rows.push({rid,rev,st,log:k.split('|')[0],t:+t/1000,...x})}
+  // a mark removed after it was sent becomes a removal record under the same id, so the receiver can drop it
+  for(const rid in S){const i=rid.lastIndexOf('#'),k=rid.slice(0,i),t=rid.slice(i+1);if(A[k]&&A[k][t])continue;const s=S[rid],st=s.rev!=='del'?'pending':s.st==='a'?'acked':'unconf';if(mode!=='all'&&mode!==st)continue;rows.push({rid,rev:'del',st,log:k.split('|')[0],t:+t/1000,l:null,removed:true})}
+  return rows}
+function pressSendOpen(){const pend=plabRows('pending'),unc=plabRows('unconf').filter(r=>!r.removed),ack=plabRows('acked').filter(r=>!r.removed),rem=pend.filter(r=>r.removed).length,chg=pend.filter(r=>plabSent()[r.rid]&&!r.removed).length,all=[...pend,...unc],cmds=[...new Set(all.filter(r=>r.cmd).map(r=>r.cmd))];
+  const s=n=>n===1?'':'s';
+  $('#psInfo').innerHTML=(pend.length?`<b>${pend.length}</b> marked moment${s(pend.length)} ready to send${chg||rem?` (${[chg?`${chg} changed`:'',rem?`${rem} removed`:''].filter(Boolean).join(', ')} since you sent ${chg+rem===1?'it':'them'})`:''}.`:`No new or changed marks.`)+
+    (unc.length?`<br><label style="display:flex;gap:6px;align-items:flex-start;margin-top:6px"><input type="checkbox" id="psUnc" ${pend.length?'':'checked'}> <span>Also send again the <b>${unc.length}</b> sent before but <b>not confirmed</b>. Google Forms can't confirm delivery; sending again is safe, the newest copy of each moment replaces the older one.</span></label>`:'')+
+    (ack.length?`<br>${ack.length} confirmed as received.`:'')+
+    (all.length?`<br><span style="opacity:.85">Each one holds: the log file name, the time, your call (focused / not / unsure), the commander's character name (${cmds.slice(0,3).map(esc).join(', ')}${cmds.length>3?'…':''}) and the pressure numbers from the card.</span>`:'');
+  const upd=()=>{$('#psGo').disabled=!(pend.length||($('#psUnc')&&$('#psUnc').checked))};if($('#psUnc'))$('#psUnc').onchange=upd;upd();$('#psName').value=LSg('gw2r_pname','');$('#psend').hidden=false}
+// one batch: with an acknowledging receiver (PFORM.ack) the reply must list the ids and revisions it stored; Google Forms (no-cors) gives no readable reply
+async function pressPost(payload,name,com){
+  if(PFORM.ack){const r=await fetch(PFORM.ack,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...payload,name,ver:WNVER,com})});
+    if(!r.ok)throw new Error('HTTP '+r.status);const j=await r.json().catch(()=>null);if(!j||j.ok!==true||!Array.isArray(j.stored))throw new Error('no acknowledgement');return {ack:new Set(j.stored)}}
+  const b=new URLSearchParams();b.set(PFORM.labels,JSON.stringify(payload));b.set(PFORM.name,name);b.set(PFORM.ver,WNVER);b.set(PFORM.com,com);
+  await fetch(PFORM.url,{method:'POST',mode:'no-cors',body:b});return {ack:null}}
+async function pressSend(){const rows=[...plabRows('pending'),...($('#psUnc')&&$('#psUnc').checked?plabRows('unconf'):[])];if(!rows.length)return;
+  const name=$('#psName').value.trim().slice(0,60);LSs('gw2r_pname',name);$('#psGo').disabled=true;$('#psGo').textContent='Sending…';
+  let acked=0,unconf=0,failed=0,err='';const S=plabSent(),nb=Math.ceil(rows.length/40);
+  for(let i=0;i<rows.length;i+=40){const part=rows.slice(i,i+40);
+    try{const res=await pressPost({v:2,settings:PRESS,part:[i/40+1,nb],labels:part.map(({st,...r})=>r)},name,i?'':$('#psCom').value.trim());
+      for(const r of part){if(res.ack){if(res.ack.has(r.rid+':'+r.rev)){S[r.rid]={rev:r.rev,st:'a'};acked++}else failed++}else{S[r.rid]={rev:r.rev,st:'u'};unconf++}}
+      plabSentSave(S)}
+    catch(e){failed+=part.length;err=String(e.message||e)}}
+  $('#psGo').textContent='Send';lastPress=-1;renderPress();const s=n=>n===1?'':'s';
+  if(!failed){$('#psend').hidden=true;$('#psCom').value='';alertBox(acked?`Sent and confirmed ${acked} marked moment${s(acked)}. Thank you!`:`Sent ${unconf} marked moment${s(unconf)}. Google Forms can't confirm delivery, so they stay listed as "not confirmed" (sending again is safe). Thank you!`)}
+  else{pressSendOpen();alertBox(`${failed} marked moment${s(failed)} could not be sent${err?` (${err})`:''}. They are still saved here: try again later, or use Export.`)}}
 function plabTotal(){return Object.values(plabAll()).reduce((s,x)=>s+Object.keys(x).length,0)}
 function pressNext(){const S=pressSeries();if(!S)return;const done=Object.keys(plabLog()).map(Number),c=[];
   for(let s=5;s<S.r.length;s++){const v=S.r[s];if(isNaN(v))continue;const t=s*1000;if(done.some(x=>Math.abs(x-t)<5000))continue;c.push([t,v])}
   if(!c.length){alertBox(done.length?'Every fighting moment of this fight is marked. Load another log, or export your labels.':'Nothing to mark in this fight: your squad\'s tag was never in a fight with enough squadmates nearby to compare. You can pick a player with "Set as commander" and try again.');return}
   c.sort((a,b)=>b[1]-a[1]);const k=done.length%3,pick=k===0?c[0]:k===1?c[Math.floor(c.length/2)]:c[c.length-1];
   playing=false;$('#play').textContent='▶ Play';jump(pick[0]);lastPress=-1;renderPress()}
-function pressExport(){const A=plabAll(),rows=[];for(const k in A)for(const t in A[k])rows.push({log:k.split('|')[0],t:+t/1000,...A[k][t]});
+function pressExport(){const rows=plabRows('all');
   const blob=new Blob([JSON.stringify({made:new Date().toISOString(),version:WNVER,settings:PRESS,labels:rows},null,1)],{type:'application/json'}),a=document.createElement('a');
   a.href=URL.createObjectURL(blob);a.download='commander-pressure-labels.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);
   alertBox(`Saved commander-pressure-labels.json with ${rows.length} marked moment${rows.length===1?'':'s'}. Send it to Ranelle so the alert level can be tuned.`)}
 function plabBar(r){const key=Math.round(T/500)*500,cur=plabLog()[key],n=Object.keys(plabLog()).length,tot=plabTotal();
   const lb=(v,t,c)=>`<button class="sm" data-plab="${v}" style="${cur&&cur.l===v?`background:${c};color:#111;border-color:${c}`:''}">${t}</button>`;
   return `<div style="margin-top:8px;padding-top:8px;border-top:1px solid #ffffff1a"><div class="note" style="margin:0 0 5px"><b>Your call:</b> did the enemy go for the tag in these 5 s? Watch the clip, then mark it. <span style="opacity:.75">(${n} marked in this fight · ${tot} in total)</span></div>
-    <div class="row" style="gap:6px;flex-wrap:wrap">${r?lb('y','🎯 Focused','#ff7b72')+lb('n','Not focused','#7bd88f')+lb('u','Not sure','#c9ccd1'):''}<button class="sm" data-pnext title="Jump to a fight moment you haven't marked yet (mixes high, middle and low numbers)">Next moment ▸</button>${tot?`<button class="sm" data-psend style="background:#f2c14e;color:#1b1400;border-color:#f2c14e;font-weight:700" title="Send your marks to Ranelle so the alert level can be tuned">Send labels${plabRows(true).length?` (${plabRows(true).length} new)`:''}</button>`:''}<button class="sm" data-pexp ${tot?'':'disabled'} title="Download all your marks as a file">Export</button></div></div>`}
+    <div class="row" style="gap:6px;flex-wrap:wrap">${r?lb('y','🎯 Focused','#ff7b72')+lb('n','Not focused','#7bd88f')+lb('u','Not sure','#c9ccd1'):''}<button class="sm" data-pnext title="Jump to a fight moment you haven't marked yet (mixes high, middle and low numbers)">Next moment ▸</button>${tot||plabRows('pending').length?`<button class="sm" data-psend style="background:#f2c14e;color:#1b1400;border-color:#f2c14e;font-weight:700" title="Send your marks to Ranelle so the alert level can be tuned">Send labels${plabRows('pending').length?` (${plabRows('pending').length} new)`:''}</button>`:''}<button class="sm" data-pexp ${tot?'':'disabled'} title="Download all your marks as a file">Export</button></div></div>`}
 document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('#cpress button');if(!b||!D)return;e.preventDefault();
   if(b.dataset.pon!==undefined){setPress(true);return}
   if(b.dataset.plab){const key=Math.round(T/500)*500,cur=plabLog()[key];plabSet(key,cur&&cur.l===b.dataset.plab?null:b.dataset.plab,pressureAt(key));lastPress=-1;renderPress();return}
@@ -1410,11 +1442,11 @@ function renderPress(){const el=$('#cpress');if(!el||!D)return;lastPress=Math.fl
     ${row('Enemies attacking',r.tagAtk,r.peers?f(r.baseAtk):'–')}
     ${row('Skills aimed (cast)',r.tagA,r.peers?f(r.baseA):'–')}
     ${row('Missiles aimed',r.tagM,r.peers?f(r.baseM):'–')}
-    ${row('<span title="Single observed recipient: the enemy skill hit only the tag in that moment">Single-target hits</span>',r.tagSingle,'')}
+    ${row('<span title="No other squad member got a contact from the same enemy and skill within 0.3 s either side">Single observed recipient</span>',r.tagSingle,'')}
     ${r.tagDownN?row('Strikes while downed',r.tagDownN,''):''}
     ${row('Damage share (old)',r.dmgShare!=null?r.dmgShare.toFixed(1)+'×':'–','')}
     </tbody></table>
-    <div class="note" style="margin-top:4px">Strikes = every hit from an enemy or their summon, including blocked/evaded ones; condition ticks are not counted. Peers are squadmates within ${PRESS.band} range of the tag's distance to the nearest ${PRESS.front} enemies, counted only for the time they were there. The log records which skills and missiles were aimed at someone, but not who an enemy had selected the whole time. <b>This is a test feature:</b> the numbers are not final yet. Mark moments below and press Send labels to help tune it.</div>${plabBar(r)}</div>`}
+    <div class="note" style="margin-top:4px">Strikes = hits from an enemy player or their summon while the tag was up, including blocked, evaded, absorbed and blinded ones; condition ticks, crowd-control rows and down/kill results are not counted, and hits while downed are listed separately. Peers are squadmates within ${PRESS.band} range of the tag's distance to the nearest ${PRESS.front} enemies, counted only for the time they were there. The log records which skills and missiles were aimed at someone, but not who an enemy had selected the whole time. <b>This is a test feature:</b> the numbers are not final yet. Mark moments below and press Send labels to help tune it.</div>${plabBar(r)}</div>`}
 function focusCard(){const tf=tagFocus(),c=D.mainCmd||cmdAt(T);if(!tf||!tf.overall||!c)return `<p class="lab" style="margin-top:14px">Commander focus</p><p class="note">No commander tag in this log, or no enemy damage on the squad. You can pick one with "Set as commander" on a player.</p>`;
   return `<p class="lab" style="margin-top:14px">Commander focus</p><div class="card"><div class="row" style="justify-content:space-between"><b>${esc(dn(c))}</b><b style="color:${focusCol(tf.overall)}">${tf.overall.toFixed(1)}×</b></div>
     <div class="note">The tag took ${(tf.share*100).toFixed(1)}% of the enemy damage on your squad; a fair share for ${tf.n} players is ${(100/tf.n).toFixed(1)}%. Only your own squad's tag is used; a tag from another allied squad is ignored.</div>
@@ -3931,7 +3963,7 @@ function perfTick(dt){if(opt.autoq===false||qStep>=4||dt<=0||dt>500)return;qEma=
   alertBox(qStep<3?'Big fight: drawing at a lower resolution to keep playback smooth.':'Big fight: hid NPCs, trails and misses and showed only big effects to keep playback smooth. You can turn them back on in Layers.')}
 function loop(now){if(!playing)return;perfTick(now-last);T+=(now-last)*+$('#speed').value;last=now;tourTick();if(T>=D.dur){T=D.dur;playing=false;$('#play').textContent='▶ Play';tour=null;stopRec()}draw();requestAnimationFrame(loop)}
 new ResizeObserver(()=>draw()).observe(fig);
-window.__app={get D(){return D},newestIn:(d,n)=>newestIn(d,n),bumpGen:()=>++LOADGEN,get LOADGEN(){return LOADGEN},loadMapT:(i,g)=>loadMap(i,g),get MI(){return MI},mapByName:(i,n)=>mapByName(i,n),get SCORE(){return SCORE},get opt(){return opt},rbCompose:()=>rbCompose(),propPick:(x,y)=>propPick(x,y),get PN(){return PROFNAMES},get PD(){return PROFDATA},get SKm(){return SK},buildUses:()=>{D.minionsOf=null;buildUses()},get SKS(){return SKS},mPos:(m,t)=>mPos(m,t),get NOTES(){return NOTES},get FOLDER(){return FOLDER},get CMP(){return CMP},get GL(){return GL},get T(){return T},get tour(){return tour},get AN(){return AN},get D(){return D},draw:()=>draw(),jump:t=>jump(t),pick:id=>{sel=A.find(a=>a.id===id);lastBar='';draw()},get sel(){return sel},cam:()=>cam,get hitsOpen(){return hitsOpen},get objs(){return objs},c3:()=>c3,get BLD(){return BLD},loadRB:id=>loadRealBld(id),get RB(){return RB},get RB2D(){return RB2D},get SHARP(){return SHARP},pressureAt:t=>pressureAt(t),tagFocus:()=>tagFocus(),sumEnds:()=>sumEnds(),set selA(v){sel=v},set cmdA(v){cmdManual=v;analyze()},setPress,pressSeries,pressEps,plabAll,plabSet,pressNext,get opt(){return opt},MD,get SPR(){return SPR},get SK(){return SK},barSlots:(a,t)=>barSlots(a,t),get GROUPS(){return GROUPS},get GROUPOF(){return GROUPOF},get FOCC(){return FOCC},setFocus:(m,q)=>setFocus(m,q),rbRanges:(p,c)=>rbRanges(p,c),perfTick:d=>perfTick(d),get qCap(){return qCap},get qStep(){return qStep},tagInfo:()=>tagInfo(),rbOn:()=>rbOn(),get VE(){return VE},groundAt:(x,y)=>groundNear(x,y)};
+window.__app={get D(){return D},newestIn:(d,n)=>newestIn(d,n),bumpGen:()=>++LOADGEN,get LOADGEN(){return LOADGEN},loadMapT:(i,g)=>loadMap(i,g),get MI(){return MI},mapByName:(i,n)=>mapByName(i,n),get SCORE(){return SCORE},get opt(){return opt},rbCompose:()=>rbCompose(),propPick:(x,y)=>propPick(x,y),get PN(){return PROFNAMES},get PD(){return PROFDATA},get SKm(){return SK},buildUses:()=>{D.minionsOf=null;buildUses()},get SKS(){return SKS},mPos:(m,t)=>mPos(m,t),get NOTES(){return NOTES},get FOLDER(){return FOLDER},get CMP(){return CMP},get GL(){return GL},get T(){return T},get tour(){return tour},get AN(){return AN},get D(){return D},draw:()=>draw(),jump:t=>jump(t),pick:id=>{sel=A.find(a=>a.id===id);lastBar='';draw()},get sel(){return sel},cam:()=>cam,get hitsOpen(){return hitsOpen},get objs(){return objs},c3:()=>c3,get BLD(){return BLD},loadRB:id=>loadRealBld(id),get RB(){return RB},get RB2D(){return RB2D},get SHARP(){return SHARP},pressureAt:t=>pressureAt(t),tagFocus:()=>tagFocus(),sumEnds:()=>sumEnds(),set selA(v){sel=v},set cmdA(v){cmdManual=v;analyze()},PFORM,plabRows,plabSent,setPress,pressSeries,pressEps,plabAll,plabSet,pressNext,get opt(){return opt},MD,get SPR(){return SPR},get SK(){return SK},barSlots:(a,t)=>barSlots(a,t),get GROUPS(){return GROUPS},get GROUPOF(){return GROUPOF},get FOCC(){return FOCC},setFocus:(m,q)=>setFocus(m,q),rbRanges:(p,c)=>rbRanges(p,c),perfTick:d=>perfTick(d),get qCap(){return qCap},get qStep(){return qStep},tagInfo:()=>tagInfo(),rbOn:()=>rbOn(),get VE(){return VE},groundAt:(x,y)=>groundNear(x,y)};
 }
 </script>
 </body>
