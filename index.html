@@ -244,7 +244,7 @@ body.cinema aside,body.cinema #kpis,body.cinema #score,body.cinema #scoreShow,bo
 .sb.unused .ph{opacity:.4}
 #score .sums{display:flex;gap:7px;justify-content:center;font-size:11.5px;color:#d6dfdb;margin-top:2px;white-space:nowrap}#score .sums span{opacity:.9}
 #skillbar{max-width:min(820px,calc(100vw - 16px))}
-#wnew{position:fixed;inset:0;background:#0009;z-index:61;display:grid;place-items:center;padding:18px}#wnew[hidden]{display:none}#wnew .hbox{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 20px;max-width:620px;width:100%;max-height:calc(100vh - 36px);overflow:auto;box-shadow:0 20px 60px #000c}#wnew .wnl{margin:6px 0 0;padding-left:20px;display:grid;gap:7px;font-size:14px;line-height:1.4}#wnew .wnl b{color:var(--us)}
+#wnew{position:fixed;inset:0;background:#0009;z-index:61;display:grid;place-items:center;padding:18px}#wnew[hidden]{display:none}#psend{position:fixed;inset:0;background:#0009;z-index:62;display:grid;place-items:center;padding:18px}#psend[hidden]{display:none}#psend .hbox{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 20px;max-width:520px;width:100%;max-height:calc(100vh - 36px);overflow:auto;box-shadow:0 20px 60px #000c}#wnew .hbox{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 20px;max-width:620px;width:100%;max-height:calc(100vh - 36px);overflow:auto;box-shadow:0 20px 60px #000c}#wnew .wnl{margin:6px 0 0;padding-left:20px;display:grid;gap:7px;font-size:14px;line-height:1.4}#wnew .wnl b{color:var(--us)}
 #help .hbox{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 20px;max-width:1100px;width:100%;max-height:calc(100vh - 36px);overflow:auto;box-shadow:0 20px 60px #000a}
 #help .hcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px 22px}
 #help h4{margin:10px 0 4px;font:700 15px Bahnschrift,'Arial Narrow',sans-serif;color:var(--us);letter-spacing:.03em}
@@ -271,9 +271,15 @@ body.wdrag,body.wdrag *{cursor:grabbing!important;user-select:none!important}
 <body>
 <div id="skillbar" hidden></div><div id="spotbar" hidden></div><div id="hitsp" hidden></div>
 <div id="ctx" hidden role="menu"></div>
+<div id="psend" hidden><div class="hbox" role="dialog" aria-label="Send labels"><div class="row" style="justify-content:space-between;margin-bottom:6px"><b style="font:700 21px Bahnschrift,'Arial Narrow',sans-serif">Send your labels</b><button id="psX" class="sm">Close</button></div>
+<div id="psInfo" class="note" style="font-size:14px;line-height:1.45"></div>
+<label style="display:grid;gap:3px;margin-top:10px;font-size:13px">Your name or Discord name (optional)<input id="psName" maxlength="60" style="min-height:32px;padding:4px 8px;border-radius:7px;border:1px solid var(--line);background:#0006;color:inherit;font-size:14px"></label>
+<label style="display:grid;gap:3px;margin-top:8px;font-size:13px">Comment (optional): anything the numbers got wrong?<textarea id="psCom" rows="3" maxlength="1500" style="padding:6px 8px;border-radius:7px;border:1px solid var(--line);background:#0006;color:inherit;font:14px 'Segoe UI',system-ui,sans-serif;resize:vertical"></textarea></label>
+<div class="row" style="gap:8px;margin-top:12px;justify-content:flex-end"><button id="psGo" class="sm" style="background:#f2c14e;color:#1b1400;border-color:#f2c14e;font-weight:700">Send</button></div>
+<div class="note" style="margin-top:8px;font-size:12px;opacity:.8">Goes to a Google Form run by Ranelle. Only what is listed above is sent: no account names, no other log data.</div></div></div>
 <div id="wnew" hidden><div class="hbox" role="dialog" aria-label="What's new"><div class="row" style="justify-content:space-between;margin-bottom:6px"><b style="font:700 21px Bahnschrift,'Arial Narrow',sans-serif">What's new</b><button id="wnClose" class="sm">Got it</button></div>
 <ul class="wnl">
-<li><b>Commander pressure (Layers → Commander pressure)</b> <span class="wip" title="Work in progress: a test feature. The numbers and thresholds can still change. Feedback welcome!">WIP · Test</span><b>:</b> for the last 5 seconds, how many strikes the tag took compared with squadmates standing just as close to the same enemies, plus how many skills and missiles were aimed at them. Only your own squad's tag counts; to check anyone else, right-click them → "Set as commander". When it's on, the tag gets a "Tag under pressure" pill and the timeline gets marks (alert level in Layers). <b>Help tune it:</b> in the Spikes tab, use "Next moment", mark each clip Focused / Not focused, then "Export labels" and send the file in.</li>
+<li><b>Commander pressure (Layers → Commander pressure)</b> <span class="wip" title="Work in progress: a test feature. The numbers and thresholds can still change. Feedback welcome!">WIP · Test</span><b>:</b> for the last 5 seconds, how many strikes the tag took compared with squadmates standing just as close to the same enemies, plus how many skills and missiles were aimed at them. Only your own squad's tag counts; to check anyone else, right-click them → "Set as commander". When it's on, the tag gets a "Tag under pressure" pill and the timeline gets marks (alert level in Layers). <b>Help tune it:</b> in the Spikes tab, use "Next moment", mark each clip Focused / Not focused, then press "Send labels". It goes straight to Ranelle; "Export" still saves a file if you prefer.</li>
 <li><b>More skills on the skill bar:</b> the replay now reads cast animations from the log, so shouts, banners, stances, mantras and other skills that don't hit anyone show up too.</li>
 <li><b>Sharper map up close:</b> zoom in on the 2D map and buildings, walls, rocks and trees are drawn crisply.</li>
 <li><b>Phones and tablets:</b> pinch to zoom, tap a player for info, hold for the player menu, ☰ Menu for the buttons.</li>
@@ -1354,6 +1360,19 @@ function plabLog(){return plabAll()[plabKey()]||{}}
 function plabSet(t,l,r){const A=plabAll(),k=plabKey(),L=A[k]||(A[k]={});if(l==null)delete L[t];else L[t]={l,cmd:dn(r.c),manual:!!r.manual,map:D.mapid,
   m:{ratio:r.ratio,tsec:r.tsec,peers:r.peers,tag:r.tag,peerMed:r.peers?r.base*r.tsec:null,def:r.tagDef,atk:r.tagAtk,peerAtk:r.baseAtk,cast:r.tagA,peerCast:r.baseA,mis:r.tagM,peerMis:r.baseM,single:r.tagSingle,down:r.tagDownN,dmgShare:r.dmgShare}};
   if(!Object.keys(L).length)delete A[k];LSs(PLAB_K,JSON.stringify(A))}
+const PFORM={url:'https://docs.google.com/forms/d/e/1FAIpQLScX-fXtGL5UFHHBd21PYJrv6bKOiHeOFTNuCGVeb4oUp48Z6A/formResponse',labels:'entry.482532885',name:'entry.642298009',ver:'entry.1236910803',com:'entry.1536002850'};
+function plabSent(){try{return new Set(JSON.parse(localStorage.getItem('gw2r_plab_sent')||'[]'))}catch(e){return new Set()}}
+function plabRows(onlyNew){const A=plabAll(),S=plabSent(),rows=[];for(const k in A)for(const t in A[k]){const id=k+'#'+t;if(onlyNew&&S.has(id))continue;rows.push({id,log:k.split('|')[0],t:+t/1000,...A[k][t]})}return rows}
+function pressSendOpen(){const rows=plabRows(true),all=plabRows(false),logs=new Set(rows.map(r=>r.log)),cmds=[...new Set(rows.map(r=>r.cmd))];
+  $('#psInfo').innerHTML=rows.length?`<b>${rows.length}</b> new marked moment${rows.length===1?'':'s'} from <b>${logs.size}</b> fight${logs.size===1?'':'s'} will be sent${all.length>rows.length?` (${all.length-rows.length} were sent before)`:''}.<br>Each one holds: the log file name, the time, your call (focused / not / unsure), the commander's character name (${cmds.slice(0,3).map(esc).join(', ')}${cmds.length>3?'…':''}) and the pressure numbers from the card.`:`Nothing new to send: all ${all.length} marked moments were already sent. Mark more with "Next moment ▸".`;
+  $('#psGo').disabled=!rows.length;$('#psName').value=LSg('gw2r_pname','');$('#psend').hidden=false}
+async function pressSend(){const rows=plabRows(true);if(!rows.length)return;const name=$('#psName').value.trim().slice(0,60);LSs('gw2r_pname',name);$('#psGo').disabled=true;$('#psGo').textContent='Sending…';
+  try{for(let i=0;i<rows.length;i+=40){const part=rows.slice(i,i+40).map(({id,...r})=>r),b=new URLSearchParams();
+      b.set(PFORM.labels,JSON.stringify({v:1,settings:PRESS,part:[i/40+1,Math.ceil(rows.length/40)],labels:part}));b.set(PFORM.name,name);b.set(PFORM.ver,WNVER);b.set(PFORM.com,i?'':$('#psCom').value.trim());
+      await fetch(PFORM.url,{method:'POST',mode:'no-cors',body:b})}
+    const S=plabSent();for(const r of rows)S.add(r.id);LSs('gw2r_plab_sent',JSON.stringify([...S]));$('#psend').hidden=true;$('#psCom').value='';alertBox(`Sent ${rows.length} marked moment${rows.length===1?'':'s'}. Thank you for helping tune it!`);lastPress=-1;renderPress()}
+  catch(e){alertBox('Could not send (no connection?). Your marks are still saved here; try again later, or use Export labels.')}
+  finally{$('#psGo').disabled=false;$('#psGo').textContent='Send'}}
 function plabTotal(){return Object.values(plabAll()).reduce((s,x)=>s+Object.keys(x).length,0)}
 function pressNext(){const S=pressSeries();if(!S)return;const done=Object.keys(plabLog()).map(Number),c=[];
   for(let s=5;s<S.r.length;s++){const v=S.r[s];if(isNaN(v))continue;const t=s*1000;if(done.some(x=>Math.abs(x-t)<5000))continue;c.push([t,v])}
@@ -1367,12 +1386,14 @@ function pressExport(){const A=plabAll(),rows=[];for(const k in A)for(const t in
 function plabBar(r){const key=Math.round(T/500)*500,cur=plabLog()[key],n=Object.keys(plabLog()).length,tot=plabTotal();
   const lb=(v,t,c)=>`<button class="sm" data-plab="${v}" style="${cur&&cur.l===v?`background:${c};color:#111;border-color:${c}`:''}">${t}</button>`;
   return `<div style="margin-top:8px;padding-top:8px;border-top:1px solid #ffffff1a"><div class="note" style="margin:0 0 5px"><b>Your call:</b> did the enemy go for the tag in these 5 s? Watch the clip, then mark it. <span style="opacity:.75">(${n} marked in this fight · ${tot} in total)</span></div>
-    <div class="row" style="gap:6px;flex-wrap:wrap">${r?lb('y','🎯 Focused','#ff7b72')+lb('n','Not focused','#7bd88f')+lb('u','Not sure','#c9ccd1'):''}<button class="sm" data-pnext title="Jump to a fight moment you haven't marked yet (mixes high, middle and low numbers)">Next moment ▸</button><button class="sm" data-pexp ${tot?'':'disabled'} title="Download all your marks as a file to send in">Export labels</button></div></div>`}
+    <div class="row" style="gap:6px;flex-wrap:wrap">${r?lb('y','🎯 Focused','#ff7b72')+lb('n','Not focused','#7bd88f')+lb('u','Not sure','#c9ccd1'):''}<button class="sm" data-pnext title="Jump to a fight moment you haven't marked yet (mixes high, middle and low numbers)">Next moment ▸</button>${tot?`<button class="sm" data-psend style="background:#f2c14e;color:#1b1400;border-color:#f2c14e;font-weight:700" title="Send your marks to Ranelle so the alert level can be tuned">Send labels${plabRows(true).length?` (${plabRows(true).length} new)`:''}</button>`:''}<button class="sm" data-pexp ${tot?'':'disabled'} title="Download all your marks as a file">Export</button></div></div>`}
 document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('#cpress button');if(!b||!D)return;e.preventDefault();
   if(b.dataset.pon!==undefined){setPress(true);return}
   if(b.dataset.plab){const key=Math.round(T/500)*500,cur=plabLog()[key];plabSet(key,cur&&cur.l===b.dataset.plab?null:b.dataset.plab,pressureAt(key));lastPress=-1;renderPress();return}
   if(b.dataset.pnext!==undefined){pressNext();return}
+  if(b.dataset.psend!==undefined){pressSendOpen();return}
   if(b.dataset.pexp!==undefined)pressExport()});
+$('#psX').onclick=()=>$('#psend').hidden=true;$('#psGo').onclick=pressSend;$('#psend').addEventListener('click',e=>{if(e.target.id==='psend')$('#psend').hidden=true});
 function renderPress(){const el=$('#cpress');if(!el||!D)return;lastPress=Math.floor(T/250);
   if(!opt.press){el.innerHTML=`<div class="card"><b>Commander pressure</b> <span class="wip" title="Work in progress: a test feature. The numbers and thresholds can still change. Feedback welcome!">WIP · Test</span><div class="note" style="margin:4px 0 6px">A test feature that checks whether the enemy goes for your tag, compared with squadmates standing just as close. It also adds a pill under the tag and marks on the timeline. You can switch it off again in Layers.</div><button class="sm" data-pon>Turn it on</button></div>`;return}
   const r=pressureAt(Math.round(T/500)*500),f=n=>n.toFixed(n<10?1:0);
@@ -1393,7 +1414,7 @@ function renderPress(){const el=$('#cpress');if(!el||!D)return;lastPress=Math.fl
     ${r.tagDownN?row('Strikes while downed',r.tagDownN,''):''}
     ${row('Damage share (old)',r.dmgShare!=null?r.dmgShare.toFixed(1)+'×':'–','')}
     </tbody></table>
-    <div class="note" style="margin-top:4px">Strikes = every hit from an enemy or their summon, including blocked/evaded ones; condition ticks are not counted. Peers are squadmates within ${PRESS.band} range of the tag's distance to the nearest ${PRESS.front} enemies, counted only for the time they were there. The log records which skills and missiles were aimed at someone, but not who an enemy had selected the whole time. <b>This is a test feature:</b> the numbers are not final yet, so please share fights where they look wrong.</div>${plabBar(r)}</div>`}
+    <div class="note" style="margin-top:4px">Strikes = every hit from an enemy or their summon, including blocked/evaded ones; condition ticks are not counted. Peers are squadmates within ${PRESS.band} range of the tag's distance to the nearest ${PRESS.front} enemies, counted only for the time they were there. The log records which skills and missiles were aimed at someone, but not who an enemy had selected the whole time. <b>This is a test feature:</b> the numbers are not final yet. Mark moments below and press Send labels to help tune it.</div>${plabBar(r)}</div>`}
 function focusCard(){const tf=tagFocus(),c=D.mainCmd||cmdAt(T);if(!tf||!tf.overall||!c)return `<p class="lab" style="margin-top:14px">Commander focus</p><p class="note">No commander tag in this log, or no enemy damage on the squad. You can pick one with "Set as commander" on a player.</p>`;
   return `<p class="lab" style="margin-top:14px">Commander focus</p><div class="card"><div class="row" style="justify-content:space-between"><b>${esc(dn(c))}</b><b style="color:${focusCol(tf.overall)}">${tf.overall.toFixed(1)}×</b></div>
     <div class="note">The tag took ${(tf.share*100).toFixed(1)}% of the enemy damage on your squad; a fair share for ${tf.n} players is ${(100/tf.n).toFixed(1)}%. Only your own squad's tag is used; a tag from another allied squad is ignored.</div>
@@ -2750,7 +2771,8 @@ function renderSpot(){const el=$('#spotbar');if(!el)return;if(!SPOT.size||!D){el
 const UI=new Map();const uiOf=a=>{let u=UI.get(a);if(!u){u={path:false,rings:new Set(),noname:false};UI.set(a,u)}return u};
 function nextEvent(a,kind){const e=a.ev.find(e=>e[1]===kind&&e[0]>T+50);return e?e[0]:null}
 function nextKill(a){const h=D.hits.find(h=>h.own===a&&h.t>T+50&&h.r===8);return h?h.t:null}
-function openCtx(a,x,y){
+let ctxAt=0;
+function openCtx(a,x,y){ctxAt=performance.now();
   const u=uiOf(a),m=$('#ctx'),nd=nextEvent(a,'down'),nk=nextEvent(a,'dead'),kb=nextKill(a);
   const item=(id,label,right,dis)=>`<button data-c="${id}"${dis?' disabled':''}><span>${label}</span><em>${right||''}</em></button>`;
   m.innerHTML=`<div class="ch"><span style="color:var(--ink);font-size:14px">${a===cmdAt(T)?'<span class="ctag"></span>':''}${esc(dn(a))}</span><span>${esc(a.sp||'')}</span></div>
@@ -3779,6 +3801,8 @@ async function scanFolder(){
 /* ---------- interaction ---------- */
 let drag=null;
 fig.addEventListener('contextmenu',e=>e.preventDefault());
+// Firefox fires contextmenu after pointerup, when our menu is already under the cursor: keep the browser menu away from it
+document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('#ctx')||performance.now()-ctxAt<800)e.preventDefault()},true);
 const TP=new Map();let pinch=null,lpTimer=0,lastTap=null;
 function pinchNow(){const [a,b]=[...TP.values()];return {d:Math.hypot(a[0]-b[0],a[1]-b[1])||1,mx:(a[0]+b[0])/2,my:(a[1]+b[1])/2}}
 function pinchMove(){const s=pinchNow(),k=s.d/pinch.d,dx=s.mx-pinch.mx,dy=s.my-pinch.my;
@@ -3894,7 +3918,7 @@ function rayGround(sx,sy){setup3dCam();const W=cv.clientWidth,H=cv.clientHeight;
   const step=Math.max(10,c3.dist/250);for(let t=0;t<c3.dist*4;t+=step){const x=c3.pos[0]+d[0]*t,y=c3.pos[1]+d[1]*t,z=c3.pos[2]+d[2]*t,g=groundAt(x,z);if(g!==null&&y<=g*VE)return [x,g*VE,z]}return null}
 fig.addEventListener('dblclick',e=>{if(!D)return;const r=cv.getBoundingClientRect(),sx=e.clientX-r.left,sy=e.clientY-r.top;sel=null;
   if(view3d){const h=rayGround(sx,sy);if(h){c3.goal=h;c3.dist=Math.max(800,c3.dist*.6)}}else{const [wx,wy]=S2W(sx,sy);cam.x=wx;cam.y=wy;cam.z=Math.min(2,cam.z*1.8)}draw()});
-document.addEventListener('keydown',e=>{if(!D||e.target.tagName==='SELECT'||e.target.tagName==='INPUT')return;
+document.addEventListener('keydown',e=>{if(!D||/^(SELECT|INPUT|TEXTAREA)$/.test(e.target.tagName)||e.target.isContentEditable)return;
   if(view3d&&/^[wasdqe]$/i.test(e.key)){const k=e.key.toLowerCase(),st=c3.dist*.06,fx=-Math.sin(c3.yaw),fz=-Math.cos(c3.yaw);sel=null;
     if(k==='w'){c3.tx+=fx*st;c3.tz+=fz*st}if(k==='s'){c3.tx-=fx*st;c3.tz-=fz*st}if(k==='a'){c3.tx+=fz*st;c3.tz-=fx*st}if(k==='d'){c3.tx-=fz*st;c3.tz+=fx*st}
     if(k==='q')c3.yaw+=.08;if(k==='e')c3.yaw-=.08;const g=groundAt(c3.tx,c3.tz);if(g!==null)c3.ty+=(g*VE-c3.ty)*.5;if(!playing)draw();return}if(e.code==='Space'){e.preventDefault();togglePlay()}if(e.key==='ArrowRight'){T=Math.min(D.dur,T+5000);draw()}if(e.key==='ArrowLeft'){T=Math.max(0,T-5000);draw()}if(e.key==='.'){T=Math.min(D.dur,T+200);draw()}if(e.key===','){T=Math.max(0,T-200);draw()}});
