@@ -265,6 +265,7 @@ body.cinema aside,body.cinema #kpis,body.cinema #score,body.cinema #scoreShow,bo
 #sqhud,#score .sc,#kfeed{cursor:move}#sqhud .fr,#kfeed .kf{cursor:pointer}#sqhud{touch-action:none}
 body.cinema .wbub{display:none!important}
 body.wdrag,body.wdrag *{cursor:grabbing!important;user-select:none!important}
+.wip{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:9px;font:700 10.5px 'Segoe UI',system-ui,sans-serif;letter-spacing:.3px;color:#1b1400;background:#f2c14e;vertical-align:2px;white-space:nowrap;cursor:help}
 </style>
 </head>
 <body>
@@ -272,8 +273,11 @@ body.wdrag,body.wdrag *{cursor:grabbing!important;user-select:none!important}
 <div id="ctx" hidden role="menu"></div>
 <div id="wnew" hidden><div class="hbox" role="dialog" aria-label="What's new"><div class="row" style="justify-content:space-between;margin-bottom:6px"><b style="font:700 21px Bahnschrift,'Arial Narrow',sans-serif">What's new</b><button id="wnClose" class="sm">Got it</button></div>
 <ul class="wnl">
+<li><b>Commander pressure (Layers → Commander pressure)</b> <span class="wip" title="Work in progress: a test feature. The numbers and thresholds can still change. Feedback welcome!">WIP · Test</span><b>:</b> for the last 5 seconds, how many strikes the tag took compared with squadmates standing just as close to the same enemies, plus how many skills and missiles were aimed at them. Only your own squad's tag counts; to check anyone else, right-click them → "Set as commander". When it's on, the tag gets a "Tag under pressure" pill and the timeline gets marks (alert level in Layers). <b>Help tune it:</b> in the Spikes tab, use "Next moment", mark each clip Focused / Not focused, then "Export labels" and send the file in.</li>
+<li><b>More skills on the skill bar:</b> the replay now reads cast animations from the log, so shouts, banners, stances, mantras and other skills that don't hit anyone show up too.</li>
 <li><b>Sharper map up close:</b> zoom in on the 2D map and buildings, walls, rocks and trees are drawn crisply.</li>
 <li><b>Phones and tablets:</b> pinch to zoom, tap a player for info, hold for the player menu, ☰ Menu for the buttons.</li>
+<li><b>Commander focus:</b> see when the enemy goes for your tag: a live "Focus 4×" under the commander, marks on the timeline, a new timeline graph, and a summary in the Spikes tab.</li>
 <li><b>Summons in the scoreboard:</b> each side shows how many pets 🐾, illusions ✦, spirits 🌿, other summons ⚙ and siege ⚒ it has alive. Siege draws dashed lines to what it hits (hover one for its range), and summons leave a little puff when they die.</li>
 <li><b>Pets, summons and banners as models:</b> every ranger pet, ranger spirit, mesmer clone and phantasm, elemental, guardian spirit weapon and banner now has its own little model in 2D and 3D. Hover one to see whose it is; follow a player to link their summons to them. Layers → Pets, summons &amp; banners.</li>
 <li><b>Skill bar:</b> Firebrand tomes and Druid Celestial Avatar now show their own five skills while they're in use. Skill names always come in English.</li>
@@ -292,7 +296,7 @@ body.wdrag,body.wdrag *{cursor:grabbing!important;user-select:none!important}
 <div class="hcols">
 <section><h4>Playback</h4><dl>
 <dt>Space</dt><dd>play / pause</dd><dt>← →</dt><dd>back / forward 5 seconds</dd><dt>, .</dt><dd>step 0.2 seconds back / forward</dd>
-<dt>Timeline</dt><dd>click or drag to jump; amber S-bands are spikes, ticks are downs and deaths</dd><dt>Spike tour</dt><dd>plays every big spike in a row</dd></dl></section>
+<dt>Timeline</dt><dd>click or drag to jump; amber S-bands are spikes, ticks are downs and deaths</dd><dt>Commander focus</dt><dd>"Focus 4×" under the tag = it takes 4× its fair share of enemy damage; purple/red marks on the timeline, details in Spikes</dd><dt>Spike tour</dt><dd>plays every big spike in a row</dd></dl></section>
 <section><h4>Object labels</h4><dl><dt>Hover / tap</dt><dd>the full name and, for summons, whose it is</dd><dt>Siege</dt><dd>dashed lines show what it hits; hover one for its range</dd><dt>Scoreboard 🐾 ✦ 🌿 ⚙ ⚒</dt><dd>pets, illusions, spirits, other summons and siege alive per side</dd><dt>Models</dt><dd>pets, spirits, illusions, elementals, spirit weapons and banners; follow a player to see lines to their summons. The Models button up here shows them all</dd><dt>STD TAC STR SPB GLD BAN</dt><dd>Battle Standard, Banners of Tactics / Strength, Spirit Banner, Guild Heroes Banner, other banners</dd><dt>CAT TRB BAL AC RAM SG GOL</dt><dd>catapult, trebuchet, ballista, arrow cart, ram, shield generator, golem</dd><dt>RFT BH POR TAB AID</dt><dd>Continuum Rift, Black Hole, portal, tablet, first aid kit</dd><dt>?</dt><dd>an object arcdps did not name</dd></dl></section>
 <section><h4>Fight focus</h4><dl><dt>F or 🎯 Focus</dt><dd>only draw a circle around your squad: smoother big fights</dd><dt>Layers</dt><dd>circle size, or pin it to one spot</dd></dl></section>
 <section><h4>Phone &amp; tablet</h4><dl>
@@ -349,7 +353,7 @@ body.wdrag,body.wdrag *{cursor:grabbing!important;user-select:none!important}
   <div class="tools row">
     <button id="v3" aria-pressed="false">3D view</button><select id="cam" aria-label="Camera"><option value="free">Camera: free</option><option value="behind">Camera: follow selected</option><option value="cmd">Camera: commander cam</option></select>
     <span class="sep"></span>
-    <select id="shots" aria-label="Whose skill effects to show"><option value="all">Effects: everyone</option><option value="big">Effects: big ones</option><option value="sel">Effects: followed player</option><option value="party">Effects: their party</option><option value="none">Effects: off</option></select><button id="focusBtn" aria-pressed="false" title="Fight focus: only draw the area around your squad, for smoother playback (F)">🎯 Focus</button><details id="layers"><summary>Layers ▾</summary><div class="pop"><div class="presets"><span>View:</span><button class="sm" id="winReset" title="Put every window back in its default place">Reset windows</button><button class="sm" id="cinemaBtn" title="Hide the whole interface (U)">Hide UI</button><button class="sm" data-preset="clean">Clean</button><button class="sm" data-preset="std">Standard</button><button class="sm" data-preset="all">Everything</button></div><label><input type="checkbox" data-t="cls" checked> Class icons</label><label><input type="checkbox" data-t="figures" checked> Characters with weapons (3D) and facing arrows</label><label><input type="checkbox" data-t="icons" checked> Skill icons</label><label><input type="checkbox" data-t="proj" checked> Projectiles</label><label><input type="checkbox" data-t="misses"> Misses</label><label title="Afterimages and EVADE / BLOCK pops when an attack is avoided"><input type="checkbox" data-t="defs"> Dodges &amp; blocks</label><label><input type="checkbox" data-t="areas" checked> Skill areas (wells, domes, walls)</label><label><input type="checkbox" data-t="aoe"> AoE fields</label><label><input type="checkbox" data-t="boons" checked> Boons (stab ring, aegis/resist/quick pips)</label><label><input type="checkbox" data-t="marks" checked> Squad markers</label><label><input type="checkbox" data-t="trails"> Movement trails</label><label><input type="checkbox" data-t="names" checked> Names</label><label><input type="checkbox" data-t="blobs" checked> Blob centres</label><label><input type="checkbox" data-t="npcs"> Pets &amp; NPCs</label><label><input type="checkbox" data-t="heat"> Squad heatmap</label><label><input type="checkbox" data-t="height"> Colour by height</label><label><input type="checkbox" data-t="map" checked> Map image</label><label><input type="checkbox" data-t="terr" checked> Territory borders</label><label><input type="checkbox" data-t="siege" checked> Siege &amp; placed gadgets</label><label style="gap:6px" title="Only draw a circle around the fight: smoother playback in big fights">Fight focus <select id="focusSel" style="min-height:28px;font-size:13px"><option value="off">off</option><option value="follow">follow the squad</option><option value="pin">pinned spot</option></select></label><label style="gap:6px">Focus size <select id="focusR" style="min-height:28px;font-size:13px"><option value="3000">small (3000)</option><option value="4500">medium (4500)</option><option value="6000" selected>large (6000)</option><option value="9000">very large (9000)</option><option value="13000">huge (13000)</option></select><button class="sm" id="focusPin" title="Pin the focus circle to the middle of the view">Pin to view centre</button></label><label style="gap:6px">Smaller pieces <select id="detail" style="min-height:28px;font-size:13px"><option value="0">off</option><option value="3500">near the view</option><option value="6000" selected>wider area</option><option value="-1">whole map</option></select></label><label title="Keeps, towers, walls, gates, rocks and trees from the game files (Seared, Desert, Alpine, Eternal Battlegrounds, Obsidian Sanctum, Edge of the Mists)"><input type="checkbox" data-t="bld" checked> 3D buildings, walls &amp; rocks</label><div class="psub" style="padding-left:22px;display:grid;gap:2px"><label><input type="checkbox" data-t="pB" checked> Buildings, walls &amp; gates</label><label><input type="checkbox" data-t="pR" checked> Rocks &amp; cliffs</label><label><input type="checkbox" data-t="pT" checked> Trees &amp; plants</label><label><input type="checkbox" data-t="pD" checked> Small details</label><span style="font-size:12px;opacity:.75">Alt+click an object in 3D to hide it (and its copies)</span><button class="sm" id="unhide" hidden>Show hidden objects (0)</button></div><label style="gap:6px" title="Look inside buildings: cut away everything above a height, or the side facing the camera, around where you are looking">Slice <select id="slice" style="min-height:28px;font-size:13px"><option value="0">off</option><option value="1">height cut</option><option value="2">cutaway (camera side)</option></select></label><label style="gap:6px" title="Height above the ground at the view centre. Keys [ and ] also move it.">Cut height <input type="range" id="sliceH" min="-300" max="4000" step="25" value="900" style="width:120px"> <span id="sliceHv">900</span></label><label style="gap:6px">Cut area <select id="sliceR" style="min-height:28px;font-size:13px"><option value="1500">small (1500)</option><option value="3000" selected>keep size (3000)</option><option value="6000">large (6000)</option><option value="100000">whole map</option></select></label><label title="Top-down picture of the map (Seared, Desert, Alpine, Eternal Battlegrounds, Obsidian Sanctum, Edge of the Mists), under the 2D view"><input type="checkbox" data-t="map2d" checked> Map picture (2D)</label><label title="When you zoom in, buildings, walls, rocks and trees are drawn sharply from the 3D data"><input type="checkbox" data-t="sharp" checked> Sharp buildings when zoomed (2D)</label><label title="If playback stutters in a big fight, lower the drawing resolution and hide extras automatically"><input type="checkbox" data-t="autoq" checked> Auto speed-up for big fights</label><label title="Dashed ring around the commander: how many of the squad are within 600 range"><input type="checkbox" data-t="tagring" checked> Commander ring (on tag)</label><label title="Banners, ranger pets and spirits, mesmer illusions, elementals, spirit weapons and other summons drawn as small models"><input type="checkbox" data-t="summons" checked> Pets, summons &amp; banners</label><button class="sm" id="mdOpenL" type="button" title="See every model">See all models</button><label title="Downs and kills each side caused, counted up to the current moment"><input type="checkbox" data-t="score" checked> Scoreboard</label><label title="Recent downs and kills: who, whom and with what"><input type="checkbox" data-t="killfeed" checked> Kill feed</label><label title="Big-hit numbers, down/kill markers and spike warnings on the map"><input type="checkbox" data-t="fightinfo" checked> Fight info on map</label><label title="In-game style squad frames: health, downed/dead, stability and aegis"><input type="checkbox" data-t="hud" checked> Squad frames</label><label><input type="checkbox" data-t="wvwcol"> Real WvW colours (red/blue/green)</label><label><input type="checkbox" data-t="contours" checked> Height contour lines (3D)</label><label><input type="checkbox" data-t="grid3d" checked> 1200-range grid (3D)</label></div></details>
+    <select id="shots" aria-label="Whose skill effects to show"><option value="all">Effects: everyone</option><option value="big">Effects: big ones</option><option value="sel">Effects: followed player</option><option value="party">Effects: their party</option><option value="none">Effects: off</option></select><button id="focusBtn" aria-pressed="false" title="Fight focus: only draw the area around your squad, for smoother playback (F)">🎯 Focus</button><details id="layers"><summary>Layers ▾</summary><div class="pop"><div class="presets"><span>View:</span><button class="sm" id="winReset" title="Put every window back in its default place">Reset windows</button><button class="sm" id="cinemaBtn" title="Hide the whole interface (U)">Hide UI</button><button class="sm" data-preset="clean">Clean</button><button class="sm" data-preset="std">Standard</button><button class="sm" data-preset="all">Everything</button></div><label><input type="checkbox" data-t="cls" checked> Class icons</label><label><input type="checkbox" data-t="figures" checked> Characters with weapons (3D) and facing arrows</label><label><input type="checkbox" data-t="icons" checked> Skill icons</label><label><input type="checkbox" data-t="proj" checked> Projectiles</label><label><input type="checkbox" data-t="misses"> Misses</label><label title="Afterimages and EVADE / BLOCK pops when an attack is avoided"><input type="checkbox" data-t="defs"> Dodges &amp; blocks</label><label><input type="checkbox" data-t="areas" checked> Skill areas (wells, domes, walls)</label><label><input type="checkbox" data-t="aoe"> AoE fields</label><label><input type="checkbox" data-t="boons" checked> Boons (stab ring, aegis/resist/quick pips)</label><label><input type="checkbox" data-t="marks" checked> Squad markers</label><label><input type="checkbox" data-t="trails"> Movement trails</label><label><input type="checkbox" data-t="names" checked> Names</label><label><input type="checkbox" data-t="blobs" checked> Blob centres</label><label><input type="checkbox" data-t="npcs"> Pets &amp; NPCs</label><label><input type="checkbox" data-t="heat"> Squad heatmap</label><label><input type="checkbox" data-t="height"> Colour by height</label><label><input type="checkbox" data-t="map" checked> Map image</label><label><input type="checkbox" data-t="terr" checked> Territory borders</label><label><input type="checkbox" data-t="siege" checked> Siege &amp; placed gadgets</label><label style="gap:6px" title="Only draw a circle around the fight: smoother playback in big fights">Fight focus <select id="focusSel" style="min-height:28px;font-size:13px"><option value="off">off</option><option value="follow">follow the squad</option><option value="pin">pinned spot</option></select></label><label style="gap:6px">Focus size <select id="focusR" style="min-height:28px;font-size:13px"><option value="3000">small (3000)</option><option value="4500">medium (4500)</option><option value="6000" selected>large (6000)</option><option value="9000">very large (9000)</option><option value="13000">huge (13000)</option></select><button class="sm" id="focusPin" title="Pin the focus circle to the middle of the view">Pin to view centre</button></label><label style="gap:6px">Smaller pieces <select id="detail" style="min-height:28px;font-size:13px"><option value="0">off</option><option value="3500">near the view</option><option value="6000" selected>wider area</option><option value="-1">whole map</option></select></label><label title="Keeps, towers, walls, gates, rocks and trees from the game files (Seared, Desert, Alpine, Eternal Battlegrounds, Obsidian Sanctum, Edge of the Mists)"><input type="checkbox" data-t="bld" checked> 3D buildings, walls &amp; rocks</label><div class="psub" style="padding-left:22px;display:grid;gap:2px"><label><input type="checkbox" data-t="pB" checked> Buildings, walls &amp; gates</label><label><input type="checkbox" data-t="pR" checked> Rocks &amp; cliffs</label><label><input type="checkbox" data-t="pT" checked> Trees &amp; plants</label><label><input type="checkbox" data-t="pD" checked> Small details</label><span style="font-size:12px;opacity:.75">Alt+click an object in 3D to hide it (and its copies)</span><button class="sm" id="unhide" hidden>Show hidden objects (0)</button></div><label style="gap:6px" title="Look inside buildings: cut away everything above a height, or the side facing the camera, around where you are looking">Slice <select id="slice" style="min-height:28px;font-size:13px"><option value="0">off</option><option value="1">height cut</option><option value="2">cutaway (camera side)</option></select></label><label style="gap:6px" title="Height above the ground at the view centre. Keys [ and ] also move it.">Cut height <input type="range" id="sliceH" min="-300" max="4000" step="25" value="900" style="width:120px"> <span id="sliceHv">900</span></label><label style="gap:6px">Cut area <select id="sliceR" style="min-height:28px;font-size:13px"><option value="1500">small (1500)</option><option value="3000" selected>keep size (3000)</option><option value="6000">large (6000)</option><option value="100000">whole map</option></select></label><label title="Top-down picture of the map (Seared, Desert, Alpine, Eternal Battlegrounds, Obsidian Sanctum, Edge of the Mists), under the 2D view"><input type="checkbox" data-t="map2d" checked> Map picture (2D)</label><label title="When you zoom in, buildings, walls, rocks and trees are drawn sharply from the 3D data"><input type="checkbox" data-t="sharp" checked> Sharp buildings when zoomed (2D)</label><label title="If playback stutters in a big fight, lower the drawing resolution and hide extras automatically"><input type="checkbox" data-t="autoq" checked> Auto speed-up for big fights</label><label title="Dashed ring around the commander: how many of the squad are within 600 range"><input type="checkbox" data-t="tagring" checked> Commander ring (on tag)</label><label title="Test feature: compares how often the enemy hits your tag with squadmates standing just as close. Adds a card in the Spikes tab, a pill under the tag and marks on the timeline."><input type="checkbox" id="pressOn"> Commander pressure <span class="wip">WIP</span></label><label title="When the pill and timeline marks show up: strikes on the tag compared with comparable squadmates">Pressure alert at <select id="pressTh" style="min-height:26px;font-size:13px"><option value="2">2×</option><option value="2.5">2.5×</option><option value="3" selected>3×</option><option value="4">4×</option></select></label><label title="Banners, ranger pets and spirits, mesmer illusions, elementals, spirit weapons and other summons drawn as small models"><input type="checkbox" data-t="summons" checked> Pets, summons &amp; banners</label><button class="sm" id="mdOpenL" type="button" title="See every model">See all models</button><label title="Downs and kills each side caused, counted up to the current moment"><input type="checkbox" data-t="score" checked> Scoreboard</label><label title="Recent downs and kills: who, whom and with what"><input type="checkbox" data-t="killfeed" checked> Kill feed</label><label title="Big-hit numbers, down/kill markers and spike warnings on the map"><input type="checkbox" data-t="fightinfo" checked> Fight info on map</label><label title="In-game style squad frames: health, downed/dead, stability and aegis"><input type="checkbox" data-t="hud" checked> Squad frames</label><label><input type="checkbox" data-t="wvwcol"> Real WvW colours (red/blue/green)</label><label><input type="checkbox" data-t="contours" checked> Height contour lines (3D)</label><label><input type="checkbox" data-t="grid3d" checked> 1200-range grid (3D)</label></div></details>
     <span class="sep"></span>
     <button id="tour" title="Play every spike back to back">Spike tour</button><button id="recbtn" title="Record the replay as a video">● Record</button><button id="fit">Reset view</button>
     <span class="sep"></span>
@@ -373,7 +377,7 @@ body.wdrag,body.wdrag *{cursor:grabbing!important;user-select:none!important}
       <div id="miniwrap"><div class="mhead">Map<button class="wx" title="Shrink to a bubble">×</button></div><canvas id="mini" aria-label="Minimap: click to move the camera"></canvas></div>
     </div>
     <div class="ctl">
-      <div class="tlrow"><div class="row"><button id="play" aria-label="Play or pause">▶ Play</button><span id="clock">0:00.0</span><select id="speed" aria-label="Playback speed"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option><option value="8">8×</option></select><span class="note" id="tlhint" style="margin:0 0 0 6px">click or drag the timeline to jump · hover for details</span></div><select id="tlg" aria-label="Timeline graph"><option value="alive">Graph: players alive</option><option value="dps">Graph: damage per second</option><option value="coh">Graph: blob spread</option><option value="tag">Graph: distance to tag</option></select></div>
+      <div class="tlrow"><div class="row"><button id="play" aria-label="Play or pause">▶ Play</button><span id="clock">0:00.0</span><select id="speed" aria-label="Playback speed"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option><option value="8">8×</option></select><span class="note" id="tlhint" style="margin:0 0 0 6px">click or drag the timeline to jump · hover for details</span></div><select id="tlg" aria-label="Timeline graph"><option value="alive">Graph: players alive</option><option value="dps">Graph: damage per second</option><option value="coh">Graph: blob spread</option><option value="tag">Graph: distance to tag</option><option value="focus">Graph: commander focus</option><option value="press">Graph: commander pressure (WIP)</option></select></div>
       <canvas id="tl" aria-label="Timeline: click or drag to jump"></canvas><div id="tltip"></div>
     </div>
   </div>
@@ -463,7 +467,7 @@ function parse(u8){
   const ns=dv.getUint32(o,true);o+=4;const skills={};
   for(let i=0;i<ns;i++,o+=68){const id=dv.getInt32(o,true);skills[id]=td.decode(u8.subarray(o+4,o+68)).split('\0')[0]}
   const n=Math.floor((u8.length-o)/64);
-  let t0=null,t1=0,pov=null,mapid=0,serverTs=0,wvw=null;const sbaRaw=[],sbaLast=new Map(),objStat=[],gmk=[],bufE=[],remE=[],gfx=[],openFx=new Map(),mark=[],cdm=[],mis=[],openM=new Map(),inst=new Map(),rawHits=[],casts=[],dmg=new Map(),masterOf=new Map();
+  let t0=null,t1=0,pov=null,mapid=0,serverTs=0,wvw=null;const sbaRaw=[],sbaLast=new Map(),objStat=[],gmk=[],bufE=[],remE=[],gfx=[],openFx=new Map(),mark=[],cdm=[],mis=[],openM=new Map(),inst=new Map(),rawHits=[],casts=[],aims=[],dmg=new Map(),masterOf=new Map();
   for(let i=0;i<n;i++){
     const e=o+i*64,sc=u8[e+56],t=Number(dv.getBigUint64(e,true)),src=dv.getBigUint64(e+8,true);
     if(sc){
@@ -486,8 +490,10 @@ function parse(u8){
       else if(sc>=57&&sc<=59){const tid=dv.getUint32(e+60,true),sk=dv.getUint32(e+36,true);
         if(sc===57){const m={t0:t,src,sk,segs:[],t1:null,end:null,hit:0,cpos:[dv.getInt16(e+24,true)*10,dv.getInt16(e+26,true)*10,-dv.getInt16(e+28,true)*10]};mis.push(m);openM.set(tid,m)}
         else{let m=openM.get(tid);if(!m||m.t1!==null){m={t0:t,src,sk,segs:[],t1:null,end:null,hit:0};mis.push(m);openM.set(tid,m)}
+          if(sc===58){const dA=dv.getBigUint64(e+16,true);if(dA)aims.push({t,src,dst:dA,sk,k:'m'})}
           if(sc===58)m.segs.push({t,tx:dv.getInt16(e+24,true)*10,ty:dv.getInt16(e+26,true)*10,th:-dv.getInt16(e+28,true)*10,cx:dv.getInt16(e+30,true)*10,cy:dv.getInt16(e+32,true)*10,ch:-dv.getInt16(e+34,true)*10,spd:dv.getInt16(e+58,true)});
           else{m.t1=t;m.end=[dv.getInt16(e+28,true)*10,dv.getInt16(e+30,true)*10,-dv.getInt16(e+32,true)*10];m.hit=u8[e+57]}}}
+      else if(sc===67){const sk=dv.getUint32(e+36,true),dA=dv.getBigUint64(e+16,true);casts.push({t,src,sk,dur:0,anim:1});if(dA)aims.push({t,src,dst:dA,sk,k:'a'})}
       else if(sc===21)a.fc.push([t,[dv.getFloat32(e+16,true),dv.getFloat32(e+20,true)]]);else if(sc===11)a.ws.push([t,dv.getUint32(e+16,true)]);
       else if(sc===8)a.hp.push([t,dv.getUint32(e+16,true)/100]);else if(sc===38)a.br.push([t,dv.getUint32(e+16,true)/100]);
       else if(sc===37)mark.push({t,src,cmd:u8[e+49]===1&&dv.getInt32(e+24,true)!==0,off:dv.getInt32(e+24,true)===0});
@@ -522,6 +528,7 @@ function parse(u8){
   hits.sort((a,b)=>a.t-b.t);
   const cs=[];for(const c of casts){const s=rec.get(c.src);if(s)cs.push({t:c.t-t0,s,sk:c.sk,dur:Math.max(300,c.dur)})}
   cs.sort((a,b)=>a.t-b.t);
+  const am=[];for(const x of aims){const s=resolve(x.src),d=rec.get(x.dst);if(!s||!d||s===d)continue;am.push({t:x.t-t0,s,d,sk:x.sk,k:x.k,own:rec.get(ownerOf(x.src))||s})}am.sort((a,b)=>a.t-b.t);
   // projectiles move through their logged points: creation, every launch (incl. turning points), removal
   const ms=[];for(const m of mis){const s=resolve(m.src);if(!s||!m.segs.length)continue;
     const segs=m.segs.map(g=>({...g,t:g.t-t0})),kf=[];
@@ -554,7 +561,7 @@ function parse(u8){
   const cdmg=[];for(const c of cdm){const s=resolve(c.src);if(s)cdmg.push({t:c.t-t0,own:rec.get(ownerOf(c.src))||s,v:c.v})}
   const gm=gmk.map(g=>({...g,t:g.t-t0}));
   const sba=[];for(const b of sbaRaw){const r=rec.get(b.src);if(!r||!r.p)continue;sba.push({t:b.t-t0,own:r,id:b.id})}
-  return {sba,wvw,objStat:objStat.filter(e=>!e.map||e.map===mapid).map(e=>({...e,t:Math.max(0,e.t-t0)})),serverTs,rem,fx,cmd,cdmg,gm,missiles:ms,agents:out,hits,casts:cs,skills,mapid,dur:(t1||t0)-t0||Math.max(...out.flatMap(a=>a.tr.map(s=>s[0]))),pov:ag.get(pov)?.name[0]||'?',squadTeam:sqT};
+  return {sba,wvw,objStat:objStat.filter(e=>!e.map||e.map===mapid).map(e=>({...e,t:Math.max(0,e.t-t0)})),serverTs,rem,fx,cmd,cdmg,gm,missiles:ms,agents:out,hits,casts:cs,aims:am,skills,mapid,dur:(t1||t0)-t0||Math.max(...out.flatMap(a=>a.tr.map(s=>s[0]))),pov:ag.get(pov)?.name[0]||'?',squadTeam:sqT};
 }
 
 /* ---------- replay helpers ---------- */
@@ -805,12 +812,18 @@ function drawTL(){
   tx.fillStyle=C.bg;tx.fillRect(0,top,W,bot-top);
   if(AN){AN.spikes.forEach((sp,i)=>{tx.fillStyle='#f0b43c26';const x0=X(sp.t0-4000);tx.fillRect(x0,top,Math.max(3,X(sp.t1+500)-x0),bot-top);tx.fillStyle='#f0b43c';tx.font='700 10px Bahnschrift,"Arial Narrow",sans-serif';tx.fillText('S'+(i+1),x0+2,bot-3)})}
   if(D.caps)for(const c of D.caps){const x=X(c.t);tx.fillStyle=wvwColour(c.to)||C.ink;tx.save();tx.translate(x,top+10);tx.rotate(Math.PI/4);tx.fillRect(-4,-4,8,8);tx.strokeStyle='#0b0f11';tx.strokeRect(-4,-4,8,8);tx.restore()}
+  if(opt.press){for(const e of pressEps()){const x=X(e.s0*1000);tx.fillStyle=focusCol(e.peak);tx.beginPath();tx.moveTo(x,top+2);tx.lineTo(x+4,top+6);tx.lineTo(x,top+10);tx.lineTo(x-4,top+6);tx.fill()}}else{const tf=tagFocus();if(tf)for(const e of tf.ep){const x=X(e.t0);tx.fillStyle=focusCol(e.peak);tx.beginPath();tx.moveTo(x,top+2);tx.lineTo(x+4,top+6);tx.lineTo(x,top+10);tx.lineTo(x-4,top+6);tx.fill()}}
   if(window.NOTES)for(const n of NOTES){tx.fillStyle='#ff7ad9';tx.beginPath();tx.moveTo(X(n.t)-5,top);tx.lineTo(X(n.t)+5,top);tx.lineTo(X(n.t),top+8);tx.fill()}
   const g=$('#tlg').value;let label;
   const line=(arr,col,m)=>{tx.strokeStyle=col;tx.lineWidth=2;tx.beginPath();let pen=false;arr.forEach((v,i)=>{if(v===null||v===undefined){pen=false;return}const x=X(i*1000),y=bot-(v/m)*(bot-top-16);pen?tx.lineTo(x,y):tx.moveTo(x,y);pen=true});tx.stroke()};
   if(g==='alive'||!AN){for(const k in alive)line(alive[k],teamCol(+k),mx);label='players alive per side'}
   else if(g==='dps'){const m=Math.max(1,...AN.dps,...AN.edps);line([...AN.dps],C.us,m);line([...AN.edps],C.ea,m);label=`damage per second · yours (teal) vs taken (red) · peak ${fmtN(m)}`}
   else if(g==='coh'){const m=Math.max(1,...AN.coh.filter(v=>v!==null));line(AN.coh,C.ink,m);label=`blob spread: avg distance to squad centre · peak ${fmtD(m)}`}
+  else if(g==='press'){if(!opt.press)label='commander pressure is off: turn it on in Layers (WIP test feature)';else{const S=pressSeries(),m=6,th=Math.min(m,opt.pressTh),v=S?Array.from(S.r,x=>isNaN(x)?null:Math.min(m,x)):[];
+    tx.save();tx.setLineDash([4,4]);tx.lineWidth=1;for(const k of [1,th]){tx.strokeStyle=k===1?'#9aa4ad80':'#ff7b72a0';const y=bot-(k/m)*(bot-top-16);tx.beginPath();tx.moveTo(0,y);tx.lineTo(W,y);tx.stroke()}tx.restore();line(v,'#ffb347',m);
+    label=`commander pressure (WIP): strikes on the tag vs comparable squadmates · dashed: 1× normal, ${opt.pressTh}× alert · gaps = tag not fighting or no fair comparison`}}
+  else if(g==='focus'){const tf=tagFocus(),m=6;const v=tf?tf.r5.map(x=>x===null?null:Math.min(m,x)):[];tx.save();tx.setLineDash([4,4]);tx.strokeStyle='#9aa4ad80';tx.lineWidth=1;for(const k of [1,3]){const y=bot-(k/m)*(bot-top-16);tx.beginPath();tx.moveTo(0,y);tx.lineTo(W,y);tx.stroke()}tx.restore();line(v,'#ff7ad9',m);
+    label=tf&&tf.overall?`commander focus: share of enemy damage on the tag vs a fair share (dashed: 1× fair, 3× focused) · whole fight ${tf.overall.toFixed(1)}×`:'commander focus: no commander or no enemy damage on the squad in this log'}
   else{const m=Math.max(1,...AN.tagd.filter(v=>v!==null));line(AN.tagd,'#ff7ad9',m);label=AN.tagd.some(v=>v!==null)?`average distance to commander · peak ${fmtD(m)}`:'no commander found: select a player and press "Set as commander"'}
   for(const a of P)for(const e of a.ev){if(e[1]==='up')continue;const us=teams[a.t]==='us';
     tx.fillStyle=e[1]==='dead'?(us?C.ea:C.us):C.eb;tx.globalAlpha=e[1]==='dead'?1:.6;tx.fillRect(X(e[0])-1,us?bot+3:bot+10,2,6)}
@@ -826,7 +839,7 @@ function drawTL(){
 
 let lastRoster='',lastFeed='',feedF='all';
 function updPanels(){
-  renderScore();renderKillFeed();renderHud();
+  renderScore();renderKillFeed();renderHud();if(tab==='spikes'&&Math.floor(T/250)!==lastPress)renderPress();
   const fk=Math.floor(T/200)+':'+(sel?sel.id:'')+':'+$('#shots').value+':'+feedF;
   if(fk!==lastFeed){lastFeed=fk;
     const src=sel?D.hits.filter(h=>h.t<=T&&h.t>T-15000&&((feedF!=='in'&&h.own===sel)||(feedF!=='out'&&h.d===sel&&h.own!==sel))):D.hits.filter(h=>h.t<=T&&h.t>T-4000&&teams[h.own.t]==='us'&&!MISS.has(h.r));
@@ -875,7 +888,7 @@ function setup(){
   // the first log of every visit opens the help, so everyone sees the controls once
   if(!HELPSHOWN&&!navigator.webdriver){HELPSHOWN=true;setTimeout(()=>{if($('#help').hidden)helpOpen(true)},250)}
   const sq=P.filter(a=>a.sq),en=P.filter(a=>teams[a.t]==='ea'||teams[a.t]==='eb');
-  $('#ttl').innerHTML=`<span id="ttlm">Map ${D.mapid}</span>: fight replay <span class="credit tcred" title="Free fan project, not affiliated with ArenaNet or NCSoft. Guild Wars 2 © ArenaNet, LLC.">made by Ranelle</span><small>${esc(D.file)} · ${fmt(D.dur)} long · recorded by ${esc(D.pov)}</small>`;
+  $('#ttl').innerHTML=`<span id="ttlm">${esc(mapLabel(D.mapid))}</span>: fight replay <span class="credit tcred" title="Free fan project, not affiliated with ArenaNet or NCSoft. Guild Wars 2 © ArenaNet, LLC.">made by Ranelle</span><small>${esc(D.file)} · ${fmt(D.dur)} long · recorded by ${esc(D.pov)}</small>`;
   $('#kpis').innerHTML=[[sq.length,'squad'],[en.length,'enemy players seen'],[en.reduce((v,a)=>v+a.deaths,0),'enemy deaths'],[sq.reduce((v,a)=>v+a.deaths,0),'squad deaths'],[D.hits.filter(h=>!MISS.has(h.r)).length,'skill hits'],[D.missiles.length,'projectiles']].map(([v,l])=>`<div class="kpi"><b>${v}</b><span>${l}</span></div>`).join('');
   {const c=D.mainCmd||cmdManual;if(c)$('#kpis').insertAdjacentHTML('beforeend',`<div class="kpi"><span class="ctag"></span><b style="font-size:15px">${esc(c.n)}</b><span>commander</span></div>`)}
   const ts=Object.keys(teams);
@@ -1000,7 +1013,7 @@ async function openEsum(){
 function esumText(){const X=ESUM;if(!X)return'';const S=X.S,top=(k,n=3)=>X.ppl.slice().sort((a,b)=>b[k]-a[k]).slice(0,n).filter(p=>p[k]>0).map(p=>`${p.n} ${k==='dmg'?fmtN(p.dmg):p[k]}`).join(', ');
   return [`**WvW evening** · ${X.n} fights · ${fmt(X.dur)} · ${X.maps.join(', ')}`,`Kills ${S.us.k} · Deaths ${S.us.lk} · Downs ${S.us.d} / downed ${S.us.ld}`,`Damage: ${top('dmg')}`,`Kills: ${top('kl')}`,`Strips: ${top('st')}`,`Cleanses: ${top('cl')}`,'— GW2 WvW Replay by Ranelle'].join('\n')}
 // ---------- feedback: prefilled GitHub issue (nothing is sent until the person submits it on GitHub) ----------
-const WNVER='2026-12-11';
+const WNVER='2026-12-12';
 let WNUSED=false;try{WNUSED=Object.keys(localStorage).some(k=>k.startsWith('gw2r_')&&k!=='gw2r_wn')}catch(e){}
 function whatsNew(){try{const seen=localStorage.getItem('gw2r_wn');const used=WNUSED;localStorage.setItem('gw2r_wn',WNVER);if(seen===WNVER||!used||new URLSearchParams(location.search).has('nonew'))return;
   $('#wnew').hidden=false}catch(e){}}
@@ -1218,14 +1231,16 @@ const STEP=250;
 let AN=null,cmdr=null,cmdManual=null;
 const boonAt=(a,id,t)=>{const c=a.bc&&a.bc[id];return c?c[Math.max(0,Math.min(c.length-1,Math.floor(t/STEP)))]:0};
 const isUs=a=>teams[a.t]==='us';
-function cmdAt(t){if(cmdManual)return cmdManual;let c=null;for(const [tt,r,on] of D.cmd){if(tt>t)break;if(on)c=r;else if(c===r)c=null}return c||D.mainCmd||null}
+const ourTag=r=>!!r.sq;
+function cmdLogged(t){if(cmdManual)return cmdManual;let c=null;for(const [tt,r,on] of D.cmd){if(tt>t)break;if(!ourTag(r))continue;if(on)c=r;else if(c===r)c=null}return c}
+function cmdAt(t){if(cmdManual)return cmdManual;let c=null;for(const [tt,r,on] of D.cmd){if(tt>t)break;if(!ourTag(r))continue;if(on)c=r;else if(c===r)c=null}return c||D.mainCmd||null}
 function analyze(){
   const nS=Math.ceil(D.dur/STEP)+2;
   for(const a of P){a.bc={};if(!a.bf)continue;for(const id in a.bf){const d=new Int16Array(nS+1);for(const [s,e] of a.bf[id]){const i=Math.max(0,Math.floor(s/STEP)),j=Math.min(nS,Math.ceil(Math.min(e,D.dur)/STEP));if(j>i){d[i]++;d[j]--}}
     const c=new Uint8Array(nS);let v=0;for(let i=0;i<nS;i++){v+=d[i];c[i]=Math.max(0,Math.min(255,v))}a.bc[id]=c}}
   // main commander = longest tagged
-  const tag=new Map();{let cur=new Map();for(const [t,r,on] of D.cmd){if(on){if(!cur.has(r))cur.set(r,t)}else if(cur.has(r)){tag.set(r,(tag.get(r)||0)+t-cur.get(r));cur.delete(r)}}for(const [r,t] of cur)tag.set(r,(tag.get(r)||0)+D.dur-t)}
-  D.mainCmd=[...tag.entries()].sort((a,b)=>b[1]-a[1])[0]?.[0]||null;
+  const tagLen=ok=>{const tag=new Map();let cur=new Map();for(const [t,r,on] of D.cmd){if(!ok(r))continue;if(on){if(!cur.has(r))cur.set(r,t)}else if(cur.has(r)){tag.set(r,(tag.get(r)||0)+t-cur.get(r));cur.delete(r)}}for(const [r,t] of cur)tag.set(r,(tag.get(r)||0)+D.dur-t);return [...tag.entries()].sort((a,b)=>b[1]-a[1])[0]?.[0]||null};
+  D.mainCmd=tagLen(ourTag)||tagLen(r=>isUs(r));D.mainCmdSquad=!!(D.mainCmd&&D.mainCmd.sq);
   const secs=Math.ceil(D.dur/1000)+1,sq=P.filter(a=>a.sq);
   const dps=new Float64Array(secs),edps=new Float64Array(secs),coh=new Array(secs).fill(null),tagd=new Array(secs).fill(null);
   for(const h of D.hits)if(h.v>0){const i=Math.floor(h.t/1000);if(i<secs){if(isUs(h.own))dps[i]+=h.v;else edps[i]+=h.v}}
@@ -1290,12 +1305,106 @@ function renderBoons(){
    <table class="tight"><thead><tr><th>Time</th><th>Player</th><th class="n">Stab</th><th class="n">Tag dist</th></tr></thead><tbody>${AN.downs.map(d=>`<tr class="j" data-t="${d.t}"><td>${fmt(d.t)}</td><td><span class="nm">${esc(d.a.n)}</span></td><td class="n" style="color:${d.stab?'':'var(--ea)'}">${d.stab?d.stab+' stacks':'none'}</td><td class="n">${fmtD(d.tag)}</td></tr>`).join('')||'<tr><td colspan="4" class="note">No squad downs.</td></tr>'}</tbody></table>
    <p class="note">${AN.stabStrips.length} stability stacks were stripped off your squad by enemies.</p>`;
 }
+// ---- commander pressure: 5 s window ending at the cursor, tag vs squadmates facing the same enemies
+const PRESS={win:5000,step:500,band:300,gate:1200,front:5};
+function freshPos(a,t){const s=sample(a,t);if(!s||t-s[0]>2000||state(a,t)==='dead')return null;return s}
+function median(L){if(!L.length)return 0;const s=[...L].sort((x,y)=>x-y),m=s.length>>1;return s.length%2?s[m]:(s[m-1]+s[m])/2}
+function pressureAt(T){if(!D)return {none:true};const c=cmdLogged(T);if(!c)return {none:true,main:D.mainCmd||null};const t1=T,t0=Math.max(0,T-PRESS.win),N=Math.max(1,Math.round((t1-t0)/PRESS.step)),dt=PRESS.step/1000;
+  const mates=P.filter(a=>a.sq&&a!==c),foes=P.filter(a=>a.t!==c.t);
+  const eng=new Uint8Array(N),elig=new Map(),tagDown=new Uint8Array(N);
+  for(let i=0;i<N;i++){const ts=t0+(i+.5)*PRESS.step,tp=freshPos(c,ts);if(!tp)continue;if(state(c,ts)==='down'){tagDown[i]=1;continue}
+    const ep=[];for(const e of foes){const q=freshPos(e,ts);if(q)ep.push([Math.hypot(q[1]-tp[1],q[2]-tp[2]),q])}if(!ep.length)continue;ep.sort((x,y)=>x[0]-y[0]);
+    if(ep[0][0]>PRESS.gate)continue;eng[i]=1;const fr=ep.slice(0,PRESS.front).map(x=>x[1]);const dist=p=>fr.reduce((s,q)=>s+Math.hypot(q[1]-p[1],q[2]-p[2]),0)/fr.length,dTag=dist(tp);
+    for(const m of mates){const mp=freshPos(m,ts);if(!mp||state(m,ts)!=='ok')continue;if(Math.abs(dist(mp)-dTag)<=PRESS.band){let E=elig.get(m);if(!E){E=new Uint8Array(N);elig.set(m,E)}E[i]=1}}}
+  const E=eng.reduce((s,v)=>s+v,0);
+  const isFoe=h=>h.own&&h.own.t!==c.t,stepOf=t=>Math.min(N-1,Math.max(0,Math.floor((t-t0)/PRESS.step)));
+  // single observed recipient: same attacker + skill hit only one squad member within 300 ms
+  const grp=new Map();const Hh=D.hits;const i0=lowerBound(Hh,t0-300);
+  for(let i=i0;i<Hh.length&&Hh[i].t<=t1+300;i++){const h=Hh[i];if(!h.d||!h.d.sq||!isFoe(h))continue;const k=h.own.id+'|'+h.sk+'|'+Math.floor(h.t/300);let g=grp.get(k);if(!g){g=new Set();grp.set(k,g)}g.add(h.d)}
+  let tag=0,tagDef=0,tagSingle=0,tagDownN=0;const tagAtk=new Set(),pS=new Map(),pAtk=new Map();
+  for(let i=lowerBound(Hh,t0);i<Hh.length&&Hh[i].t<=t1;i++){const h=Hh[i];if(!h.d||!isFoe(h))continue;const st=stepOf(h.t);
+    if(h.d===c){if(tagDown[st]){tagDownN++;continue}if(!eng[st])continue;tag++;if(MISS.has(h.r))tagDef++;tagAtk.add(h.own);const g=grp.get(h.own.id+'|'+h.sk+'|'+Math.floor(h.t/300));if(g&&g.size===1)tagSingle++}
+    else{const el=elig.get(h.d);if(!el||!el[st])continue;pS.set(h.d,(pS.get(h.d)||0)+1);let A=pAtk.get(h.d);if(!A){A=new Set();pAtk.set(h.d,A)}A.add(h.own)}}
+  // recorded targets (cast animations and missiles aimed at someone)
+  let tagA=0,tagM=0;const pA=new Map(),pM=new Map();const AM=D.aims||[];
+  for(let i=lowerBound(AM,t0);i<AM.length&&AM[i].t<=t1;i++){const x=AM[i];if(!x.own||x.own.t===c.t)continue;const st=stepOf(x.t);
+    if(x.d===c){if(eng[st]&&!tagDown[st]){if(x.k==='a')tagA++;else tagM++}}else{const el=elig.get(x.d);if(el&&el[st]){const M=x.k==='a'?pA:pM;M.set(x.d,(M.get(x.d)||0)+1)}}}
+  // peers: per-second rates over the time each one qualified (at least 1 s)
+  const peers=[];for(const [m,el] of elig){const e=el.reduce((s,v)=>s+v,0);if(e*dt<1)continue;const sec=e*dt;peers.push({m,sec,str:(pS.get(m)||0)/sec,atk:(pAtk.get(m)||new Set()).size,an:(pA.get(m)||0)/sec,mi:(pM.get(m)||0)/sec})}
+  const tsec=E*dt,r={c,manual:!!cmdManual,t0,t1,tsec,engaged:E>0,peers:peers.length,tag,tagDef,tagSingle,tagDownN,tagAtk:tagAtk.size,tagA,tagM,
+    tagRate:tsec?tag/tsec:0,base:median(peers.map(p=>p.str)),baseAtk:median(peers.map(p=>p.atk)),baseA:median(peers.map(p=>p.an))*tsec,baseM:median(peers.map(p=>p.mi))*tsec,
+    dmgShare:(tagFocus()||{r5:[]}).r5[Math.floor(T/1000)]??null,peerList:peers.sort((a,b)=>b.str-a.str)};
+  r.ratio=r.peers>=3&&tsec>=1?(r.tagRate+.2)/(r.base+.2):null;return r}
+let lastPress=-1;
+const LSg=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:v}catch(e){return d}},LSs=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+opt.press=LSg('gw2r_press','0')==='1';opt.pressTh=+LSg('gw2r_pth','3')||3;
+let PSER=null;
+function pressSeries(){if(!D||!opt.press)return null;if(PSER&&PSER.d===D&&PSER.cm===cmdManual)return PSER;const n=Math.ceil(D.dur/1000)+1,r=new Float32Array(n).fill(NaN),atk=new Uint16Array(n);
+  for(let s=1;s<n;s++){const p=pressureAt(s*1000);if(p.none||!p.engaged||p.ratio==null)continue;r[s]=p.ratio;atk[s]=p.tagAtk}
+  PSER={d:D,cm:cmdManual,r,atk,th:null,ep:null};return PSER}
+function pressEps(){const S=pressSeries();if(!S)return [];if(S.th===opt.pressTh)return S.ep;const ep=[];let cur=null;
+  for(let s=0;s<S.r.length;s++){const v=S.r[s];if(!(v>=opt.pressTh))continue;if(cur&&s-cur.s1<=2){cur.s1=s;if(v>cur.peak)cur.peak=v}else{cur={s0:s,s1:s,peak:v};ep.push(cur)}}
+  S.th=opt.pressTh;S.ep=ep;return ep}
+function setPress(on){opt.press=!!on;LSs('gw2r_press',on?'1':'0');const cb=$('#pressOn');if(cb)cb.checked=!!on;lastPress=-1;renderPress();draw()}
+// hand-made labels, kept in this browser until exported
+const PLAB_K='gw2r_plab';
+function plabAll(){try{return JSON.parse(localStorage.getItem(PLAB_K)||'{}')||{}}catch(e){return {}}}
+function plabKey(){return (D.file||'fight')+'|'+Math.round(D.dur/1000)}
+function plabLog(){return plabAll()[plabKey()]||{}}
+function plabSet(t,l,r){const A=plabAll(),k=plabKey(),L=A[k]||(A[k]={});if(l==null)delete L[t];else L[t]={l,cmd:dn(r.c),manual:!!r.manual,map:D.mapid,
+  m:{ratio:r.ratio,tsec:r.tsec,peers:r.peers,tag:r.tag,peerMed:r.peers?r.base*r.tsec:null,def:r.tagDef,atk:r.tagAtk,peerAtk:r.baseAtk,cast:r.tagA,peerCast:r.baseA,mis:r.tagM,peerMis:r.baseM,single:r.tagSingle,down:r.tagDownN,dmgShare:r.dmgShare}};
+  if(!Object.keys(L).length)delete A[k];LSs(PLAB_K,JSON.stringify(A))}
+function plabTotal(){return Object.values(plabAll()).reduce((s,x)=>s+Object.keys(x).length,0)}
+function pressNext(){const S=pressSeries();if(!S)return;const done=Object.keys(plabLog()).map(Number),c=[];
+  for(let s=5;s<S.r.length;s++){const v=S.r[s];if(isNaN(v))continue;const t=s*1000;if(done.some(x=>Math.abs(x-t)<5000))continue;c.push([t,v])}
+  if(!c.length){alertBox(done.length?'Every fighting moment of this fight is marked. Load another log, or export your labels.':'Nothing to mark in this fight: your squad\'s tag was never in a fight with enough squadmates nearby to compare. You can pick a player with "Set as commander" and try again.');return}
+  c.sort((a,b)=>b[1]-a[1]);const k=done.length%3,pick=k===0?c[0]:k===1?c[Math.floor(c.length/2)]:c[c.length-1];
+  playing=false;$('#play').textContent='▶ Play';jump(pick[0]);lastPress=-1;renderPress()}
+function pressExport(){const A=plabAll(),rows=[];for(const k in A)for(const t in A[k])rows.push({log:k.split('|')[0],t:+t/1000,...A[k][t]});
+  const blob=new Blob([JSON.stringify({made:new Date().toISOString(),version:WNVER,settings:PRESS,labels:rows},null,1)],{type:'application/json'}),a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);a.download='commander-pressure-labels.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);
+  alertBox(`Saved commander-pressure-labels.json with ${rows.length} marked moment${rows.length===1?'':'s'}. Send it to Ranelle so the alert level can be tuned.`)}
+function plabBar(r){const key=Math.round(T/500)*500,cur=plabLog()[key],n=Object.keys(plabLog()).length,tot=plabTotal();
+  const lb=(v,t,c)=>`<button class="sm" data-plab="${v}" style="${cur&&cur.l===v?`background:${c};color:#111;border-color:${c}`:''}">${t}</button>`;
+  return `<div style="margin-top:8px;padding-top:8px;border-top:1px solid #ffffff1a"><div class="note" style="margin:0 0 5px"><b>Your call:</b> did the enemy go for the tag in these 5 s? Watch the clip, then mark it. <span style="opacity:.75">(${n} marked in this fight · ${tot} in total)</span></div>
+    <div class="row" style="gap:6px;flex-wrap:wrap">${r?lb('y','🎯 Focused','#ff7b72')+lb('n','Not focused','#7bd88f')+lb('u','Not sure','#c9ccd1'):''}<button class="sm" data-pnext title="Jump to a fight moment you haven't marked yet (mixes high, middle and low numbers)">Next moment ▸</button><button class="sm" data-pexp ${tot?'':'disabled'} title="Download all your marks as a file to send in">Export labels</button></div></div>`}
+document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('#cpress button');if(!b||!D)return;e.preventDefault();
+  if(b.dataset.pon!==undefined){setPress(true);return}
+  if(b.dataset.plab){const key=Math.round(T/500)*500,cur=plabLog()[key];plabSet(key,cur&&cur.l===b.dataset.plab?null:b.dataset.plab,pressureAt(key));lastPress=-1;renderPress();return}
+  if(b.dataset.pnext!==undefined){pressNext();return}
+  if(b.dataset.pexp!==undefined)pressExport()});
+function renderPress(){const el=$('#cpress');if(!el||!D)return;lastPress=Math.floor(T/250);
+  if(!opt.press){el.innerHTML=`<div class="card"><b>Commander pressure</b> <span class="wip" title="Work in progress: a test feature. The numbers and thresholds can still change. Feedback welcome!">WIP · Test</span><div class="note" style="margin:4px 0 6px">A test feature that checks whether the enemy goes for your tag, compared with squadmates standing just as close. It also adds a pill under the tag and marks on the timeline. You can switch it off again in Layers.</div><button class="sm" data-pon>Turn it on</button></div>`;return}
+  const r=pressureAt(Math.round(T/500)*500),f=n=>n.toFixed(n<10?1:0);
+  if(r.none){el.innerHTML=`<div class="card"><b>Commander pressure</b> <span class="wip" title="Work in progress: a test feature. The numbers and thresholds can still change. Feedback welcome!">WIP · Test</span><div class="note">No commander tag was logged at this moment${r.main?(r.main.sq?` (the log's main commander, ${esc(dn(r.main))}, had no tag up here)`:`. The only tag in this log belongs to ${esc(dn(r.main))}, an allied commander outside your squad`):''}. To check someone anyway, right-click them and pick "Set as commander"; the card then marks it as a manual tag.</div>${plabBar(null)}</div>`;return}
+  const head=`<div class="row" style="justify-content:space-between"><b>Commander pressure · ${fmt(r.t0)}–${fmt(r.t1)}</b> <span class="wip" title="Work in progress: a test feature. The numbers and thresholds can still change. Feedback welcome!">WIP · Test</span><span class="note">${esc(dn(r.c))}${r.manual?' <b title="Set by hand with “Set as commander”">(manual tag)</b>':''}</span></div>`;
+  if(!r.engaged){el.innerHTML=`<div class="card">${head}<div class="note">Tag not in a fight in these 5 s (no enemy within ${PRESS.gate} range).${r.tagDownN?` ${r.tagDownN} strikes while downed.`:''}</div>${plabBar(null)}</div>`;return}
+  const big=r.ratio!=null?`<div style="font:800 26px Bahnschrift,'Arial Narrow',sans-serif;color:${focusCol(r.ratio)}">${r.ratio.toFixed(1)}×</div><div class="note" style="margin-top:-2px">strikes on the tag vs ${r.peers} squadmates at the same distance from these enemies</div>`
+    :`<div style="font:800 17px Bahnschrift,'Arial Narrow',sans-serif;color:var(--mute)">No comparable front-liners</div><div class="note">Only ${r.peers} squadmate${r.peers===1?' was':'s were'} as close to these enemies, so there is no fair comparison: raw counts below.</div>`;
+  const row=(k,a,b)=>`<tr><td>${k}</td><td class="n"><b>${a}</b></td><td class="n">${b}</td></tr>`;
+  el.innerHTML=`<div class="card">${head}${big}
+    <table class="t" style="margin-top:6px"><thead><tr><th></th><th class="n">tag</th><th class="n" title="Median of the comparable squadmates">peers</th></tr></thead><tbody>
+    ${row('Strikes',`${r.tag}`,r.peers?f(r.base*r.tsec):'–')}
+    ${row('· blocked / evaded',r.tagDef,'')}
+    ${row('Enemies attacking',r.tagAtk,r.peers?f(r.baseAtk):'–')}
+    ${row('Skills aimed (cast)',r.tagA,r.peers?f(r.baseA):'–')}
+    ${row('Missiles aimed',r.tagM,r.peers?f(r.baseM):'–')}
+    ${row('<span title="Single observed recipient: the enemy skill hit only the tag in that moment">Single-target hits</span>',r.tagSingle,'')}
+    ${r.tagDownN?row('Strikes while downed',r.tagDownN,''):''}
+    ${row('Damage share (old)',r.dmgShare!=null?r.dmgShare.toFixed(1)+'×':'–','')}
+    </tbody></table>
+    <div class="note" style="margin-top:4px">Strikes = every hit from an enemy or their summon, including blocked/evaded ones; condition ticks are not counted. Peers are squadmates within ${PRESS.band} range of the tag's distance to the nearest ${PRESS.front} enemies, counted only for the time they were there. The log records which skills and missiles were aimed at someone, but not who an enemy had selected the whole time. <b>This is a test feature:</b> the numbers are not final yet, so please share fights where they look wrong.</div>${plabBar(r)}</div>`}
+function focusCard(){const tf=tagFocus(),c=D.mainCmd||cmdAt(T);if(!tf||!tf.overall||!c)return `<p class="lab" style="margin-top:14px">Commander focus</p><p class="note">No commander tag in this log, or no enemy damage on the squad. You can pick one with "Set as commander" on a player.</p>`;
+  return `<p class="lab" style="margin-top:14px">Commander focus</p><div class="card"><div class="row" style="justify-content:space-between"><b>${esc(dn(c))}</b><b style="color:${focusCol(tf.overall)}">${tf.overall.toFixed(1)}×</b></div>
+    <div class="note">The tag took ${(tf.share*100).toFixed(1)}% of the enemy damage on your squad; a fair share for ${tf.n} players is ${(100/tf.n).toFixed(1)}%. Only your own squad's tag is used; a tag from another allied squad is ignored.</div>
+    ${tf.ep.length?`<div class="note" style="margin-top:6px"><b>Focused moments</b> (3× or more over 5 s)</div>`+tf.ep.slice().sort((a,b)=>b.peak-a.peak).slice(0,8).map(e=>`<div class="row" style="justify-content:space-between;gap:8px;margin:3px 0"><span>${fmt(e.t0)} · <b style="color:${focusCol(e.peak)}">${e.peak.toFixed(1)}×</b> · ${fmtN(e.dmg)} damage · ${e.att} enem${e.att===1?'y':'ies'}</span><button class="sm" data-jump="${Math.max(0,e.t0-3000)}">Watch</button></div>`).join(''):'<div class="note" style="margin-top:6px">No moment where the tag took 3× its share.</div>'}
+    ${tf.by.length?`<div class="note" style="margin-top:6px"><b>Who hit the tag most</b></div>`+tf.by.slice(0,5).map(([a,v])=>`<div class="row" style="justify-content:space-between"><span>${esc(a.sp||'')} <span class="note">${esc(a.n||'')}</span></span><span>${fmtN(v)}</span></div>`).join(''):''}</div>`}
 function renderSpikes(){
-  $('#pane-spikes').innerHTML=`<p class="lab">Spikes</p><p class="note" style="margin-top:0">Moments where 3+ enemies went down or died within 5 seconds.</p>`+
+  $('#pane-spikes').innerHTML=`<div id="cpress"></div><p class="lab">Spikes</p><p class="note" style="margin-top:0">Moments where 3+ enemies went down or died within 5 seconds.</p>`+
   (AN.spikes.map((s,i)=>`<div class="card"><div class="row" style="justify-content:space-between"><b>Spike ${i+1} · ${fmt(s.t0)}</b><button class="sm" data-jump="${Math.max(0,s.t0-4000)}">Watch</button></div>
     <div class="note">${s.downs} downs · ${s.deaths} kills · ${fmtN(s.dmg)} squad damage${s.lost?` · <span style="color:var(--ea)">${s.lost} of yours died</span>`:''}</div>
     <div class="note">Blob spread ${fmtD(s.coh)} · avg distance to tag ${fmtD(s.tag)}${s.first?` · opened by ${esc(s.first.own.n)} (${esc(skName(s.first.sk))})`:''}</div>
-    <div class="skl">${s.top.map(([sk,v])=>`<span title="${esc(skName(sk))}">${iconHTML(sk)}<em>${fmtN(v)}</em></span>`).join('')}</div></div>`).join('')||'<p class="note">No spikes found in this fight.</p>');
+    <div class="skl">${s.top.map(([sk,v])=>`<span title="${esc(skName(sk))}">${iconHTML(sk)}<em>${fmtN(v)}</em></span>`).join('')}</div></div>`).join('')||'<p class="note">No spikes found in this fight.</p>')+focusCard();renderPress();
 }
 function renderPhases(){
   $('#pane-phases').innerHTML=`<p class="lab">Fight phases</p><p class="note" style="margin-top:0">The fight split into pushes wherever damage stopped for more than 6 seconds.</p>`+
@@ -1317,9 +1426,31 @@ function drawCmdTag(g,x,y,s){g.save();g.translate(x,y);const pulse=1+.06*Math.si
   g.fillStyle='#f3e2ff';g.beginPath();g.arc(0,-s*1.02,s*.26,0,7);g.fill();g.restore()}
 const GMK=['➤','●','♥','■','★','✹','▲','✖'];
 const TAGR=600;
+// commander focus: how much of the enemy damage on the squad lands on the tag (1× = fair share)
+let TF=null;
+function tagFocus(){if(!D)return null;if(TF&&TF.d===D&&TF.cm===cmdManual)return TF;const n=Math.ceil(D.dur/1000)+1,tagD=new Float64Array(n),sqD=new Float64Array(n),who=[],by=new Map();
+  for(const h of D.hits){if(!h.d||!h.d.sq||!(h.v>0)||MISS.has(h.r)||!h.own||h.own.t===h.d.t)continue;const s=Math.min(n-1,Math.floor(h.t/1000));sqD[s]+=h.v;const c=cmdAt(h.t);if(c&&h.d===c){tagD[s]+=h.v;(who[s]??=new Set()).add(h.own);by.set(h.own,(by.get(h.own)||0)+h.v)}}
+  const sq=P.filter(a=>a.sq),alive=new Float32Array(n);for(let s=0;s<n;s++){let k=0;for(const a of sq)if(state(a,s*1000)!=='dead')k++;alive[s]=k}
+  const r5=new Array(n).fill(null),att5=new Uint16Array(n),t5=new Float64Array(n);
+  for(let s=0;s<n;s++){let a=0,b=0;const ws=new Set();for(let k=Math.max(0,s-4);k<=s;k++){a+=tagD[k];b+=sqD[k];if(who[k])for(const x of who[k])ws.add(x)}t5[s]=a;att5[s]=ws.size;if(b>=15000&&alive[s]>1&&cmdAt(s*1000))r5[s]=a/b*alive[s]}
+  const ep=[];let cur=null;for(let s=0;s<n;s++){const hot=r5[s]!==null&&r5[s]>=3&&t5[s]>=12000;
+    if(hot){if(!cur)cur={t0:Math.max(0,s-4)*1000,t1:s*1000,peak:r5[s],att:att5[s]};else{cur.t1=s*1000;cur.peak=Math.max(cur.peak,r5[s]);cur.att=Math.max(cur.att,att5[s])}}else if(cur&&s*1000-cur.t1>2000){ep.push(cur);cur=null}}if(cur)ep.push(cur);
+  for(const e of ep){let d=0;for(let s=e.t0/1000;s<=e.t1/1000;s++)d+=tagD[s]||0;e.dmg=d}
+  let TT=0,SS=0;for(let s=0;s<n;s++){TT+=tagD[s];SS+=sqD[s]}
+  TF={d:D,cm:cmdManual,r5,att5,ep,by:[...by].sort((a,b)=>b[1]-a[1]),overall:SS>0&&TT>0?TT/SS*sq.length:null,share:SS>0?TT/SS:0,n:sq.length};return TF}
+const focusCol=f=>f>=3?'#ff5f5a':f>=1.8?'#f0b43c':'#9aa4ad';
 function tagInfo(){if(opt.tagring===false||SPF==='spot')return null;const c=cmdAt(T);if(!c||!c.cur||c.cur.st==='dead')return null;const x=c.cur.s[1],y=c.cur.s[2];let on=0,n=0;
   for(const a of P){if(!a.sq||a===c||!a.cur||a.cur.st==='dead'||skipA(a))continue;n++;if(Math.hypot(a.cur.s[1]-x,a.cur.s[2]-y)<=TAGR)on++}return n?{c,x,y,h:c.cur.s[3],on,n}:null}
-function tagLabel(t,sx,sy){const txt=`On tag ${t.on}/${t.n}`;cx.save();cx.font='700 12px "Segoe UI",system-ui,sans-serif';const w=cx.measureText(txt).width+12;
+function tagLabel(t,sx,sy){tagLabel0(t,sx,sy);if(opt.press){pressPill(sx,sy);return}const tf=tagFocus(),s=Math.floor(T/1000),f=tf&&tf.r5[s];if(f==null||f<1.2)return;
+  const txt=`Focus ${f.toFixed(1)}× · ${tf.att5[s]} enem${tf.att5[s]===1?'y':'ies'}`,col=focusCol(f);cx.save();cx.font='800 12px "Segoe UI",system-ui,sans-serif';const w=cx.measureText(txt).width+12;
+  cx.fillStyle='#120c0ce0';cx.strokeStyle=col;cx.lineWidth=1.4;cx.beginPath();cx.roundRect?cx.roundRect(sx-w/2,sy+22,w,19,9):cx.rect(sx-w/2,sy+22,w,19);cx.fill();cx.stroke();cx.fillStyle=col;cx.textAlign='center';cx.fillText(txt,sx,sy+36);cx.restore()}
+function pressPill(sx,sy){const S=pressSeries();if(!S)return;const s=Math.min(S.r.length-1,Math.round(T/1000)),v=S.r[s];if(!(v>=opt.pressTh))return;
+  const ep=pressEps().find(e=>s>=e.s0&&s<=e.s1),fresh=ep&&T/1000-ep.s0<2,a=S.atk[s];
+  const txt=`${fresh?'⚠ ':''}Tag under pressure ${v.toFixed(1)}× · ${a} enem${a===1?'y':'ies'}`,col=focusCol(v);cx.save();cx.font='800 12px "Segoe UI",system-ui,sans-serif';const w=cx.measureText(txt).width+12,y=sy+22;
+  const box=()=>{cx.beginPath();cx.roundRect?cx.roundRect(sx-w/2,y,w,19,9):cx.rect(sx-w/2,y,w,19)};
+  if(fresh){cx.globalAlpha=.35+.45*Math.abs(Math.sin(T/140));cx.strokeStyle=col;cx.lineWidth=6;box();cx.stroke();cx.globalAlpha=1}
+  cx.fillStyle='#120c0ce8';cx.strokeStyle=col;cx.lineWidth=fresh?2:1.4;box();cx.fill();cx.stroke();cx.fillStyle=col;cx.textAlign='center';cx.fillText(txt,sx,y+14);cx.restore()}
+function tagLabel0(t,sx,sy){const txt=`On tag ${t.on}/${t.n}`;cx.save();cx.font='700 12px "Segoe UI",system-ui,sans-serif';const w=cx.measureText(txt).width+12;
   cx.fillStyle='#1a0b24d9';cx.strokeStyle=CMDC;cx.lineWidth=1;cx.beginPath();cx.roundRect?cx.roundRect(sx-w/2,sy,w,19,9):cx.rect(sx-w/2,sy,w,19);cx.fill();cx.stroke();cx.fillStyle='#f3e2ff';cx.textAlign='center';cx.fillText(txt,sx,sy+14);cx.restore()}
 function drawTagRing2D(){const t=tagInfo();if(!t)return;const [sx,sy]=W2S(t.x,t.y),r=TAGR*cam.z;if(r<6)return;
   cx.save();cx.strokeStyle=CMDC;cx.globalAlpha=.75;cx.lineWidth=1.6;cx.setLineDash([7,5]);cx.beginPath();cx.arc(sx,sy,r,0,7);cx.stroke();cx.setLineDash([]);cx.globalAlpha=.07;cx.fillStyle=CMDC;cx.fill();cx.restore();
@@ -2109,8 +2240,8 @@ function siegeRange(n){n=String(n||'').toLowerCase();if(/arrow cart/.test(n))ret
 let HOVSUM=null,SUMEND=null;
 const SIEGESK=/^(fire boulder|fire gravel|rending gravel|fire bolt|fire spread shot|fire reinforced shot|fire antiair bolt|fire crippling arrows|fire barbed arrows|fire distracting arrows|fire rotting cow|fire healing oasis|flame blast|ram|rocket punch|whirling assault|shoot bubble|barrage)$/i;
 // the siege engine a hit came from: the source itself, or the siege the attacker stands at when it is a siege skill
-function siegeOf(h){if(h.s&&!h.s.p&&sumKind(h.s)==='siege')return h.s;if(!h.s||!h.s.p||!SIEGESK.test(D.skills[h.sk]||''))return null;
-  const p=sample(h.s,h.t);if(!p)return null;let best=null,bd=500;for(const a of D.agents){if(a.p||sumKind(a)!=='siege')continue;const q=sample(a,h.t);if(!q)continue;const d=Math.hypot(q[1]-p[1],q[2]-p[2]);if(d<bd){bd=d;best=a}}return best||h.s}
+// arcdps credits siege damage to the siege engine itself (checked on real keep fights)
+function siegeOf(h){return h.s&&!h.s.p&&sumKind(h.s)==='siege'?h.s:null}
 function sumEnds(){if(SUMEND&&SUMEND.d===D)return SUMEND.L;const L=[];for(const a of D.agents){if(a.p||!sumKind(a)||!a.tr||!a.tr.length)continue;
     let t=null;for(const e of a.ev||[])if(e[1]==='dead'){t=e[0];break}if(t==null){const lt=a.tr[a.tr.length-1][0];if(lt<D.dur-1500)t=lt}if(t!=null)L.push({t,a})}
   L.sort((x,y)=>x.t-y.t);SUMEND={d:D,L};return L}
@@ -2470,7 +2601,7 @@ function renderBar_(){
    <div class="sbrow">${b.prof.map((sk,i)=>cell(sk,'F'+(i+1))).join('')}<span class="sbgap"></span><div class="boons">${boonChips(sel)}</div></div>
    ${hpRow(sel)}
    <div class="sbrow">${b.wep.map((sk,i)=>cell(sk,String(i+1))).join('')}<span class="sbgap"></span>${cell(b.heal,'6')}${b.util.map((sk,i)=>cell(sk,String(7+i))).join('')}${cell(b.elite,'0')}</div>
-   <p class="note" style="margin:4px 0 0;font-size:12px">${!D.casts.length?'<b>WvW logs do not record skill casts.</b> A skill only shows when it hits someone, gives a buff with its own name, or summons something, so blocks, stances and most support skills stay invisible. ':''}Bright = seen in this fight (hits, the buffs a skill gives, or what it summons) · dim = their weapon's skill from the GW2 API · cooldowns approximate</p>`;
+   <p class="note" style="margin:4px 0 0;font-size:12px">${!D.casts.length?'<b>This log has no cast data</b> (older arcdps). A skill only shows when it hits someone, gives a buff with its own name, or summons something, so blocks, stances and most support skills stay invisible. ':''}Bright = seen in this fight (hits, the buffs a skill gives, or what it summons) · dim = their weapon's skill from the GW2 API · cooldowns approximate</p>`;
   $('#sbclose').onclick=()=>{sel=null;lastRoster=lastFeed='';draw()};
 }
 function wireBar(){const b=$('#sbhits');if(b)b.onclick=()=>{hitsOpen=!hitsOpen;lastHits=lastBar='';renderHits();renderBar()};const c=$('#sbclose');if(c)c.onclick=()=>{sel=null;lastRoster=lastFeed='';draw()}}
@@ -3636,7 +3767,7 @@ function renderFolder(){
       <td class="n"><button class="sm" data-open="${k}">Open</button>${D?` <button class="sm" data-cmp="${k}">Compare</button> <button class="sm" data-merge="${k}">Merge</button>`:''}</td></tr>`}).join('')||'<tr><td colspan="5" class="note">No arcdps logs in this folder.</td></tr>';
   $('#bcount').textContent=`${FOLDER.length} logs${L.length!==FOLDER.length?`, ${L.length} shown`:''}`;
 }
-const MAPNAMES={38:'Eternal Battlegrounds',95:'Green Alpine BL',96:'Blue Alpine BL',1099:'Red Desert BL',968:'Edge of the Mists',1315:'Armistice Bastion',1651:'Seared Borderlands'};
+const MAPNAMES={38:'Eternal Battlegrounds',95:'Green Alpine BL',96:'Blue Alpine BL',1099:'Red Desert BL',1102:'Green Desert BL',1143:'Blue Desert BL',899:'Obsidian Sanctum',968:'Edge of the Mists',1315:'Armistice Bastion',1651:'Seared Borderlands',1652:'Seared Borderlands',1654:'Seared Borderlands'};
 async function scanFolder(){
   const btn=$('#bscan');btn.disabled=true;let n=0;
   for(const r of FOLDER){if(r.st)continue;if($('#browser').hidden)break;
@@ -3706,6 +3837,7 @@ tl.addEventListener('pointermove',e=>{if(!D||!AN)return;const r=tl.getBoundingCl
   for(const c of D.caps||[])if(Math.abs(c.t-t)<1500)parts.push(`<b style="color:${wvwColour(c.to)}">${esc(objName(c.id))} captured by ${esc(wvwName(c.to))}</b>`);
   parts.push(`squad dps ${fmtN(Math.round(AN.dps[i]))}`);if(nt)parts.push(`📌 ${esc(nt.text)}`);
   tip.innerHTML=parts.join(' · ');tip.style.display='block';tip.style.left=Math.min(innerWidth-tip.offsetWidth-8,e.clientX+12)+'px';tip.style.top=(r.top-34)+'px'});
+$('#pressOn').checked=opt.press;$('#pressOn').onchange=e=>setPress(e.target.checked);$('#pressTh').value=String(opt.pressTh);if($('#pressTh').value!==String(opt.pressTh)){opt.pressTh=3;$('#pressTh').value='3'}$('#pressTh').onchange=e=>{opt.pressTh=+e.target.value;LSs('gw2r_pth',e.target.value);draw()};
 document.querySelectorAll('input[data-t]').forEach(b=>b.onchange=()=>{opt[b.dataset.t]=b.checked;if(b.dataset.t==='bld'&&D&&GL.ok&&!GL.imported){glTerrainFromGrid();glBuildTexture();updMapNote()}draw()});
 $('#detail').onchange=e=>{opt.detail=+e.target.value;draw()};
 $('#focusSel').onchange=e=>setFocus(e.target.value);$('#focusR').onchange=e=>{opt.focusR=+e.target.value;FOCS=null;if(!playing)draw()};$('#focusPin').onclick=()=>setFocus('pin');
@@ -3775,7 +3907,7 @@ function perfTick(dt){if(opt.autoq===false||qStep>=4||dt<=0||dt>500)return;qEma=
   alertBox(qStep<3?'Big fight: drawing at a lower resolution to keep playback smooth.':'Big fight: hid NPCs, trails and misses and showed only big effects to keep playback smooth. You can turn them back on in Layers.')}
 function loop(now){if(!playing)return;perfTick(now-last);T+=(now-last)*+$('#speed').value;last=now;tourTick();if(T>=D.dur){T=D.dur;playing=false;$('#play').textContent='▶ Play';tour=null;stopRec()}draw();requestAnimationFrame(loop)}
 new ResizeObserver(()=>draw()).observe(fig);
-window.__app={get D(){return D},newestIn:(d,n)=>newestIn(d,n),bumpGen:()=>++LOADGEN,get LOADGEN(){return LOADGEN},loadMapT:(i,g)=>loadMap(i,g),get MI(){return MI},mapByName:(i,n)=>mapByName(i,n),get SCORE(){return SCORE},get opt(){return opt},rbCompose:()=>rbCompose(),propPick:(x,y)=>propPick(x,y),get PN(){return PROFNAMES},get PD(){return PROFDATA},get SKm(){return SK},buildUses:()=>{D.minionsOf=null;buildUses()},get SKS(){return SKS},mPos:(m,t)=>mPos(m,t),get NOTES(){return NOTES},get FOLDER(){return FOLDER},get CMP(){return CMP},get GL(){return GL},get T(){return T},get tour(){return tour},get AN(){return AN},get D(){return D},draw:()=>draw(),jump:t=>jump(t),pick:id=>{sel=A.find(a=>a.id===id);lastBar='';draw()},get sel(){return sel},cam:()=>cam,get hitsOpen(){return hitsOpen},get objs(){return objs},c3:()=>c3,get BLD(){return BLD},loadRB:id=>loadRealBld(id),get RB(){return RB},get RB2D(){return RB2D},get SHARP(){return SHARP},sumEnds:()=>sumEnds(),set selA(v){sel=v},MD,get SPR(){return SPR},get SK(){return SK},barSlots:(a,t)=>barSlots(a,t),get GROUPS(){return GROUPS},get GROUPOF(){return GROUPOF},get FOCC(){return FOCC},setFocus:(m,q)=>setFocus(m,q),rbRanges:(p,c)=>rbRanges(p,c),perfTick:d=>perfTick(d),get qCap(){return qCap},get qStep(){return qStep},tagInfo:()=>tagInfo(),rbOn:()=>rbOn(),get VE(){return VE},groundAt:(x,y)=>groundNear(x,y)};
+window.__app={get D(){return D},newestIn:(d,n)=>newestIn(d,n),bumpGen:()=>++LOADGEN,get LOADGEN(){return LOADGEN},loadMapT:(i,g)=>loadMap(i,g),get MI(){return MI},mapByName:(i,n)=>mapByName(i,n),get SCORE(){return SCORE},get opt(){return opt},rbCompose:()=>rbCompose(),propPick:(x,y)=>propPick(x,y),get PN(){return PROFNAMES},get PD(){return PROFDATA},get SKm(){return SK},buildUses:()=>{D.minionsOf=null;buildUses()},get SKS(){return SKS},mPos:(m,t)=>mPos(m,t),get NOTES(){return NOTES},get FOLDER(){return FOLDER},get CMP(){return CMP},get GL(){return GL},get T(){return T},get tour(){return tour},get AN(){return AN},get D(){return D},draw:()=>draw(),jump:t=>jump(t),pick:id=>{sel=A.find(a=>a.id===id);lastBar='';draw()},get sel(){return sel},cam:()=>cam,get hitsOpen(){return hitsOpen},get objs(){return objs},c3:()=>c3,get BLD(){return BLD},loadRB:id=>loadRealBld(id),get RB(){return RB},get RB2D(){return RB2D},get SHARP(){return SHARP},pressureAt:t=>pressureAt(t),tagFocus:()=>tagFocus(),sumEnds:()=>sumEnds(),set selA(v){sel=v},set cmdA(v){cmdManual=v;analyze()},setPress,pressSeries,pressEps,plabAll,plabSet,pressNext,get opt(){return opt},MD,get SPR(){return SPR},get SK(){return SK},barSlots:(a,t)=>barSlots(a,t),get GROUPS(){return GROUPS},get GROUPOF(){return GROUPOF},get FOCC(){return FOCC},setFocus:(m,q)=>setFocus(m,q),rbRanges:(p,c)=>rbRanges(p,c),perfTick:d=>perfTick(d),get qCap(){return qCap},get qStep(){return qStep},tagInfo:()=>tagInfo(),rbOn:()=>rbOn(),get VE(){return VE},groundAt:(x,y)=>groundNear(x,y)};
 }
 </script>
 </body>
