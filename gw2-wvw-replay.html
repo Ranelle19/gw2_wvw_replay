@@ -242,6 +242,7 @@ body.cinema aside,body.cinema #kpis,body.cinema #score,body.cinema #scoreShow,bo
 #mdgal h4{margin:14px 0 6px;color:var(--us);font-size:14px}#mdgal .mg{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:6px}
 #mdgal .mc{background:#1a2125;border:1px solid var(--line);border-radius:9px;text-align:center;padding:2px 2px 6px}#mdgal canvas{width:104px;height:104px;display:block;margin:0 auto}#mdgal .mc div{font-size:11.5px;color:var(--mute);line-height:1.25;min-height:28px}
 .sb.unused .ph{opacity:.4}
+#score .sums{display:flex;gap:7px;justify-content:center;font-size:11.5px;color:#d6dfdb;margin-top:2px;white-space:nowrap}#score .sums span{opacity:.9}
 #skillbar{max-width:min(820px,calc(100vw - 16px))}
 #wnew{position:fixed;inset:0;background:#0009;z-index:61;display:grid;place-items:center;padding:18px}#wnew[hidden]{display:none}#wnew .hbox{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 20px;max-width:620px;width:100%;max-height:calc(100vh - 36px);overflow:auto;box-shadow:0 20px 60px #000c}#wnew .wnl{margin:6px 0 0;padding-left:20px;display:grid;gap:7px;font-size:14px;line-height:1.4}#wnew .wnl b{color:var(--us)}
 #help .hbox{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 20px;max-width:1100px;width:100%;max-height:calc(100vh - 36px);overflow:auto;box-shadow:0 20px 60px #000a}
@@ -273,6 +274,7 @@ body.wdrag,body.wdrag *{cursor:grabbing!important;user-select:none!important}
 <ul class="wnl">
 <li><b>Sharper map up close:</b> zoom in on the 2D map and buildings, walls, rocks and trees are drawn crisply.</li>
 <li><b>Phones and tablets:</b> pinch to zoom, tap a player for info, hold for the player menu, ☰ Menu for the buttons.</li>
+<li><b>Summons in the scoreboard:</b> each side shows how many pets 🐾, illusions ✦, spirits 🌿, other summons ⚙ and siege ⚒ it has alive. Siege draws dashed lines to what it hits (hover one for its range), and summons leave a little puff when they die.</li>
 <li><b>Pets, summons and banners as models:</b> every ranger pet, ranger spirit, mesmer clone and phantasm, elemental, guardian spirit weapon and banner now has its own little model in 2D and 3D. Hover one to see whose it is; follow a player to link their summons to them. Layers → Pets, summons &amp; banners.</li>
 <li><b>Skill bar:</b> Firebrand tomes and Druid Celestial Avatar now show their own five skills while they're in use. Skill names always come in English.</li>
 <li><b>Movement trails</b> are off by default now (Layers to turn them on). Objects on the ground have clearer labels; hover or tap them for the full name.</li>
@@ -291,7 +293,7 @@ body.wdrag,body.wdrag *{cursor:grabbing!important;user-select:none!important}
 <section><h4>Playback</h4><dl>
 <dt>Space</dt><dd>play / pause</dd><dt>← →</dt><dd>back / forward 5 seconds</dd><dt>, .</dt><dd>step 0.2 seconds back / forward</dd>
 <dt>Timeline</dt><dd>click or drag to jump; amber S-bands are spikes, ticks are downs and deaths</dd><dt>Spike tour</dt><dd>plays every big spike in a row</dd></dl></section>
-<section><h4>Object labels</h4><dl><dt>Hover / tap</dt><dd>the full name and, for summons, whose it is</dd><dt>Models</dt><dd>pets, spirits, illusions, elementals, spirit weapons and banners; follow a player to see lines to their summons. The Models button up here shows them all</dd><dt>STD TAC STR SPB GLD BAN</dt><dd>Battle Standard, Banners of Tactics / Strength, Spirit Banner, Guild Heroes Banner, other banners</dd><dt>CAT TRB BAL AC RAM SG GOL</dt><dd>catapult, trebuchet, ballista, arrow cart, ram, shield generator, golem</dd><dt>RFT BH POR TAB AID</dt><dd>Continuum Rift, Black Hole, portal, tablet, first aid kit</dd><dt>?</dt><dd>an object arcdps did not name</dd></dl></section>
+<section><h4>Object labels</h4><dl><dt>Hover / tap</dt><dd>the full name and, for summons, whose it is</dd><dt>Siege</dt><dd>dashed lines show what it hits; hover one for its range</dd><dt>Scoreboard 🐾 ✦ 🌿 ⚙ ⚒</dt><dd>pets, illusions, spirits, other summons and siege alive per side</dd><dt>Models</dt><dd>pets, spirits, illusions, elementals, spirit weapons and banners; follow a player to see lines to their summons. The Models button up here shows them all</dd><dt>STD TAC STR SPB GLD BAN</dt><dd>Battle Standard, Banners of Tactics / Strength, Spirit Banner, Guild Heroes Banner, other banners</dd><dt>CAT TRB BAL AC RAM SG GOL</dt><dd>catapult, trebuchet, ballista, arrow cart, ram, shield generator, golem</dd><dt>RFT BH POR TAB AID</dt><dd>Continuum Rift, Black Hole, portal, tablet, first aid kit</dd><dt>?</dt><dd>an object arcdps did not name</dd></dl></section>
 <section><h4>Fight focus</h4><dl><dt>F or 🎯 Focus</dt><dd>only draw a circle around your squad: smoother big fights</dd><dt>Layers</dt><dd>circle size, or pin it to one spot</dd></dl></section>
 <section><h4>Phone &amp; tablet</h4><dl>
 <dt>☰ Menu</dt><dd>all the buttons from the top bar</dd><dt>Drag</dt><dd>move the map (3D: orbit)</dd><dt>Pinch</dt><dd>zoom; in 3D two fingers also move the camera</dd>
@@ -887,6 +889,7 @@ function setup(){
 // ---------- live fight info on the map: big hits, downs/kills, spikes ----------
 function fiPos(a,t,lift,is3d){const s=sample(a,t);if(!s)return null;if(is3d){const p=P3(s[1],s[3]+lift,s[2]);return p?[p[0],p[1],p[2]]:null}const q=W2S(s[1],s[2]);return [q[0],q[1]-lift*Math.min(1,cam.z*6),0]}
 function drawFightInfo(is3d){
+  drawSumExtras(is3d);
   if(!D||!opt.fightinfo)return;const W=cv.clientWidth,H=cv.clientHeight,on=p=>p&&p[0]>-60&&p[0]<W+60&&p[1]>-60&&p[1]<H+60;
   cx.save();cx.textAlign='center';cx.textBaseline='middle';cx.lineJoin='round';
   // spikes: damage a player took in the last 2 s
@@ -997,7 +1000,7 @@ async function openEsum(){
 function esumText(){const X=ESUM;if(!X)return'';const S=X.S,top=(k,n=3)=>X.ppl.slice().sort((a,b)=>b[k]-a[k]).slice(0,n).filter(p=>p[k]>0).map(p=>`${p.n} ${k==='dmg'?fmtN(p.dmg):p[k]}`).join(', ');
   return [`**WvW evening** · ${X.n} fights · ${fmt(X.dur)} · ${X.maps.join(', ')}`,`Kills ${S.us.k} · Deaths ${S.us.lk} · Downs ${S.us.d} / downed ${S.us.ld}`,`Damage: ${top('dmg')}`,`Kills: ${top('kl')}`,`Strips: ${top('st')}`,`Cleanses: ${top('cl')}`,'— GW2 WvW Replay by Ranelle'].join('\n')}
 // ---------- feedback: prefilled GitHub issue (nothing is sent until the person submits it on GitHub) ----------
-const WNVER='2026-12-10';
+const WNVER='2026-12-11';
 let WNUSED=false;try{WNUSED=Object.keys(localStorage).some(k=>k.startsWith('gw2r_')&&k!=='gw2r_wn')}catch(e){}
 function whatsNew(){try{const seen=localStorage.getItem('gw2r_wn');const used=WNUSED;localStorage.setItem('gw2r_wn',WNVER);if(seen===WNVER||!used||new URLSearchParams(location.search).has('nonew'))return;
   $('#wnew').hidden=false}catch(e){}}
@@ -1070,10 +1073,10 @@ function renderScore(){
   const ts=Object.keys(teams).filter(t=>P.some(a=>String(a.t)===t)).sort((x,y)=>({us:0,ea:1,eb:2}[teams[x]]-{us:0,ea:1,eb:2}[teams[y]]));
   const c={};for(const t of ts)c[t]={d:0,k:0,ld:0,lk:0};let unk=0,ud=0,uk=0;
   for(const s of SCORE){if(s.t>T)break;const v=c[s.vic];if(v){if(s.k==='d')v.ld++;else v.lk++}const b=s.by!==null&&c[s.by];if(b){if(s.k==='d')b.d++;else b.k++}else{unk++;if(s.k==='d')ud++;else uk++}}
-  const key=ts.map(t=>[c[t].d,c[t].k,c[t].ld,c[t].lk].join(',')).join('|')+':'+opt.wvwcol;if(key===lastScore&&!el.hidden)return;
+  const key=ts.map(t=>[c[t].d,c[t].k,c[t].ld,c[t].lk].join(',')).join('|')+':'+opt.wvwcol+':'+(opt.summons!==false?JSON.stringify(sumCounts()):'');if(key===lastScore&&!el.hidden)return;
   const prev=lastScore.split(':')[0].split('|');lastScore=key;el.hidden=false;
   el.innerHTML=ts.map((t,i)=>{const v=c[t],nm=wvwName(+t),col=wvwColour(+t)||teamCol(+t),pop=prev[i]&&prev[i]!==[v.d,v.k,v.ld,v.lk].join(',')&&(v.d+v.k)>0&&prev[i].split(',').slice(0,2).join()!==[v.d,v.k].join();
-    return `<div class="sc${pop?' pop':''}" style="--c:${col}"><h4>${nm?nm+' · ':''}${teamName(t)}</h4><div class="nums"><span>${v.d}<small>downs</small></span><span>${v.k}<small>kills</small></span></div><div class="lost">lost ${v.ld} downed · ${v.lk} dead</div></div>`}).join('')
+    return `<div class="sc${pop?' pop':''}" style="--c:${col}"><h4>${nm?nm+' · ':''}${teamName(t)}</h4><div class="nums"><span>${v.d}<small>downs</small></span><span>${v.k}<small>kills</small></span></div><div class="lost">lost ${v.ld} downed · ${v.lk} dead</div>${opt.summons!==false?sumLine(t):''}</div>`}).join('')
     +(unk?`<div class="sc" style="--c:var(--mute)" title="Downs and deaths where the log has no hit on that player: arcdps only records damage your side deals or takes, so fights between the two other sides (or far away) can't be credited"><h4>Not in this log</h4><div class="nums"><span>${ud}<small>downs</small></span><span>${uk}<small>kills</small></span></div><div class="lost">other sides / out of range</div></div>`:'')+'<button class="schide" title="Hide the scoreboard (Layers → Scoreboard brings it back)">×</button>';
 }
 
@@ -2004,7 +2007,7 @@ function mdGeneric(g,t,col){mdQuad(g,{col:col||'#8a8478',len:50,h:22,leg:16,head
 /* ---------- name -> model ---------- */
 function mdKind(n){n=String(n||'').toLowerCase().replace(/^(juvenile|lesser|greater)\s+/,'');
   if(BANNERS[n])return 'banner';if(/banner|standard/.test(n))return 'banner';
-  if(SPIRITS[n])return 'rspirit';if(/spirit of nature/.test(n))return 'nature';
+  if(SPIRITS[n])return 'rspirit';if(/^spirit of nature$/.test(n))return 'nature';
   if(/^(sword of justice|hammer of wisdom|bow of truth|shield of the avenger)/.test(n))return 'sweapon';
   if(/^clone$|^clone\b/.test(n))return 'clone';if(/^illusionary /.test(n)||/^phantasmal /.test(n))return 'phantasm';
   if(/fire elemental/.test(n))return 'fire';if(/air elemental/.test(n))return 'air';if(/water elemental/.test(n))return 'water';if(/earth elemental/.test(n))return 'earth';if(/ice elemental/.test(n))return 'ice';
@@ -2092,6 +2095,43 @@ function mdGallery(on){const el=$('#mdgal');el.hidden=!on;cancelAnimationFrame(M
 $('#mdOpenH').onclick=()=>{helpOpen(false);mdGallery(true)};$('#mdOpenL').onclick=()=>{$('#layers').open=false;mdGallery(true)};$('#mdClose').onclick=()=>mdGallery(false);
 $('#mdgal').addEventListener('click',e=>{if(e.target.id==='mdgal')mdGallery(false)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#mdgal').hidden){mdGallery(false);e.preventDefault()}});
+// ---- summons: live counts per side, siege ranges, puffs when they go
+const SUMGRP={pet:'pets',clone:'illus',phantasm:'illus',rspirit:'spirit',nature:'spirit',sweapon:'spirit',siege:'siege',fire:'other',air:'other',water:'other',earth:'other',ice:'other',hound:'other',minion:'other',turret:'other',gyro:'other',mech:'other'};
+let SUMC={k:-1,c:{}};
+function sumAlive(a,t){const tr=a.tr;if(!tr||!tr.length||tr[0][0]>t||tr[tr.length-1][0]<t-1500)return false;return state(a,t)!=='dead'}
+function sumCounts(){const k=Math.floor(T/500);if(SUMC.k===k&&SUMC.d===D)return SUMC.c;const c={};
+  for(const a of D.agents){if(a.p)continue;const g=SUMGRP[sumKind(a)];if(!g||!sumAlive(a,T))continue;const t=a.own?a.own.t:a.t;(c[t]??={pets:0,illus:0,spirit:0,other:0,siege:0})[g]++}
+  SUMC={k,d:D,c};return c}
+function sumLine(t){const v=sumCounts()[t];if(!v)return '';const L=[['pets','🐾','pets'],['illus','✦','illusions'],['spirit','🌿','spirits and spirit weapons'],['other','⚙','other summons (elementals, turrets, gyros, minions…)'],['siege','⚒','siege']].filter(x=>v[x[0]]);
+  if(!L.length)return '';return `<div class="sums" title="Alive right now: ${L.map(x=>v[x[0]]+' '+x[2]).join(', ')}">${L.map(x=>`<span>${x[1]} ${v[x[0]]}</span>`).join('')}</div>`}
+function siegeRange(n){n=String(n||'').toLowerCase();if(/arrow cart/.test(n))return 2500;if(/ballista/.test(n))return /superior/.test(n)?4000:3000;if(/catapult/.test(n))return 4000;if(/trebuchet/.test(n))return 10000;if(/ram/.test(n))return 360;
+  if(/shield generator/.test(n))return /guild/.test(n)?3750:/superior/.test(n)?3300:2200;if(/golem/.test(n))return 300;return 0}
+let HOVSUM=null,SUMEND=null;
+const SIEGESK=/^(fire boulder|fire gravel|rending gravel|fire bolt|fire spread shot|fire reinforced shot|fire antiair bolt|fire crippling arrows|fire barbed arrows|fire distracting arrows|fire rotting cow|fire healing oasis|flame blast|ram|rocket punch|whirling assault|shoot bubble|barrage)$/i;
+// the siege engine a hit came from: the source itself, or the siege the attacker stands at when it is a siege skill
+function siegeOf(h){if(h.s&&!h.s.p&&sumKind(h.s)==='siege')return h.s;if(!h.s||!h.s.p||!SIEGESK.test(D.skills[h.sk]||''))return null;
+  const p=sample(h.s,h.t);if(!p)return null;let best=null,bd=500;for(const a of D.agents){if(a.p||sumKind(a)!=='siege')continue;const q=sample(a,h.t);if(!q)continue;const d=Math.hypot(q[1]-p[1],q[2]-p[2]);if(d<bd){bd=d;best=a}}return best||h.s}
+function sumEnds(){if(SUMEND&&SUMEND.d===D)return SUMEND.L;const L=[];for(const a of D.agents){if(a.p||!sumKind(a)||!a.tr||!a.tr.length)continue;
+    let t=null;for(const e of a.ev||[])if(e[1]==='dead'){t=e[0];break}if(t==null){const lt=a.tr[a.tr.length-1][0];if(lt<D.dur-1500)t=lt}if(t!=null)L.push({t,a})}
+  L.sort((x,y)=>x.t-y.t);SUMEND={d:D,L};return L}
+function drawSumExtras(is3d){if(!D||opt.summons===false)return;const W=cv.clientWidth,H=cv.clientHeight,on=p=>p&&p[0]>-80&&p[0]<W+80&&p[1]>-80&&p[1]<H+80;cx.save();
+  // siege at work: a line from the engine to what it hit, fading over 1.5 s
+  if(opt.siege!==false){const Hh=D.hits;let n=0;for(let i=lowerBound(Hh,T-1500);i<Hh.length&&Hh[i].t<=T&&n<80;i++){const h=Hh[i];if(!h.d||MISS.has(h.r)||skipA(h.d))continue;const sg=siegeOf(h);if(!sg)continue;
+      const a=fiPos(sg,h.t,is3d?60:0,is3d),b=fiPos(h.d,h.t,is3d?60:0,is3d);if(!a||!b||(!on(a)&&!on(b)))continue;n++;const age=(T-h.t)/1500,col=teamCol(sg.own?sg.own.t:sg.t);
+      cx.globalAlpha=.75*(1-age);cx.strokeStyle=col;cx.lineWidth=1.6;cx.setLineDash([6,4]);cx.beginPath();cx.moveTo(a[0],a[1]);cx.lineTo(b[0],b[1]);cx.stroke();cx.setLineDash([]);
+      cx.globalAlpha=1-age;cx.fillStyle='#ffb347';cx.beginPath();cx.arc(b[0],b[1],3+age*7,0,7);cx.fill()}}
+  // range of the siege under the mouse
+  if(HOVSUM&&sumKind(HOVSUM)==='siege'&&HOVSUM.cur){const r=siegeRange(HOVSUM.n),s=HOVSUM.cur.s;if(r){const col=teamCol(HOVSUM.own?HOVSUM.own.t:HOVSUM.t);cx.globalAlpha=.85;cx.strokeStyle=col;cx.lineWidth=1.8;cx.setLineDash([10,6]);
+      if(is3d){const pts=groundPoly(s[1],s[2],r,groundAt(s[1],s[2])??s[3]);if(pts){cx.beginPath();pts.forEach((p,k)=>k?cx.lineTo(p[0],p[1]):cx.moveTo(p[0],p[1]));cx.closePath();cx.stroke();cx.globalAlpha=.06;cx.fillStyle=col;cx.fill()}}
+      else{const [x,y]=W2S(s[1],s[2]);cx.beginPath();cx.arc(x,y,r*cam.z,0,7);cx.stroke();cx.globalAlpha=.06;cx.fillStyle=col;cx.fill()}cx.setLineDash([])}}
+  // a puff where a summon died or vanished (1.2 s)
+  const L=sumEnds();for(let i=lowerBound(L,T-1200);i<L.length&&L[i].t<=T;i++){const {t,a}=L[i];if(skipA(a))continue;const p=fiPos(a,t,is3d?40:0,is3d);if(!on(p))continue;
+    const age=(T-t)/1200,k=sumKind(a),ill=k==='clone'||k==='phantasm',col=ill?'#ff8ae8':k==='siege'?'#b8b0a0':teamCol(a.own?a.own.t:a.t),R=(is3d?Math.max(8,Math.min(30,c3.F*60/p[2])):Math.max(8,Math.min(26,90*cam.z)))*(0.6+age);
+    cx.globalAlpha=(1-age)*.8;cx.strokeStyle=col;cx.lineWidth=2;cx.beginPath();cx.arc(p[0],p[1],R,0,7);cx.stroke();
+    for(let j=0;j<7;j++){const an=j*0.9+(a.id||0),d=R*(0.5+age*.9);cx.fillStyle=ill?'#ffd0f6':col;cx.globalAlpha=(1-age)*.9;
+      if(ill){cx.beginPath();cx.moveTo(p[0]+Math.cos(an)*d,p[1]+Math.sin(an)*d-3);cx.lineTo(p[0]+Math.cos(an)*d+3,p[1]+Math.sin(an)*d+2);cx.lineTo(p[0]+Math.cos(an)*d-3,p[1]+Math.sin(an)*d+2);cx.fill()}
+      else{cx.beginPath();cx.arc(p[0]+Math.cos(an)*d,p[1]+Math.sin(an)*d-age*8,2.4*(1-age)+1,0,7);cx.fill()}}}
+  cx.restore()}
 function sumPx2D(a){return Math.max(18,Math.min(84,MD.height(sumKind(a),a.n)*cam.z*1.5))}
 function drawGadget(a,x,y,R){
   if(sumOn(a)&&a.cur){const s=a.cur.s;if(view3d){const top=P3(s[1],s[3]+MD.height(sumKind(a),a.n)*1.1,s[2]),ft=P3(s[1],s[3],s[2]);if(top&&ft){const px=Math.max(10,Math.min(260,ft[1]-top[1]));if(px>=10){drawSumm(a,ft[0],ft[1],px,false);return}}}
@@ -3638,8 +3678,9 @@ function showTip(e){
     const bl=h.bc?Object.keys(BN).filter(id=>boonAt(h,id,T)).map(id=>`<span style="color:${BN[id][1]}">${BN[id][0]}${boonAt(h,id,T)>1?' ×'+boonAt(h,id,T):''}</span>`).join(' · '):'';
     tip.innerHTML=`<b>${esc(dn(h))}</b><br>${esc(h.sp)} · ${esc(teamName(h.t))}${h.sq?' · group '+esc(h.g):''}<br>Health ${Math.round(hpAt(h,T))}%${barAt(h,T)>0?` + ${Math.round(barAt(h,T))}% barrier`:''} · ${h.cur.st==='ok'?'fighting':h.cur.st==='down'?'<b style="color:var(--eb)">downed</b>':'dead'}<br>height ${Math.round(s[3])}${bl?'<br>'+bl:''}${cl?'<br>'+cl:''}${gHere.length?`<br><span style="opacity:.8">Also here: ${gHere.map(esc).join(', ')}</span>`:''}`;tip.style.whiteSpace='normal';tip.style.maxWidth='300px';const lx=e.clientX-r.left+14;tip.style.left=Math.max(4,Math.min(lx,r.width-tip.offsetWidth-8))+'px'}
   else{const mx=e.clientX-r.left,my=e.clientY-r.top;let g=null;for(let i=GADS.length-1;i>=0;i--){const [a,x,y,hw,hh]=GADS[i];if(Math.abs(mx-x)<=hw&&Math.abs(my-y)<=hh){g=a;break}}
+    if(g!==HOVSUM){HOVSUM=g;if(!playing)requestAnimationFrame(()=>draw())}
     if(g){const hp=hpAt(g,T),lab=gadgetLabel(g);tip.style.display='block';tip.style.top=(my+10)+'px';tip.innerHTML=`<b>${esc(gadgetName(g))}</b>${lab!=='?'?` <span style="opacity:.7">(${esc(lab)})</span>`:''}<br>${g.t!=null?esc(teamName(g.t))+' · ':''}${SIEGE.test(g.n||'')?'siege':g.gad?'placed object':'summon'}${g.own?' · '+esc(dn(g.own))+"'s":''}${hp>0&&hp<99.5?` · health ${Math.round(hp)}%`:''}${GADUNK(g.n)?'<br><span style="opacity:.7">arcdps did not record a name for it</span>':''}`;tip.style.whiteSpace='normal';tip.style.maxWidth='300px';tip.style.left=Math.max(4,Math.min(mx+14,r.width-tip.offsetWidth-8))+'px';return null}
-    tip.style.display='none'}return h}
+    tip.style.display='none'}if(h&&HOVSUM){HOVSUM=null;if(!playing)requestAnimationFrame(()=>draw())}return h}
 const tEnd=e=>{if(e.pointerType!=='touch')return false;TP.delete(e.pointerId);clearTimeout(lpTimer);if(pinch){if(TP.size<2){pinch=null;drag=null}return true}
   if(drag&&drag.lp){drag=null;const sw=c=>{c.stopPropagation();c.preventDefault()};for(const k of ['mousedown','mouseup','click'])addEventListener(k,sw,true);setTimeout(()=>{for(const k of ['mousedown','mouseup','click'])removeEventListener(k,sw,true)},450);return true}
   if(drag&&!drag.moved&&D){const now=performance.now();
@@ -3734,7 +3775,7 @@ function perfTick(dt){if(opt.autoq===false||qStep>=4||dt<=0||dt>500)return;qEma=
   alertBox(qStep<3?'Big fight: drawing at a lower resolution to keep playback smooth.':'Big fight: hid NPCs, trails and misses and showed only big effects to keep playback smooth. You can turn them back on in Layers.')}
 function loop(now){if(!playing)return;perfTick(now-last);T+=(now-last)*+$('#speed').value;last=now;tourTick();if(T>=D.dur){T=D.dur;playing=false;$('#play').textContent='▶ Play';tour=null;stopRec()}draw();requestAnimationFrame(loop)}
 new ResizeObserver(()=>draw()).observe(fig);
-window.__app={get D(){return D},newestIn:(d,n)=>newestIn(d,n),bumpGen:()=>++LOADGEN,get LOADGEN(){return LOADGEN},loadMapT:(i,g)=>loadMap(i,g),get MI(){return MI},mapByName:(i,n)=>mapByName(i,n),get SCORE(){return SCORE},get opt(){return opt},rbCompose:()=>rbCompose(),propPick:(x,y)=>propPick(x,y),get PN(){return PROFNAMES},get PD(){return PROFDATA},get SKm(){return SK},buildUses:()=>{D.minionsOf=null;buildUses()},get SKS(){return SKS},mPos:(m,t)=>mPos(m,t),get NOTES(){return NOTES},get FOLDER(){return FOLDER},get CMP(){return CMP},get GL(){return GL},get T(){return T},get tour(){return tour},get AN(){return AN},get D(){return D},draw:()=>draw(),jump:t=>jump(t),pick:id=>{sel=A.find(a=>a.id===id);lastBar='';draw()},get sel(){return sel},cam:()=>cam,get hitsOpen(){return hitsOpen},get objs(){return objs},c3:()=>c3,get BLD(){return BLD},loadRB:id=>loadRealBld(id),get RB(){return RB},get RB2D(){return RB2D},get SHARP(){return SHARP},set selA(v){sel=v},MD,get SPR(){return SPR},get SK(){return SK},barSlots:(a,t)=>barSlots(a,t),get GROUPS(){return GROUPS},get GROUPOF(){return GROUPOF},get FOCC(){return FOCC},setFocus:(m,q)=>setFocus(m,q),rbRanges:(p,c)=>rbRanges(p,c),perfTick:d=>perfTick(d),get qCap(){return qCap},get qStep(){return qStep},tagInfo:()=>tagInfo(),rbOn:()=>rbOn(),get VE(){return VE},groundAt:(x,y)=>groundNear(x,y)};
+window.__app={get D(){return D},newestIn:(d,n)=>newestIn(d,n),bumpGen:()=>++LOADGEN,get LOADGEN(){return LOADGEN},loadMapT:(i,g)=>loadMap(i,g),get MI(){return MI},mapByName:(i,n)=>mapByName(i,n),get SCORE(){return SCORE},get opt(){return opt},rbCompose:()=>rbCompose(),propPick:(x,y)=>propPick(x,y),get PN(){return PROFNAMES},get PD(){return PROFDATA},get SKm(){return SK},buildUses:()=>{D.minionsOf=null;buildUses()},get SKS(){return SKS},mPos:(m,t)=>mPos(m,t),get NOTES(){return NOTES},get FOLDER(){return FOLDER},get CMP(){return CMP},get GL(){return GL},get T(){return T},get tour(){return tour},get AN(){return AN},get D(){return D},draw:()=>draw(),jump:t=>jump(t),pick:id=>{sel=A.find(a=>a.id===id);lastBar='';draw()},get sel(){return sel},cam:()=>cam,get hitsOpen(){return hitsOpen},get objs(){return objs},c3:()=>c3,get BLD(){return BLD},loadRB:id=>loadRealBld(id),get RB(){return RB},get RB2D(){return RB2D},get SHARP(){return SHARP},sumEnds:()=>sumEnds(),set selA(v){sel=v},MD,get SPR(){return SPR},get SK(){return SK},barSlots:(a,t)=>barSlots(a,t),get GROUPS(){return GROUPS},get GROUPOF(){return GROUPOF},get FOCC(){return FOCC},setFocus:(m,q)=>setFocus(m,q),rbRanges:(p,c)=>rbRanges(p,c),perfTick:d=>perfTick(d),get qCap(){return qCap},get qStep(){return qStep},tagInfo:()=>tagInfo(),rbOn:()=>rbOn(),get VE(){return VE},groundAt:(x,y)=>groundNear(x,y)};
 }
 </script>
 </body>
