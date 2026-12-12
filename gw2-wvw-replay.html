@@ -276,7 +276,7 @@ body.wdrag,body.wdrag *{cursor:grabbing!important;user-select:none!important}
 <label style="display:grid;gap:3px;margin-top:10px;font-size:13px">Your name or Discord name (optional)<input id="psName" maxlength="60" style="min-height:32px;padding:4px 8px;border-radius:7px;border:1px solid var(--line);background:#0006;color:inherit;font-size:14px"></label>
 <label style="display:grid;gap:3px;margin-top:8px;font-size:13px">Comment (optional): anything the numbers got wrong?<textarea id="psCom" rows="3" maxlength="1500" style="padding:6px 8px;border-radius:7px;border:1px solid var(--line);background:#0006;color:inherit;font:14px 'Segoe UI',system-ui,sans-serif;resize:vertical"></textarea></label>
 <div class="row" style="gap:8px;margin-top:12px;justify-content:flex-end"><button id="psGo" class="sm" style="background:#f2c14e;color:#1b1400;border-color:#f2c14e;font-weight:700">Send</button></div>
-<div class="note" style="margin-top:8px;font-size:12px;opacity:.8">Goes to a Google Form run by Ranelle. Only what is listed above is sent: no account names, no other log data.</div></div></div>
+<div class="note" style="margin-top:8px;font-size:12px;opacity:.8">Goes to a Google Sheet run by Ranelle, which confirms what it saved. Only what is listed above is sent: no account names, no other log data.</div></div></div>
 <div id="wnew" hidden><div class="hbox" role="dialog" aria-label="What's new"><div class="row" style="justify-content:space-between;margin-bottom:6px"><b style="font:700 21px Bahnschrift,'Arial Narrow',sans-serif">What's new</b><button id="wnClose" class="sm">Got it</button></div>
 <ul class="wnl">
 <li><b>Commander pressure (Layers → Commander pressure)</b> <span class="wip" title="Work in progress: a test feature. The numbers and thresholds can still change. Feedback welcome!">WIP · Test</span><b>:</b> for the last 5 seconds, how many strikes the tag took compared with squadmates standing just as close to the same enemies, plus how many skills and missiles were aimed at them. Only your own squad's tag counts; to check anyone else, right-click them → "Set as commander". When it's on, the tag gets a "Tag under pressure" pill and the timeline gets marks (alert level in Layers). <b>Help tune it:</b> in the Spikes tab, use "Next moment", mark each clip Focused / Not focused, then press "Send labels". It goes straight to Ranelle; "Export" still saves a file if you prefer.</li>
@@ -1319,16 +1319,19 @@ const STRIKE_R=new Set([0,1,2]),DEF_R=new Set([3,4,6,7]),contact=h=>STRIKE_R.has
 function tagSpans(c){if(cmdManual)return c===cmdManual?[[0,Infinity]]:[];const S=[];let on=null;for(const [tt,r,o] of D.cmd){if(r!==c)continue;if(o){if(on==null)on=tt}else if(on!=null){S.push([on,tt]);on=null}}if(on!=null)S.push([on,Infinity]);return S}
 const inSpans=(S,t)=>S.some(([a,b])=>t>=a&&t<b);
 const stBefore=(a,t)=>state(a,t-1);
+// share of [s0,s1) that player a spent standing (not downed or dead)
+function standFrac(a,s0,s1){let st=state(a,s0),t=s0,up=0;for(const e of a.ev){if(e[0]<=s0)continue;if(e[0]>=s1)break;if(st==='ok')up+=e[0]-t;t=e[0];st=e[1]==='up'?'ok':e[1]}if(st==='ok')up+=s1-t;return up/(s1-s0)}
 function freshPos(a,t){const s=sample(a,t);if(!s||t-s[0]>2000||state(a,t)==='dead')return null;return s}
 function median(L){if(!L.length)return 0;const s=[...L].sort((x,y)=>x-y),m=s.length>>1;return s.length%2?s[m]:(s[m-1]+s[m])/2}
 function pressureAt(T){if(!D)return {none:true};const c=cmdLogged(T);if(!c)return {none:true,main:D.mainCmd||null};const t1=T,t0=Math.max(0,T-PRESS.win),N=Math.max(1,Math.round((t1-t0)/PRESS.step)),dt=PRESS.step/1000;
   const mates=P.filter(a=>a.sq&&a!==c),foes=P.filter(a=>a.t!==c.t),TS=tagSpans(c),tagged=t=>inSpans(TS,t);
-  const eng=new Uint8Array(N),elig=new Map(),tagDown=new Uint8Array(N);
-  for(let i=0;i<N;i++){const ts=t0+(i+.5)*PRESS.step;if(!tagged(t0+i*PRESS.step)||!tagged(Math.min(t1,t0+(i+1)*PRESS.step)-1))continue;const tp=freshPos(c,ts);if(!tp)continue;if(state(c,ts)==='down'){tagDown[i]=1;continue}
+  // a step counts when the tag is up and an enemy is close; its weight is the share of the step the player was standing
+  const eng=new Uint8Array(N),up=new Float32Array(N),elig=new Map();
+  for(let i=0;i<N;i++){const ts=t0+(i+.5)*PRESS.step,s0=t0+i*PRESS.step,s1=Math.min(t1,s0+PRESS.step);if(!tagged(s0)||!tagged(s1-1))continue;const tp=freshPos(c,ts);if(!tp)continue;up[i]=standFrac(c,s0,s1);
     const ep=[];for(const e of foes){const q=freshPos(e,ts);if(q)ep.push([Math.hypot(q[1]-tp[1],q[2]-tp[2]),q])}if(!ep.length)continue;ep.sort((x,y)=>x[0]-y[0]);
     if(ep[0][0]>PRESS.gate)continue;eng[i]=1;const fr=ep.slice(0,PRESS.front).map(x=>x[1]);const dist=p=>fr.reduce((s,q)=>s+Math.hypot(q[1]-p[1],q[2]-p[2]),0)/fr.length,dTag=dist(tp);
-    for(const m of mates){const mp=freshPos(m,ts);if(!mp||state(m,ts)!=='ok')continue;if(Math.abs(dist(mp)-dTag)<=PRESS.band){let E=elig.get(m);if(!E){E=new Uint8Array(N);elig.set(m,E)}E[i]=1}}}
-  const E=eng.reduce((s,v)=>s+v,0);
+    for(const m of mates){const mp=freshPos(m,ts);if(!mp)continue;const f=standFrac(m,s0,s1);if(!f)continue;if(Math.abs(dist(mp)-dTag)<=PRESS.band){let E=elig.get(m);if(!E){E=new Float32Array(N);elig.set(m,E)}E[i]=f}}}
+  const E=eng.reduce((s,v,i)=>s+v*up[i],0);
   // attackers: enemy players only (summons are already credited to their owner); unresolved NPCs are left out
   const isFoe=h=>h.own&&h.own.p&&h.own.t!==c.t,stepOf=t=>Math.min(N-1,Math.max(0,Math.floor((t-t0)/PRESS.step)));
   // single observed recipient: no other squad member got a contact from the same attacker and skill within 300 ms either side
@@ -1368,12 +1371,14 @@ function plabLog(){return plabAll()[plabKey()]||{}}
 function plabSet(t,l,r){const A=plabAll(),k=plabKey(),L=A[k]||(A[k]={});if(l==null)delete L[t];else L[t]={l,cmd:dn(r.c),manual:!!r.manual,map:D.mapid,
   m:{ratio:r.ratio,tsec:r.tsec,peers:r.peers,tag:r.tag,peerMed:r.peers?r.base*r.tsec:null,def:r.tagDef,atk:r.tagAtk,peerAtk:r.baseAtk,cast:r.tagA,peerCast:r.baseA,mis:r.tagM,peerMis:r.baseM,single:r.tagSingle,down:r.tagDownN,dmgShare:r.dmgShare}};
   if(!Object.keys(L).length)delete A[k];LSs(PLAB_K,JSON.stringify(A))}
-const PFORM={ack:null,url:'https://docs.google.com/forms/d/e/1FAIpQLScX-fXtGL5UFHHBd21PYJrv6bKOiHeOFTNuCGVeb4oUp48Z6A/formResponse',labels:'entry.482532885',name:'entry.642298009',ver:'entry.1236910803',com:'entry.1536002850'};
+const PFORM={ack:'https://script.google.com/macros/s/AKfycby0bE8lMqDgzgsEV91UPCNMVxnq9ONxpSeEEFw7Q3URvro2-rRGhucS3GwWu5NhaWo8og/exec',url:'https://docs.google.com/forms/d/e/1FAIpQLScX-fXtGL5UFHHBd21PYJrv6bKOiHeOFTNuCGVeb4oUp48Z6A/formResponse',labels:'entry.482532885',name:'entry.642298009',ver:'entry.1236910803',com:'entry.1536002850'};
 // every mark has a stable record id (fight + time) and a revision (hash of the call and its numbers); a changed mark gets a new revision under the same id
 function plabRev(x){const s=JSON.stringify([x.l,x.m]);let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(36)}
 // delivery record per id: {rev, st}; st 'u' = sent but the receiver could not confirm it, 'a' = receiver confirmed this revision
 function plabSent(){try{const v=JSON.parse(localStorage.getItem('gw2r_plab_sent2')||'null');if(v&&typeof v==='object')return v}catch(e){}
   const o={};try{const A=plabAll();for(const id of JSON.parse(localStorage.getItem('gw2r_plab_sent')||'[]')){const i=id.lastIndexOf('#'),x=A[id.slice(0,i)]&&A[id.slice(0,i)][id.slice(i+1)];if(x)o[id]={rev:plabRev(x),st:'u'}}}catch(e){}return o}
+// random per-browser reviewer id, so two testers marking the same moment never replace each other's row
+function plabUid(){let u=LSg('gw2r_uid','');if(!/^[a-z0-9]{12}$/.test(u)){const a=new Uint8Array(12);(crypto&&crypto.getRandomValues?crypto.getRandomValues(a):a.forEach((_,i)=>a[i]=Math.random()*256));u=[...a].map(x=>'abcdefghijklmnopqrstuvwxyz0123456789'[x%36]).join('');LSs('gw2r_uid',u)}return u}
 function plabSentSave(S){LSs('gw2r_plab_sent2',JSON.stringify(S))}
 // mode: 'all' | 'pending' (never sent, or changed since) | 'unconf' (sent, not confirmed) | 'acked'
 function plabRows(mode){if(mode===true)mode='pending';if(mode===false)mode='all';const A=plabAll(),S=plabSent(),rows=[];
@@ -1384,7 +1389,7 @@ function plabRows(mode){if(mode===true)mode='pending';if(mode===false)mode='all'
 function pressSendOpen(){const pend=plabRows('pending'),unc=plabRows('unconf').filter(r=>!r.removed),ack=plabRows('acked').filter(r=>!r.removed),rem=pend.filter(r=>r.removed).length,chg=pend.filter(r=>plabSent()[r.rid]&&!r.removed).length,all=[...pend,...unc],cmds=[...new Set(all.filter(r=>r.cmd).map(r=>r.cmd))];
   const s=n=>n===1?'':'s';
   $('#psInfo').innerHTML=(pend.length?`<b>${pend.length}</b> marked moment${s(pend.length)} ready to send${chg||rem?` (${[chg?`${chg} changed`:'',rem?`${rem} removed`:''].filter(Boolean).join(', ')} since you sent ${chg+rem===1?'it':'them'})`:''}.`:`No new or changed marks.`)+
-    (unc.length?`<br><label style="display:flex;gap:6px;align-items:flex-start;margin-top:6px"><input type="checkbox" id="psUnc" ${pend.length?'':'checked'}> <span>Also send again the <b>${unc.length}</b> sent before but <b>not confirmed</b>. Google Forms can't confirm delivery; sending again is safe, the newest copy of each moment replaces the older one.</span></label>`:'')+
+    (unc.length?`<br><label style="display:flex;gap:6px;align-items:flex-start;margin-top:6px"><input type="checkbox" id="psUnc" ${pend.length?'':'checked'}> <span>Also send again the <b>${unc.length}</b> sent before but <b>not confirmed</b> (from an older version or a failed reply). Sending again is safe: the newest copy of each moment replaces the older one.</span></label>`:'')+
     (ack.length?`<br>${ack.length} confirmed as received.`:'')+
     (all.length?`<br><span style="opacity:.85">Each one holds: the log file name, the time, your call (focused / not / unsure), the commander's character name (${cmds.slice(0,3).map(esc).join(', ')}${cmds.length>3?'…':''}) and the pressure numbers from the card.</span>`:'');
   const upd=()=>{$('#psGo').disabled=!(pend.length||($('#psUnc')&&$('#psUnc').checked))};if($('#psUnc'))$('#psUnc').onchange=upd;upd();$('#psName').value=LSg('gw2r_pname','');$('#psend').hidden=false}
@@ -1398,8 +1403,9 @@ async function pressSend(){const rows=[...plabRows('pending'),...($('#psUnc')&&$
   const name=$('#psName').value.trim().slice(0,60);LSs('gw2r_pname',name);$('#psGo').disabled=true;$('#psGo').textContent='Sending…';
   let acked=0,unconf=0,failed=0,err='';const S=plabSent(),nb=Math.ceil(rows.length/40);
   for(let i=0;i<rows.length;i+=40){const part=rows.slice(i,i+40);
-    try{const res=await pressPost({v:2,settings:PRESS,part:[i/40+1,nb],labels:part.map(({st,...r})=>r)},name,i?'':$('#psCom').value.trim());
-      for(const r of part){if(res.ack){if(res.ack.has(r.rid+':'+r.rev)){S[r.rid]={rev:r.rev,st:'a'};acked++}else failed++}else{S[r.rid]={rev:r.rev,st:'u'};unconf++}}
+    const uid=plabUid(),key=r=>uid+'/'+r.rid;
+    try{const res=await pressPost({v:3,reviewer:uid,settings:PRESS,part:[i/40+1,nb],labels:part.map(({st,...r})=>({...r,rid:key(r),local:r.rid}))},name,i?'':$('#psCom').value.trim());
+      for(const r of part){if(res.ack){if(res.ack.has(key(r)+':'+r.rev)){S[r.rid]={rev:r.rev,st:'a'};acked++}else failed++}else{S[r.rid]={rev:r.rev,st:'u'};unconf++}}
       plabSentSave(S)}
     catch(e){failed+=part.length;err=String(e.message||e)}}
   $('#psGo').textContent='Send';lastPress=-1;renderPress();const s=n=>n===1?'':'s';
