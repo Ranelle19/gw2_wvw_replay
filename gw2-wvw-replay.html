@@ -1319,6 +1319,8 @@ const STRIKE_R=new Set([0,1,2]),DEF_R=new Set([3,4,6,7]),contact=h=>STRIKE_R.has
 function tagSpans(c){if(cmdManual)return c===cmdManual?[[0,Infinity]]:[];const S=[];let on=null;for(const [tt,r,o] of D.cmd){if(r!==c)continue;if(o){if(on==null)on=tt}else if(on!=null){S.push([on,tt]);on=null}}if(on!=null)S.push([on,Infinity]);return S}
 const inSpans=(S,t)=>S.some(([a,b])=>t>=a&&t<b);
 const stBefore=(a,t)=>state(a,t-1);
+// position for the step [s0,s1): at its midpoint, or, if the player died before the midpoint, just before the death
+function livePos(a,s0,s1){const ts=(s0+s1)/2;let t=ts;if(state(a,ts)==='dead'){let d=null;for(const e of a.ev){if(e[0]>ts)break;if(e[0]>s0&&e[1]==='dead')d=e[0]}if(d==null)return null;t=d-1}const s=sample(a,t);if(!s||t-s[0]>2000)return null;return s}
 // share of [s0,s1) that player a spent standing (not downed or dead)
 function standFrac(a,s0,s1){let st=state(a,s0),t=s0,up=0;for(const e of a.ev){if(e[0]<=s0)continue;if(e[0]>=s1)break;if(st==='ok')up+=e[0]-t;t=e[0];st=e[1]==='up'?'ok':e[1]}if(st==='ok')up+=s1-t;return up/(s1-s0)}
 function freshPos(a,t){const s=sample(a,t);if(!s||t-s[0]>2000||state(a,t)==='dead')return null;return s}
@@ -1327,10 +1329,10 @@ function pressureAt(T){if(!D)return {none:true};const c=cmdLogged(T);if(!c)retur
   const mates=P.filter(a=>a.sq&&a!==c),foes=P.filter(a=>a.t!==c.t),TS=tagSpans(c),tagged=t=>inSpans(TS,t);
   // a step counts when the tag is up and an enemy is close; its weight is the share of the step the player was standing
   const eng=new Uint8Array(N),up=new Float32Array(N),elig=new Map();
-  for(let i=0;i<N;i++){const ts=t0+(i+.5)*PRESS.step,s0=t0+i*PRESS.step,s1=Math.min(t1,s0+PRESS.step);if(!tagged(s0)||!tagged(s1-1))continue;const tp=freshPos(c,ts);if(!tp)continue;up[i]=standFrac(c,s0,s1);
+  for(let i=0;i<N;i++){const ts=t0+(i+.5)*PRESS.step,s0=t0+i*PRESS.step,s1=Math.min(t1,s0+PRESS.step);if(!tagged(s0)||!tagged(s1-1))continue;const tp=livePos(c,s0,s1);if(!tp)continue;up[i]=standFrac(c,s0,s1);
     const ep=[];for(const e of foes){const q=freshPos(e,ts);if(q)ep.push([Math.hypot(q[1]-tp[1],q[2]-tp[2]),q])}if(!ep.length)continue;ep.sort((x,y)=>x[0]-y[0]);
     if(ep[0][0]>PRESS.gate)continue;eng[i]=1;const fr=ep.slice(0,PRESS.front).map(x=>x[1]);const dist=p=>fr.reduce((s,q)=>s+Math.hypot(q[1]-p[1],q[2]-p[2]),0)/fr.length,dTag=dist(tp);
-    for(const m of mates){const mp=freshPos(m,ts);if(!mp)continue;const f=standFrac(m,s0,s1);if(!f)continue;if(Math.abs(dist(mp)-dTag)<=PRESS.band){let E=elig.get(m);if(!E){E=new Float32Array(N);elig.set(m,E)}E[i]=f}}}
+    for(const m of mates){const mp=livePos(m,s0,s1);if(!mp)continue;const f=standFrac(m,s0,s1);if(!f)continue;if(Math.abs(dist(mp)-dTag)<=PRESS.band){let E=elig.get(m);if(!E){E=new Float32Array(N);elig.set(m,E)}E[i]=f}}}
   const E=eng.reduce((s,v,i)=>s+v*up[i],0);
   // attackers: enemy players only (summons are already credited to their owner); unresolved NPCs are left out
   const isFoe=h=>h.own&&h.own.p&&h.own.t!==c.t,stepOf=t=>Math.min(N-1,Math.max(0,Math.floor((t-t0)/PRESS.step)));
