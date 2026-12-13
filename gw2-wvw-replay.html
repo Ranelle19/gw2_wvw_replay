@@ -476,6 +476,8 @@ function parse(u8){
   let t0=null,t1=0,pov=null,mapid=0,serverTs=0,wvw=null;const sbaRaw=[],sbaLast=new Map(),objStat=[],gmk=[],bufE=[],remE=[],gfx=[],openFx=new Map(),mark=[],cdm=[],mis=[],openM=new Map(),inst=new Map(),rawHits=[],casts=[],aims=[],dmg=new Map(),masterOf=new Map();
   for(let i=0;i<n;i++){
     const e=o+i*64,sc=u8[e+56],t=Number(dv.getBigUint64(e,true)),src=dv.getBigUint64(e+8,true);
+    // last time any event mentions an agent (as source, or as target of a combat/buff event): used to end summons that never log a death or despawn
+    {const A=ag.get(src);if(A&&sc!==9&&sc!==10&&sc!==13&&sc!==25)A.ls=t;if(!sc){const B=ag.get(dv.getBigUint64(e+16,true));if(B)B.ls=t}}
     if(sc){
       const a=ag.get(src);
       if(sc===9){t0=t;serverTs=dv.getUint32(e+24,true)}else if(sc===10)t1=t;else if(sc===13)pov=src;else if(sc===25)mapid=Number(src&0xffffffffn);
@@ -524,7 +526,7 @@ function parse(u8){
     if(!isp&&(!nm||/^gd\d/.test(nm)))continue;
     a.tr.sort((x,y)=>x[0]-y[0]);
     const r={id:out.length,n:nm,p:isp,t:a.team,tr:a.tr.map(s=>[s[0]-t0,s[1],s[2],s[3]]),ev:a.ev.sort((x,y)=>x[0]-y[0]).map(s=>[s[0]-t0,s[1]]),sp_:a.sp.sort((x,y)=>x[0]-y[0]).map(s=>[s[0]-t0,s[1]])};
-    r.fc=a.fc.map(([t,v])=>[t-t0,v]);r.ws=a.ws.map(([t,v])=>[t-t0,v]);r.gad=a.gad;r.hp=a.hp.map(([t,v])=>[t-t0,v]);r.br=a.br.map(([t,v])=>[t-t0,v]);
+    r.ls=a.ls!=null?a.ls-t0:null;r.fc=a.fc.map(([t,v])=>[t-t0,v]);r.ws=a.ws.map(([t,v])=>[t-t0,v]);r.gad=a.gad;r.hp=a.hp.map(([t,v])=>[t-t0,v]);r.br=a.br.map(([t,v])=>[t-t0,v]);
     if(isp){r.eid=a.elite;r.pr=PROF[a.prof]||'?';r.sp=ELITE[a.elite]||r.pr;r.ac=(a.name[1]||'').replace(/^:/,'');r.g=a.name[2]||'';r.sq=!!r.ac;r.dmg=dmg2.get(a.addr)||0}
     rec.set(a.addr,r);out.push(r);
   }
@@ -573,6 +575,8 @@ function parse(u8){
 /* ---------- replay helpers ---------- */
 function sample(a,t){
   const tr=a.tr;if(!tr.length||t<tr[0][0])return null;
+  // summons and other non-player agents are gone ~1 s after the last event that mentions them (unless that is the end of the log); built siege and unknown gadgets stay, as they can sit silent
+  if(!a.p&&a.ls!=null&&D&&a.ls<D.dur-1500&&t>a.ls+1000&&(a.gad?(k=>k&&k!=='siege')(sumKind(a)):true))return null;
   for(const h of a.hid)if(t>=h[0]&&t<h[1])return null;
   let lo=0,hi=tr.length-1;if(t>=tr[hi][0])return tr[hi];
   while(hi-lo>1){const m=(lo+hi)>>1;if(tr[m][0]<=t)lo=m;else hi=m}
@@ -743,7 +747,7 @@ function draw(){
     let prev=null;for(const p of a.tr){if(p[0]<T-4000)continue;if(p[0]>T)break;const [sx,sy]=W2S(p[1],p[2]);if(prev){cx.globalAlpha=.08+.5*(1-(T-p[0])/4000);cx.beginPath();cx.moveTo(prev[0],prev[1]);cx.lineTo(sx,sy);cx.stroke()}prev=[sx,sy]}
     cx.globalAlpha=1}
   const cen={};
-  for(const a of A){const s=sample(a,T);a.cur=s?{s,st:a.p?state(a,T):'ok'}:null}
+  for(const a of A){const s=sample(a,T);a.cur=s?{s,st:(a.p||a.ev.length)?state(a,T):'ok'}:null}
   for(const a of P){if(!a.cur||a.cur.st==='dead')continue;(cen[a.t]??=[]).push(a.cur.s)}
   if(opt.blobs&&SPF!=='spot')for(const t in cen){const L=cen[t];if(L.length<3)continue;const mx=L.reduce((v,p)=>v+p[1],0)/L.length,my=L.reduce((v,p)=>v+p[2],0)/L.length;const [sx,sy]=W2S(mx,my);
     cx.strokeStyle=teamCol(+t);cx.lineWidth=1.5;cx.setLineDash([4,4]);cx.beginPath();cx.arc(sx,sy,Math.max(18,240*cam.z),0,7);cx.stroke();cx.setLineDash([]);cx.beginPath();cx.moveTo(sx-6,sy);cx.lineTo(sx+6,sy);cx.moveTo(sx,sy-6);cx.lineTo(sx,sy+6);cx.stroke()}
@@ -2304,7 +2308,7 @@ const SIEGESK=/^(fire boulder|fire gravel|rending gravel|fire bolt|fire spread s
 // arcdps credits siege damage to the siege engine itself (checked on real keep fights)
 function siegeOf(h){return h.s&&!h.s.p&&sumKind(h.s)==='siege'?h.s:null}
 function sumEnds(){if(SUMEND&&SUMEND.d===D)return SUMEND.L;const L=[];for(const a of D.agents){if(a.p||!sumKind(a)||!a.tr||!a.tr.length)continue;
-    let t=null;for(const e of a.ev||[])if(e[1]==='dead'){t=e[0];break}if(t==null){const lt=a.tr[a.tr.length-1][0];if(lt<D.dur-1500)t=lt}if(t!=null)L.push({t,a})}
+    let t=null;for(const e of a.ev||[])if(e[1]==='dead'){t=e[0];break}if(t==null){const lt=Math.max(a.tr[a.tr.length-1][0],a.ls!=null?a.ls+1000:0);if(lt<D.dur-500)t=lt}if(t!=null)L.push({t,a})}
   L.sort((x,y)=>x.t-y.t);SUMEND={d:D,L};return L}
 function drawSumExtras(is3d){if(!D||opt.summons===false)return;const W=cv.clientWidth,H=cv.clientHeight,on=p=>p&&p[0]>-80&&p[0]<W+80&&p[1]>-80&&p[1]<H+80;cx.save();
   // siege at work: a line from the engine to what it hit, fading over 1.5 s
@@ -3430,7 +3434,7 @@ function draw3d(){
   if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
   cx.setTransform(dpr,0,0,dpr,0,0);
   if(GL.ok)cx.clearRect(0,0,W,H);else{const sky=cx.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#1b2a33');sky.addColorStop(1,'#0e1316');cx.fillStyle=sky;cx.fillRect(0,0,W,H)}
-  for(const a of A){const s=sample(a,T);a.cur=s?{s,st:a.p?state(a,T):'ok'}:null}
+  for(const a of A){const s=sample(a,T);a.cur=s?{s,st:(a.p||a.ev.length)?state(a,T):'ok'}:null}
   if(c3.goal){c3.tx+=(c3.goal[0]-c3.tx)*.18;c3.ty+=(c3.goal[1]-c3.ty)*.18;c3.tz+=(c3.goal[2]-c3.tz)*.18;if(Math.hypot(c3.goal[0]-c3.tx,c3.goal[2]-c3.tz)<5)c3.goal=null;else if(!playing)requestAnimationFrame(()=>draw())}
   if(camMode==='behind'&&sel)camFollow(sel);else if(camMode==='cmd')camFollow(cmdAt(T));
   else if(sel&&sel.cur){const s=sel.cur.s;c3.tx+=(s[1]-c3.tx)*.15;c3.tz+=(s[2]-c3.tz)*.15;c3.ty+=(s[3]*VE-c3.ty)*.15}
