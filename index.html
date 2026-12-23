@@ -3135,7 +3135,7 @@ const PROPPACK={eotm:'maps/eotm-props.bin.gz',seared:'maps/seared-props.bin.gz',
 async function loadProps(key){
   const b64=PROPPACK[key];if(!b64)return null;
   const bin=await packBytes(b64);
-  const buf=await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+  const buf=await gunzipIf(bin);
   const dv=new DataView(buf),nm=dv.getUint32(4,true),ni=dv.getUint32(8,true);let p=12;const models=[];
   for(let k=0;k<nm;k++){const nv=dv.getUint32(p,true),nt=dv.getUint32(p+4,true),mn=[0,1,2].map(i=>dv.getFloat32(p+8+i*4,true)),sc=[0,1,2].map(i=>dv.getFloat32(p+20+i*4,true));p+=32;
     const q=new Uint16Array(buf,p,nv*3);p+=nv*6;const T=new Uint16Array(buf,p,nt*3);p+=nt*6;models.push({nv,nt,mn,sc,q,T})}
@@ -3228,6 +3228,8 @@ const rbOn=()=>!!(RB&&D&&RB.mid===D.mapid);
 const REALTRN={};
 let RT=null;
 // map data is either inline (base64, single-file version) or a file next to the page (website version: maps/…)
+// map packs are gzipped; if a web server already unpacked them (Content-Encoding: gzip), use the bytes as they are
+async function gunzipIf(bin){if(bin[0]===0x1f&&bin[1]===0x8b)return new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();return bin.buffer.slice(bin.byteOffset,bin.byteOffset+bin.byteLength)}
 async function packBytes(src){
   if(/^maps\//.test(src)){const r=await fetch(src);if(!r.ok)throw new Error('missing '+src);return new Uint8Array(await r.arrayBuffer())}
   return Uint8Array.from(atob(src),c=>c.charCodeAt(0));
@@ -3235,7 +3237,7 @@ async function packBytes(src){
 async function loadRealTrn(b64){
   if(!b64)return null;
   const bin=await packBytes(b64);
-  const buf=await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+  const buf=await gunzipIf(bin);
   const dv=new DataView(buf),W=dv.getUint32(8,true),H=dv.getUint32(12,true),x0=dv.getFloat32(16,true),y0=dv.getFloat32(20,true),dx=dv.getFloat32(24,true),dy=dv.getFloat32(28,true);
   return {W,H,x0,y0,dx,dy,h:new Int16Array(buf.slice(32,32+W*H*2))};
 }
