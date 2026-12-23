@@ -266,6 +266,9 @@ body.cinema aside,body.cinema #kpis,body.cinema #score,body.cinema #scoreShow,bo
 body.cinema .wbub{display:none!important}
 body.wdrag,body.wdrag *{cursor:grabbing!important;user-select:none!important}
 .wip{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:9px;font:700 10.5px 'Segoe UI',system-ui,sans-serif;letter-spacing:.3px;color:#1b1400;background:#f2c14e;vertical-align:2px;white-space:nowrap;cursor:help}
+body.embed #openNew,body.embed #openDir,body.embed #newest,body.embed #evnav,body.embed #share,body.embed #drop,body.embed .fbtn{display:none!important}
+#credit{display:none}body.embed #credit{display:block;position:fixed;right:10px;bottom:8px;z-index:70;font:600 12px 'Segoe UI',system-ui,sans-serif;padding:3px 9px;border-radius:9px;background:#0d1117d9;border:1px solid #ffffff26;color:#cfd8dc;text-decoration:none}
+body.embed #credit b{color:#5eead4}body.embed #credit:hover{color:#fff}
 </style>
 </head>
 <body>
@@ -277,8 +280,10 @@ body.wdrag,body.wdrag *{cursor:grabbing!important;user-select:none!important}
 <label style="display:grid;gap:3px;margin-top:8px;font-size:13px">Comment (optional): anything the numbers got wrong?<textarea id="psCom" rows="3" maxlength="1500" style="padding:6px 8px;border-radius:7px;border:1px solid var(--line);background:#0006;color:inherit;font:14px 'Segoe UI',system-ui,sans-serif;resize:vertical"></textarea></label>
 <div class="row" style="gap:8px;margin-top:12px;justify-content:flex-end"><button id="psGo" class="sm" style="background:#f2c14e;color:#1b1400;border-color:#f2c14e;font-weight:700">Send</button></div>
 <div class="note" style="margin-top:8px;font-size:12px;opacity:.8">Goes to a Google Sheet run by Ranelle, which confirms what it saved. Only what is listed above is sent: no account names, no other log data.</div></div></div>
+<a id="credit" href="https://github.com/Ranelle19/gw2_wvw_replay" target="_blank" rel="noopener">Replay by <b>Ranelle</b> ↗</a>
 <div id="wnew" hidden><div class="hbox" role="dialog" aria-label="What's new"><div class="row" style="justify-content:space-between;margin-bottom:6px"><b style="font:700 21px Bahnschrift,'Arial Narrow',sans-serif">What's new</b><button id="wnClose" class="sm">Got it</button></div>
 <ul class="wnl">
+<li><b>Edge of the Mists in 3D:</b> arcdps logs the same height for everyone on this map, so players floated far above the ground. The replay now spots that and stands everyone (and their skills and projectiles) on the 3D ground.</li>
 <li><b>Facing:</b> every player shows an arrow for where their body points, and the selected player gets a vision cone (2D and 3D). Change it in Layers → Facing. arcdps logs the body direction, not the camera or target.</li>
 <li><b>Summons disappear on time:</b> banners, rifts, tablets and pets vanish when the log stops seeing them, and dead illusions and spirits no longer stay in 3D.</li>
 <li><b>Commander pressure (Layers → Commander pressure)</b> <span class="wip" title="Work in progress: a test feature. The numbers and thresholds can still change. Feedback welcome!">WIP · Test</span><b>:</b> for the last 5 seconds, how many strikes the tag took compared with squadmates standing just as close to the same enemies, plus how many skills and missiles were aimed at them. Only your own squad's tag counts; to check anyone else, right-click them → "Set as commander". When it's on, the tag gets a "Tag under pressure" pill and the timeline gets marks (alert level in Layers). <b>Help tune it:</b> in the Spikes tab, use "Next moment", mark each clip Focused / Not focused, then press "Send labels". It goes straight to Ranelle; "Export" still saves a file if you prefer.</li>
@@ -338,7 +343,7 @@ body.wdrag,body.wdrag *{cursor:grabbing!important;user-select:none!important}
 <p class="note" style="margin:10px 0 0">Something wrong or an idea? <a id="repBug" href="#" target="_blank" rel="noopener">Report a problem</a> · <a id="repIdea" href="#" target="_blank" rel="noopener">Suggest an idea</a> (opens GitHub; you see everything before sending). Logs are read in your browser and never uploaded. Free fan project by Ranelle · not affiliated with ArenaNet or NCSoft.</p>
 </div></div>
 <div id="esum" hidden><div class="hbox" role="dialog" aria-label="Evening summary"><div class="row" style="justify-content:space-between;margin-bottom:6px"><b style="font:700 21px Bahnschrift,'Arial Narrow',sans-serif">Evening summary</b><span class="row" style="gap:6px"><button id="esumCopy" class="sm" title="Copy a short summary to paste in Discord">Copy for Discord</button><button id="esumClose" class="sm">Close (Esc)</button></span></div><div id="esumBody"></div></div></div>
-<div id="evep" hidden><div class="row" style="justify-content:space-between;margin-bottom:8px"><b style="font:700 19px Bahnschrift,'Arial Narrow',sans-serif">Fights this evening <small id="evcount" class="note"></small></b><button id="evclose" class="sm">Close</button></div><div style="max-height:56vh;overflow:auto"><table class="tight evt"><thead><tr><th>#</th><th>Start</th><th>Map</th><th class="n">Length</th><th class="n">Squad v enemies</th><th class="n">Kills / deaths</th></tr></thead><tbody id="evlist"></tbody></table></div><div class="row" style="margin-top:10px;gap:8px;flex-wrap:wrap"><label class="fbtn">Add logs…<input type="file" id="evadd" accept=".zevtc,.evtc,.zip" multiple></label><button id="evsum" title="Totals for every fight in the list">Evening summary</button><button id="evsave" title="One HTML file with every fight of this evening and the maps they need">Save evening as one file</button><button id="evclear">Clear list</button></div><p class="note" style="margin:8px 0 0">Click a fight to open it. Page Up / Page Down switch fights. Drop several logs on the page to add them.</p></div>
+<div id="evep" hidden><div class="row" style="justify-content:space-between;margin-bottom:8px"><b style="font:700 19px Bahnschrift,'Arial Narrow',sans-serif">Fights this evening <small id="evcount" class="note"></small></b><button id="evclose" class="sm">Close</button></div><div style="max-height:56vh;overflow:auto"><table class="tight evt"><thead><tr><th>#</th><th>Start</th><th>Map</th><th class="n">Length</th><th class="n">Squad v enemies</th><th class="n">Kills / deaths</th></tr></thead><tbody id="evlist"></tbody></table></div><div class="row" style="margin-top:10px;gap:8px;flex-wrap:wrap"><label class="fbtn">Add logs…<input type="file" id="evadd" accept=".zevtc,.evtc,.zip,.gz,.json" multiple></label><button id="evsum" title="Totals for every fight in the list">Evening summary</button><button id="evsave" title="One HTML file with every fight of this evening and the maps they need">Save evening as one file</button><button id="evclear">Clear list</button></div><p class="note" style="margin:8px 0 0">Click a fight to open it. Page Up / Page Down switch fights. Drop several logs on the page to add them.</p></div>
 <div id="browser" hidden><div class="bwrap"><div class="row" style="justify-content:space-between;margin-bottom:10px"><h2 style="margin:0;font:700 26px Bahnschrift,'Arial Narrow',sans-serif">Your logs <small id="bcount" class="note"></small></h2>
   <div class="row"><input id="bq" placeholder="Filter by name, folder or map" style="font-size:16px;min-height:38px;padding:0 10px;border-radius:7px;border:1px solid var(--line);background:var(--bg);color:var(--ink)"><button id="bscan">Scan details</button><button id="badd" title="Add every log shown in the list (use the filter, e.g. a date like 20261201) to the evening's fight list">Add shown to evening</button><button id="bclose">Close</button></div></div>
   <div class="scroll" style="max-height:calc(100vh - 140px);overflow:auto"><table class="tight"><thead><tr><th>When</th><th>Folder</th><th class="n">Size</th><th>Fight</th><th></th></tr></thead><tbody id="blist"></tbody></table></div>
@@ -349,7 +354,7 @@ body.wdrag,body.wdrag *{cursor:grabbing!important;user-select:none!important}
     <p class="credit">made by Ranelle · free fan project · <a id="repStart" href="#" target="_blank" rel="noopener">report a problem</a></p>
     <p>Drop an arcdps log here (<b>.zevtc</b> or <b>.evtc</b>).</p>
     <p>It is read right here in your browser; nothing is uploaded. If you're online, the official map and skill icons are fetched from the GW2 API.</p>
-    <label>Choose log file(s)<input type="file" id="file" accept=".zevtc,.evtc,.zip" multiple></label>
+    <label>Choose log file(s)<input type="file" id="file" accept=".zevtc,.evtc,.zip,.gz,.json" multiple></label>
     <label class="alt">Open log folder<input type="file" id="dir" webkitdirectory multiple></label>
     <p>Tip: pick your arcdps log folder (usually Documents\Guild Wars 2\addons\arcdps\arcdps.combatlogs) to browse all your fights.</p>
     <p class="fan">Free, non-commercial fan project. Not affiliated with, endorsed by, or sponsored by ArenaNet, LLC or NCSoft Corporation. Guild Wars 2 and all related game content, map data and images © 2010–2026 ArenaNet, LLC. All rights reserved.</p>
@@ -448,6 +453,15 @@ const teamCol=t=>opt.wvwcol&&wvwColour(t)?wvwColour(t):teams[t]==='us'?C.us:team
 const teamName=t=>t===-1?'Enemies':teams[t]==='us'?'Your side':teams[t]==='ea'?'Enemy A':teams[t]==='eb'?'Enemy B':'Neutral';
 
 /* ---------- reading the log ---------- */
+// A replay parsed ahead of time (gw2-wvw-replay-parser): JSON, usually gzipped. Agent links are stored as {"@":index}, non-finite numbers as {"#":"NaN"}.
+async function readParsed(ab){let u8=new Uint8Array(ab);
+  if(u8[0]===0x1f&&u8[1]===0x8b){if(typeof DecompressionStream==='undefined')throw new Error('This browser cannot unzip; use a current Chrome, Edge or Firefox.');u8=new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())}
+  const o=JSON.parse(new TextDecoder().decode(u8));if(!o||o.format!=='gw2-wvw-replay'||!o.D)throw new Error('Not a parsed GW2 replay file');if(o.v>1)throw new Error('This replay file needs a newer viewer (file version '+o.v+')');
+  const D=o.D,A=D.agents;const fix=v=>{if(v&&typeof v==='object'){if(Array.isArray(v)){for(let i=0;i<v.length;i++){const x=v[i];if(x&&typeof x==='object'){if('@' in x&&Object.keys(x).length===1)v[i]=A[x['@']];else if('#' in x&&Object.keys(x).length===1)v[i]=Number(x['#']);else fix(x)}}}
+    else for(const k in v){const x=v[k];if(x&&typeof x==='object'){if('@' in x&&Object.keys(x).length===1)v[k]=A[x['@']];else if('#' in x&&Object.keys(x).length===1)v[k]=Number(x['#']);else fix(x)}}}};
+  for(const k in D)if(k!=='agents')fix(D[k]);for(const a of A)fix(a);if(o.file)D.file=o.file;return D}
+// any log file: a parsed replay (gzip/JSON) or an arcdps log (.zevtc/.evtc)
+async function readAny(ab){const h=new Uint8Array(ab,0,Math.min(2,ab.byteLength));if((h[0]===0x1f&&h[1]===0x8b)||h[0]===0x7b)return readParsed(ab);return parse(await unzip(ab))}
 async function unzip(buf){
   const dv=new DataView(buf);
   if(dv.getUint32(0,true)!==0x04034b50)return new Uint8Array(buf);
@@ -994,7 +1008,7 @@ async function openNewest(pickNew){
 async function eveningData(){
   const keep=SCORE;
   try{for(let i=0;i<EVE.length;i++){const e=EVE[i];if(e.sum)continue;$('#esumBody').innerHTML=`<p class="note">Reading fight ${i+1} of ${EVE.length}…</p>`;await new Promise(r=>setTimeout(r,0));
-    let Dx;try{Dx=parse(await unzip(e.ab.slice(0)));Dx.file=e.name}catch(x){e.sum={err:true};continue}
+    let Dx;try{Dx=await readAny(e.ab.slice(0));Dx.file=e.name}catch(x){e.sum={err:true};continue}
     e.sum=withLog(Dx,()=>{buildScore();const sc=SCORE.map(s=>({k:s.k,vu:teams[s.vic]==='us',by:s.by==null?null:teams[s.by]==='us'?'us':'en',who:s.who&&s.who.sq?dn(s.who):null}));
       return {dur:D.dur,map:D.mapid,sc,pl:P.filter(a=>a.sq).map(a=>({n:dn(a),sp:a.sp,dmg:a.dmg||0,st:a.strips||0,cl:a.cleanses||0,dn:a.downs||0,de:a.deaths||0}))}})}}
   finally{SCORE=keep;lastScore=''}
@@ -1027,7 +1041,7 @@ function esumText(){const X=ESUM;if(!X)return'';const S=X.S,top=(k,n=3)=>X.ppl.s
 // ---------- feedback: prefilled GitHub issue (nothing is sent until the person submits it on GitHub) ----------
 const WNVER='2026-12-13';
 let WNUSED=false;try{WNUSED=Object.keys(localStorage).some(k=>k.startsWith('gw2r_')&&k!=='gw2r_wn')}catch(e){}
-function whatsNew(){try{const seen=localStorage.getItem('gw2r_wn');const used=WNUSED;localStorage.setItem('gw2r_wn',WNVER);if(seen===WNVER||!used||new URLSearchParams(location.search).has('nonew'))return;
+function whatsNew(){try{const seen=localStorage.getItem('gw2r_wn');const used=WNUSED;localStorage.setItem('gw2r_wn',WNVER);if(seen===WNVER||!used||new URLSearchParams(location.search).has('nonew')||new URLSearchParams(location.search).has('embed'))return;
   $('#wnew').hidden=false}catch(e){}}
 const APPVER='2026-12-08',REPO='https://github.com/Ranelle19/gw2_wvw_replay';
 function reportURL(kind,extra){
@@ -1121,7 +1135,7 @@ async function openEve(i){const e=EVE[i];if(!e)return false;$('#evep').hidden=tr
   if(!ok){const k=EVE.indexOf(e);if(k>=0)EVE.splice(k,1);renderEve();alertBox(e.name+' is not a readable log, so it was taken out of the fight list.')}return ok}
 let eveScanning=false;
 async function scanEve(){if(eveScanning)return;eveScanning=true;
-  try{for(const e of EVE){if(e.st)continue;try{const Dx=parse(await unzip(e.ab.slice(0)));Dx.file=e.name;const st=withLog(Dx,fightStats);e.st={map:Dx.mapid,dur:st.dur,squad:st.squad,enemies:st.enemies,kills:st.kills,deaths:st.deaths}}catch(x){e.st={err:'unreadable'}}renderEve();await new Promise(r=>setTimeout(r,0))}}
+  try{for(const e of EVE){if(e.st)continue;try{const Dx=await readAny(e.ab.slice(0));Dx.file=e.name;const st=withLog(Dx,fightStats);e.st={map:Dx.mapid,dur:st.dur,squad:st.squad,enemies:st.enemies,kills:st.kills,deaths:st.deaths}}catch(x){e.st={err:'unreadable'}}renderEve();await new Promise(r=>setTimeout(r,0))}}
   finally{eveScanning=false}}
 function renderEve(){
   EVEcur=EVEopen?EVE.indexOf(EVEopen):-1;
@@ -1177,9 +1191,11 @@ async function openFile(f,entry){
   let nd,raw;
   try{
     playing=false;$('#play').textContent='▶ Play';
-    const ab=await f.arrayBuffer();raw=ab.slice(0);const u8=await unzip(ab);$('#status').textContent='Parsing '+(u8.length/1e6).toFixed(1)+' MB of events…';
+    const ab=await f.arrayBuffer();raw=ab.slice(0);const h0=new Uint8Array(ab,0,Math.min(2,ab.byteLength));
+    if((h0[0]===0x1f&&h0[1]===0x8b)||h0[0]===0x7b){$('#status').textContent='Loading the parsed replay…';await new Promise(r=>setTimeout(r,20));nd=await readParsed(ab);nd.file=nd.file||f.name}
+    else{const u8=await unzip(ab);$('#status').textContent='Parsing '+(u8.length/1e6).toFixed(1)+' MB of events…';
     await new Promise(r=>setTimeout(r,20));
-    nd=parse(u8);nd.file=f.name;
+    nd=parse(u8);nd.file=f.name}
     if(!nd.agents.some(a=>a.p))throw new Error('No player positions in this log');
   }catch(e){showErr('Could not read '+f.name+': '+(e.message||e)+(D?' · the fight that was open stays open.':''));$('#status').textContent='';return false}
   try{
@@ -1231,7 +1247,16 @@ $('#cinemaBtn').onclick=()=>{$('#layers').open=false;setCinema(true)};
 document.addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)||e.ctrlKey||e.altKey||e.metaKey)return;if(e.key==='u'||e.key==='U'){setCinema(!document.body.classList.contains('cinema'));e.preventDefault()}});
 document.addEventListener('pointerdown',e=>{const L=$('#layers');if(L&&L.open&&!L.contains(e.target))L.open=false;const ep=$('#evep');if(ep&&!ep.hidden&&!ep.contains(e.target)&&!e.target.closest('#evnav'))ep.hidden=true},true);
 for(const id of ['#score','#scoreShow'])for(const ev of ['pointerdown','mousedown','dblclick','wheel'])$(id).addEventListener(ev,e=>e.stopPropagation());
-if(window.__EMBED)setTimeout(openEmbedded,60);
+const QS=new URLSearchParams(location.search),EMBED=QS.has('embed');
+if(EMBED){document.body.classList.add('embed');HELPSHOWN=true}
+// ?replay=<url of a parsed replay (.json / .json.gz)> or ?log=<url of a .zevtc>, optional &name=<file name> &t=<seconds>
+async function openFromURL(){const u=QS.get('replay')||QS.get('log');if(!u)return;let url;try{url=new URL(u,location.href)}catch(e){showErr('That replay link is not valid.');return}
+  $('#status').textContent='Downloading the fight…';
+  try{const r=await fetch(url.href,{credentials:'omit'});if(!r.ok)throw new Error('the server answered '+r.status);const ab=await r.arrayBuffer();
+    const name=QS.get('name')||decodeURIComponent(url.pathname.split('/').pop()||'fight')||'fight';const ok=await openFile(new File([ab],name));
+    if(ok&&QS.get('t')){const t=+QS.get('t')*1000;if(t>0&&D)jump(Math.min(t,D.dur))}}
+  catch(e){showErr('Could not load the fight from '+url.host+': '+(e.message||e)+(e instanceof TypeError?' (the other site may not allow this page to download it)':''));$('#status').textContent=''}}
+if(window.__EMBED)setTimeout(openEmbedded,60);else if(QS.get('replay')||QS.get('log'))setTimeout(openFromURL,60);
 const drop=$('#drop');
 addEventListener('dragover',e=>{e.preventDefault();drop.style.display='grid';drop.classList.add('over')});
 addEventListener('dragleave',e=>{if(!e.relatedTarget){drop.classList.remove('over');if(D)drop.style.display='none'}});
@@ -3435,6 +3460,14 @@ function buildTerrain(){
   TER={x0,y0,G,nx,ny,h:sm,quads,lo:hmin,hi:hmax};
   if(GL.ok&&!GL.imported){glTerrainFromGrid();glBuildTexture();updMapNote()}
 }
+// Some maps (Edge of the Mists) log one fixed height for everybody. Detect that and, once the real ground is loaded, stand everyone on it.
+function flatZ(){if(!D)return false;if(D._flat!==undefined)return D._flat;const hs=[],xs=[],ys=[];for(const a of A){if(!a.p)continue;for(let i=0;i<a.tr.length;i+=5){const p=a.tr[i];hs.push(p[3]);xs.push(p[1]);ys.push(p[2])}}
+  if(hs.length<60)return D._flat=false;const so=r=>r.sort((a,b)=>a-b),q=(r,f)=>r[Math.floor(r.length*f)];so(hs);so(xs);so(ys);D._flatH=q(hs,.5);
+  return D._flat=q(hs,.9)-q(hs,.1)<40&&Math.max(q(xs,.95)-q(xs,.05),q(ys,.95)-q(ys,.05))>600}
+function snapZ(){if(!D||D._snapped||!GL.hi||!(GL.meshKind==='real')||!flatZ())return;let n=0;const F=D._flatH,lift=h=>Math.max(0,Math.min(600,h-F));
+  for(const a of A)for(const p of a.tr){const g=groundAt(p[1],p[2]);if(g!=null){p[3]=g+lift(p[3]);n++}}
+  for(const m of D.missiles||[])for(const k of m.kf||[]){const g=groundAt(k[1],k[2]);if(g!=null)k[3]=g+Math.max(40,Math.min(600,k[3]-F))}
+  const hs=P.flatMap(a=>a.tr.map(s=>s[3])).sort((x,y)=>x-y);hmin=hs[Math.floor(hs.length*.02)]||0;hmax=hs[Math.floor(hs.length*.98)]||1;D._snapped=n;if(typeof SUMEND!=='undefined')SUMEND=null;try{buildAreas()}catch(e){}try{fit3d()}catch(e){}}
 function groundAt(x,y){
   const TG=GL.ok&&GL.hi&&(GL.meshKind==='rebuilt'||GL.meshKind==='real')?GL.hi:TER;if(!TG)return null;const fi=(x-TG.x0)/TG.G,fj=(y-TG.y0)/TG.G,i=Math.floor(fi),j=Math.floor(fj);
   if(i<0||j<0||i>=TG.nx-1||j>=TG.ny-1)return null;const H=TG.h,n=TG.nx,u=fi-i,v=fj-j;
@@ -3447,7 +3480,7 @@ function fit3d(){
   c3.tx=q(xs,.5);c3.tz=q(ys,.5);c3.ty=q(hs,.5)*VE;
   c3.dist=Math.max(2500,Math.max(q(xs,.95)-q(xs,.05),q(ys,.95)-q(ys,.05))*1.1);c3.yaw=.35;c3.pitch=.55;
 }
-function draw3d(){
+function draw3d(){snapZ();
   const W=cv.clientWidth,H=cv.clientHeight,dpr=QDPR();
   if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
   cx.setTransform(dpr,0,0,dpr,0,0);
@@ -3775,18 +3808,18 @@ function renderCompare(){
   const col=(r)=>{if(!CMP||!r[3])return '';const a=me[r[2]],b=CMP[r[2]];if(a==null||b==null||a===b)return '';return (a>b)===(r[3]>0)?'color:var(--us)':'color:var(--ea)'};
   $('#pane-compare').innerHTML=`<p class="lab">Compare fights</p>
    <p class="note" style="margin-top:0">Load a second log to compare it with this one. Green means this fight did better.</p>
-   <div class="row" style="margin:8px 0"><label class="fbtn" style="margin:0">Choose log to compare<input type="file" id="cmpfile" accept=".zevtc,.evtc,.zip"></label>${CMP?'<button class="sm" id="cmpclear">Clear</button>':''}</div>
+   <div class="row" style="margin:8px 0"><label class="fbtn" style="margin:0">Choose log to compare<input type="file" id="cmpfile" accept=".zevtc,.evtc,.zip,.gz,.json"></label>${CMP?'<button class="sm" id="cmpclear">Clear</button>':''}</div>
    <table class="tight"><thead><tr><th></th><th class="n">This fight</th><th class="n" title="${esc(CMP?CMP.file:'')}">${CMP?'Other fight':'–'}</th></tr></thead>
    <tbody>${rows.map(r=>`<tr><td>${r[0]}</td><td class="n" style="${col(r)}">${r[1](me)}</td><td class="n">${CMP?r[1](CMP):''}</td></tr>`).join('')}</tbody></table>
    ${CMP?`<p class="note">Other fight: ${esc(CMP.file)}</p>`:''}
    <p class="lab" style="margin-top:16px">Merge logs from the same fight</p>
    <p class="note" style="margin-top:0">If other squad members recorded this fight too, add their logs. Players their game saw but yours didn't are filled in, so you get a fuller picture of the enemy.</p>
-   <label class="fbtn">Add a log to merge<input type="file" id="mergefile" accept=".zevtc,.evtc,.zip" multiple></label><p class="note" id="mergenote">${D.merged?esc(D.merged):''}</p>`;
+   <label class="fbtn">Add a log to merge<input type="file" id="mergefile" accept=".zevtc,.evtc,.zip,.gz,.json" multiple></label><p class="note" id="mergenote">${D.merged?esc(D.merged):''}</p>`;
   $('#cmpfile').onchange=async e=>{const f=e.target.files[0];if(f)await compareWith(f)};
   if($('#cmpclear'))$('#cmpclear').onclick=()=>{CMP=null;renderCompare()};
   $('#mergefile').onchange=async e=>{for(const f of e.target.files)await mergeFile(f)};
 }
-async function readLog(f){const Dx=parse(await unzip(await f.arrayBuffer()));Dx.file=f.name;return Dx}
+async function readLog(f){const Dx=await readAny(await f.arrayBuffer());Dx.file=f.name;return Dx}
 async function compareWith(f){try{alertBox('Reading '+f.name+'…');const Dx=await readLog(f);CMP=withLog(Dx,fightStats);tab='compare';renderTab()}catch(e){alertBox('Could not read '+f.name+': '+e.message)}}
 
 /* ---------- merge ---------- */
