@@ -266,7 +266,11 @@ body.cinema aside,body.cinema #kpis,body.cinema #score,body.cinema #scoreShow,bo
 body.cinema .wbub{display:none!important}
 body.wdrag,body.wdrag *{cursor:grabbing!important;user-select:none!important}
 .wip{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:9px;font:700 10.5px 'Segoe UI',system-ui,sans-serif;letter-spacing:.3px;color:#1b1400;background:#f2c14e;vertical-align:2px;white-space:nowrap;cursor:help}
-body.embed #openNew,body.embed #openDir,body.embed #newest,body.embed #evnav,body.embed #share,body.embed #drop,body.embed .fbtn{display:none!important}
+body.embed #openNew,body.embed #openDir,body.embed #newest,body.embed #evnav,body.embed #share,body.embed #drop .box>:not(#status,#err),body.embed .fbtn:not(:has(#noteimp)){display:none!important}
+body.embed #drop .box{border:0}body.embed #drop.over{display:none!important}
+/* close the gap the stats bar leaves when it is collapsed */
+@media (min-width:761px){body.slim .legend{top:calc(var(--toph,52px) + 54px)}body.slim:has(#kpis.wmin) :is(#score,#scoreShow,.legend){top:calc(var(--toph,52px) + 8px)}}
+body.slim #hud,body.slim #credit,body.slim #ttl,body.slim #recbtn,body.slim [data-tab=compare],body.slim #repBug,body.slim #repIdea{display:none!important}
 #credit{display:none}body.embed #credit{display:block;position:fixed;right:10px;bottom:8px;z-index:70;font:600 12px 'Segoe UI',system-ui,sans-serif;padding:3px 9px;border-radius:9px;background:#0d1117d9;border:1px solid #ffffff26;color:#cfd8dc;text-decoration:none}
 body.embed #credit b{color:#5eead4}body.embed #credit:hover{color:#fff}
 </style>
@@ -424,12 +428,10 @@ body.embed #credit b{color:#5eead4}body.embed #credit:hover{color:#fff}
     <div class="pane" id="pane-compare" hidden></div>
   </aside>
 </div>
-<script data-cap>window.__SRC0=document.documentElement.outerHTML</script>
-<script id="app">
-{
-const $=s=>document.querySelector(s);
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const PC={Guardian:'#72c1d9',Warrior:'#ffd166',Engineer:'#d09c59',Ranger:'#8cdc82',Thief:'#c08f95',Elementalist:'#f68a87',Mesmer:'#b679d5',Necromancer:'#52a76f',Revenant:'#d16e5a'};
+<script id="core">
+// Reads arcdps logs and replay files. Runs in the page and in Node, so it must not touch the DOM.
+// index.html holds a copy: after a change here run `node tools/inline-core.mjs`.
+(()=>{
 const PROF={1:'Guardian',2:'Warrior',3:'Engineer',4:'Ranger',5:'Thief',6:'Elementalist',7:'Mesmer',8:'Necromancer',9:'Revenant'};
 const ELITE={5:'Druid',7:'Daredevil',18:'Berserker',27:'Dragonhunter',34:'Reaper',40:'Chronomancer',43:'Scrapper',48:'Tempest',52:'Herald',55:'Soulbeast',56:'Weaver',57:'Holosmith',58:'Deadeye',59:'Mirage',60:'Scourge',61:'Spellbreaker',62:'Firebrand',63:'Renegade',64:'Harbinger',65:'Willbender',66:'Virtuoso',67:'Catalyst',68:'Bladesworn',69:'Vindicator',70:'Mechanist',71:'Specter',72:'Untamed',73:'Troubadour',74:'Paragon',75:'Amalgam',76:'Ritualist',77:'Antiquary',78:'Galeshot',79:'Conduit',80:'Evoker',81:'Luminary'};
 const BOONS=new Set([1122,743,26980,1187,30328,717,740,725,873,5974,718,719,726]);
@@ -437,31 +439,9 @@ const CONDI=new Set([736,737,861,723,19426,720,722,721,791,727,26766,27705,742,7
 const BN={1122:['Stability','#f0b43c'],743:['Aegis','#9fd3ff'],26980:['Resistance','#c58bff'],1187:['Quickness','#ffe066'],30328:['Alacrity','#ff7ad9'],717:['Protection','#6fa8ff'],740:['Might','#ff8c42'],725:['Fury','#ff5f5a'],873:['Resolution','#7be07b'],5974:['Superspeed','#9be9ff']};
 const CN={736:['Bleeding','#e0473c'],737:['Burning','#ff8a1f'],861:['Confusion','#d46cff'],723:['Poison','#6fcf3a'],19426:['Torment','#9b6bff'],720:['Blind','#c9c9c9'],722:['Chilled','#7fd3ff'],721:['Crippled','#c79a6b'],791:['Fear','#a95cff'],727:['Immobile','#b07a4a'],26766:['Slow','#d9b3ff'],27705:['Taunt','#ff5f8f'],742:['Weakness','#d9c36b'],738:['Vulnerability','#ff7a7a']};
 const TRACK=new Set([...Object.keys(BN),...Object.keys(CN)].map(Number));
-const RES={0:'hit',1:'crit',2:'glance',3:'blocked',4:'evaded',5:'interrupt',6:'invulnerable',7:'blinded',8:'killing blow',9:'downed'};
 const MISS=new Set([3,4,6,7]);
-// Offline fallback for Seared Borderlands (map 1651), used if the GW2 API can't be reached
-const FALLBACK={1651:{name:'Seared Borderlands',cont:2,floor:3,maxZ:6,mr:[[-30720,-43008],[30720,43008]],cr:[[5630,11518],[8190,15102]],objs:[["Titanpaw","Camp",6914.78,11868.4,-3676.89,39],["Cragtop","Tower",7515.42,12670.3,-4839.9,40],["Sunnyhill","Tower",6276.77,12718.2,-3758.65,38],["Garrison","Keep",6888.59,13070.9,-2800.76,37],["Faithleap","Camp",6043.87,12835.7,-46.16,52],["Foghaven","Camp",7857.45,12808.3,-1533.33,51],["Shadaran Hills","Keep",8084.25,13520.7,-3107.91,32],["Dreadfall Bay","Keep",5867.06,13596.6,-300.69,33],["Bluebriar","Tower",6520.89,13979,-1892.9,35],["Redlake","Tower",7413.05,14049.9,-1821.91,36],["Hero's Lodge","Camp",6915.25,14673.2,-307.1,34],["Bluevale Refuge","Camp",6094.29,14097.1,-687.91,53],["Redwater Lowlands","Camp",7847.75,14142.9,-10.36,50],["Temple of the Fallen","Ruins",6897.13,13979.5,-1168,62],["Norfolk's Hollow","Ruins",6593,13714.7,-0.65,63],["Patrick's Ascent","Ruins",7194.27,13752.1,-2742,66],["Gertzz's Estate","Ruins",6691.21,13343.1,-393,64],["Cohen's Overlook","Ruins",7159.09,13397,-711,65]]}};
-let qCap=3,qStep=0,qSlow=0,qEma=16;const QDPR=()=>Math.min(devicePixelRatio||1,qCap);
-const C={bg:'#12171a',line:'#2a343a',ink:'#e6ece9',mute:'#a3b1b0',us:'#3fd0c0',ea:'#ff5f5a',eb:'#f0b43c'};
-const opt={areas:true,figures:true,terr:true,siege:true,wvwcol:false,cls:true,contours:true,grid3d:true,aoe:false,boons:true,marks:true,icons:true,proj:true,trails:false,names:true,npcs:false,heat:false,height:false,blobs:true,misses:true,map:true,defs:true,score:true,killfeed:true,fightinfo:true,hud:true,ctMin:4000,spikeMin:12000,bld:true,pB:true,pR:true,pT:true,pD:true,slice:0,sliceH:900,sliceR:3000,map2d:true,sharp:true,autoq:true,tagring:true,summons:true,focus:'off',focusR:6000,detail:6000};
-let D=null,A=[],P=[],T=0,playing=false,sel=null,teams={},hmin=0,hmax=1,heat=null,alive=null,MI=null,flip=false,SK={},objs=[];
-const cam={x:0,y:0,z:.05};
-let cv=$('#cv'),cx=cv.getContext('2d');const tl=$('#tl'),tx=tl.getContext('2d'),fig=$('#fig');
-const fmt=ms=>{const s=Math.max(0,ms)/1000;return Math.floor(s/60)+':'+(s%60).toFixed(1).padStart(4,'0')};
-const fmtN=n=>n>=1e6?(n/1e6).toFixed(2)+'M':n>=1e3?Math.round(n/1e3)+'k':String(n);
-const teamCol=t=>opt.wvwcol&&wvwColour(t)?wvwColour(t):teams[t]==='us'?C.us:teams[t]==='ea'?C.ea:teams[t]==='eb'?C.eb:C.mute;
-const teamName=t=>t===-1?'Enemies':teams[t]==='us'?'Your side':teams[t]==='ea'?'Enemy A':teams[t]==='eb'?'Enemy B':'Neutral';
 
 /* ---------- reading the log ---------- */
-// A replay parsed ahead of time (gw2-wvw-replay-parser): JSON, usually gzipped. Agent links are stored as {"@":index}, non-finite numbers as {"#":"NaN"}.
-async function readParsed(ab){let u8=new Uint8Array(ab);
-  if(u8[0]===0x1f&&u8[1]===0x8b){if(typeof DecompressionStream==='undefined')throw new Error('This browser cannot unzip; use a current Chrome, Edge or Firefox.');u8=new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())}
-  const o=JSON.parse(new TextDecoder().decode(u8));if(!o||o.format!=='gw2-wvw-replay'||!o.D)throw new Error('Not a parsed GW2 replay file');if(o.v>1)throw new Error('This replay file needs a newer viewer (file version '+o.v+')');
-  const D=o.D,A=D.agents;const fix=v=>{if(v&&typeof v==='object'){if(Array.isArray(v)){for(let i=0;i<v.length;i++){const x=v[i];if(x&&typeof x==='object'){if('@' in x&&Object.keys(x).length===1)v[i]=A[x['@']];else if('#' in x&&Object.keys(x).length===1)v[i]=Number(x['#']);else fix(x)}}}
-    else for(const k in v){const x=v[k];if(x&&typeof x==='object'){if('@' in x&&Object.keys(x).length===1)v[k]=A[x['@']];else if('#' in x&&Object.keys(x).length===1)v[k]=Number(x['#']);else fix(x)}}}};
-  for(const k in D)if(k!=='agents')fix(D[k]);for(const a of A)fix(a);if(o.file)D.file=o.file;return D}
-// any log file: a parsed replay (gzip/JSON) or an arcdps log (.zevtc/.evtc)
-async function readAny(ab){const h=new Uint8Array(ab,0,Math.min(2,ab.byteLength));if((h[0]===0x1f&&h[1]===0x8b)||h[0]===0x7b)return readParsed(ab);return parse(await unzip(ab))}
 async function unzip(buf){
   const dv=new DataView(buf);
   if(dv.getUint32(0,true)!==0x04034b50)return new Uint8Array(buf);
@@ -555,12 +535,8 @@ function parse(u8){
   const am=[];for(const x of aims){const s=resolve(x.src),d=rec.get(x.dst);if(!s||!d||s===d)continue;am.push({t:x.t-t0,s,d,sk:x.sk,k:x.k,own:rec.get(ownerOf(x.src))||s})}am.sort((a,b)=>a.t-b.t);
   // projectiles move through their logged points: creation, every launch (incl. turning points), removal
   const ms=[];for(const m of mis){const s=resolve(m.src);if(!s||!m.segs.length)continue;
-    const segs=m.segs.map(g=>({...g,t:g.t-t0})),kf=[];
-    if(m.cpos&&m.t0<m.segs[0].t)kf.push([m.t0-t0,...m.cpos]);
-    for(const g of segs)if(!kf.length||g.t>kf[kf.length-1][0]||Math.hypot(g.cx-kf[kf.length-1][1],g.cy-kf[kf.length-1][2])>5)kf.push([g.t,g.cx,g.cy,g.ch]);
-    const mm={t0:m.t0-t0,s,own:rec.get(ownerOf(m.src))||s,sk:m.sk,hit:m.hit,segs,kf,noRem:!(m.t1!==null&&m.end)};
-    if(!mm.noRem){mm.t1=m.t1-t0;mm.end=m.end;kf.push([mm.t1,...m.end])}else projEnd(mm,1200);
-    ms.push(mm)}
+    const mm={t0:m.t0-t0,s,own:rec.get(ownerOf(m.src))||s,sk:m.sk,hit:m.hit,start:m.cpos&&m.t0<m.segs[0].t?m.cpos:null,segs:m.segs.map(g=>({...g,t:g.t-t0}))};
+    ms.push(missilePath(mm,m.t1!==null&&m.end?m.t1-t0:null,m.end))}
   ms.sort((a,b)=>a.t0-b.t0);
   let sqT=ag.get(pov)?.team;
   const pl=out.filter(r=>r.p),sqTeams={};for(const r of pl)if(r.sq&&r.t)sqTeams[r.t]=(sqTeams[r.t]||0)+1;
@@ -587,6 +563,161 @@ function parse(u8){
   const sba=[];for(const b of sbaRaw){const r=rec.get(b.src);if(!r||!r.p)continue;sba.push({t:b.t-t0,own:r,id:b.id})}
   return {sba,wvw,objStat:objStat.filter(e=>!e.map||e.map===mapid).map(e=>({...e,t:Math.max(0,e.t-t0)})),serverTs,rem,fx,cmd,cdmg,gm,missiles:ms,agents:out,hits,casts:cs,aims:am,skills,mapid,dur:(t1||t0)-t0||Math.max(...out.flatMap(a=>a.tr.map(s=>s[0]))),pov:ag.get(pov)?.name[0]||'?',squadTeam:sqT};
 }
+// end point for projectiles whose removal was not logged: stop at the aimed point, never past the skill's range
+function projEnd(m,range){const g=m.segs[m.segs.length-1],dx=g.tx-g.cx,dy=g.ty-g.cy,dh=g.th-g.ch,dist=Math.hypot(dx,dy);
+  const go=dist>60?Math.min(dist,range):0,k=dist>0?go/dist:0,spd=g.spd>0?g.spd:1000,dur=go>0?go/spd*1000:600;
+  while(m.kf.length&&(m.kf[m.kf.length-1][4]==='x'||m.kf[m.kf.length-1][4]==='r'))m.kf.pop();m.retDone=false;
+  m.t1=g.t+dur;m.end=[g.cx+dx*k,g.cy+dy*k,g.ch+dh*k];m.kf.push([m.t1,...m.end,'x'])}
+// the points a projectile moves through; end is null when its removal was not logged
+function missilePath(m,t1,end){
+  const kf=m.kf=[];if(m.start)kf.push([m.t0,...m.start]);
+  for(const g of m.segs)if(!kf.length||g.t>kf[kf.length-1][0]||Math.hypot(g.cx-kf[kf.length-1][1],g.cy-kf[kf.length-1][2])>5)kf.push([g.t,g.cx,g.cy,g.ch]);
+  m.noRem=t1===null;
+  if(m.noRem)projEnd(m,1200);else{m.t1=t1;m.end=end;kf.push([t1,...end])}
+  return m}
+
+/* ---------- replay file: the parsed fight as gzipped JSON, see core/FORMAT.md ---------- */
+const FORMAT='gw2-wvw-replay';
+// Raise V when an older viewer could not read the file.
+const V=2;
+// Change PARSER when parse() gives a different result for the same log.
+const PARSER='2026-12-13';
+
+// A list of records is stored as one array per field.
+const num=(scale=1)=>({enc:c=>c.map(v=>Math.round(v*scale)),dec:c=>scale===1?c:c.map(v=>v/scale)});
+const delta=(scale=1)=>({
+  enc:c=>{let p=0;return c.map(v=>{const q=Math.round(v*scale),d=q-p;p=q;return d})},
+  dec:c=>{let p=0;return c.map(d=>(p+=d)/scale)}});
+const int=num(),time=delta(),pos=delta(),raw={enc:c=>c,dec:c=>c};
+const agent={enc:(c,ix)=>c.map(a=>{if(!ix.has(a))throw new Error('Replay refers to an unknown agent');return ix.get(a)}),dec:(c,agents)=>c.map(i=>agents[i])};
+
+const record=fields=>({keys:Object.keys(fields),fields,make:()=>({})});
+const tuple=(...types)=>({keys:types.map((_,i)=>i),fields:types,make:()=>[]});
+function encList(list,S,ix){
+  for(const o of list)for(const k of Object.keys(o))if(!(k in S.fields))throw new Error(`Replay format has no field "${k}"`);
+  return S.keys.map(k=>S.fields[k].enc(list.map(o=>o[k]),ix));
+}
+function decList(cols,S,agents){
+  const C=S.keys.map((k,i)=>S.fields[k].dec(cols[i],agents)),out=new Array(C[0].length);
+  for(let i=0;i<out.length;i++){const o=S.make();for(let j=0;j<C.length;j++)o[S.keys[j]]=C[j][i];out[i]=o}
+  return out;
+}
+
+const LISTS={
+  hits:record({t:time,s:agent,d:agent,sk:int,v:int,r:int,own:agent}),
+  casts:record({t:time,s:agent,sk:int,dur:int}),
+  aims:record({t:time,s:agent,d:agent,sk:int,k:raw,own:agent}),
+  rem:record({t:time,v:agent,by:agent,id:int,k:raw}),
+  fx:record({t:time,t1:time,x:int,y:int,h:int,r:int,own:agent}),
+  cdmg:record({t:time,own:agent,v:int}),
+  sba:record({t:time,own:agent,id:int}),
+  cmd:tuple(time,agent,int),
+  gm:record({t:time,i:int,x:int,y:int,h:int,rm:raw}),
+  objStat:record({t:time,id:int,team:int,type:int,map:int})
+};
+const TRACKS={tr:tuple(time,pos,pos,pos),ev:tuple(time,raw),sp_:tuple(time,int),ws:tuple(time,int),hp:tuple(time,delta(100)),br:tuple(time,delta(100)),fc:tuple(time,num(100),num(100))};
+const BUFF=tuple(time,time);
+const SEG=record({t:time,tx:pos,ty:pos,th:pos,cx:pos,cy:pos,ch:pos,spd:int});
+const MISSILE=record({t0:time,s:agent,own:agent,sk:int,hit:int});
+const AGENT_PLAIN=['n','p','t','ls','gad','eid','pr','sp','ac','g','sq','dmg','strips','cleanses'];
+const TOP_PLAIN=['wvw','serverTs','skills','mapid','dur','pov','squadTeam'];
+
+const known=(o,keys,what)=>{for(const k of Object.keys(o))if(!keys.has(k))throw new Error(`Replay format has no ${what} field "${k}"`)};
+const AGENT_KEYS=new Set([...AGENT_PLAIN,...Object.keys(TRACKS),'id','own','bf']);
+const TOP_KEYS=new Set([...TOP_PLAIN,...Object.keys(LISTS),'agents','missiles']);
+const MISSILE_KEYS=new Set([...MISSILE.keys,'start','segs','kf','noRem','t1','end','retDone']);
+
+// D must come straight from parse(): the viewer changes the object once it opens it.
+function encodeReplay(D,file){
+  known(D,TOP_KEYS,'replay');
+  const ix=new Map(D.agents.map((a,i)=>[a,i])),out={format:FORMAT,v:V,parser:PARSER,file:file||D.file||null};
+  for(const k of TOP_PLAIN)out[k]=D[k];
+  out.agents=D.agents.map(a=>{
+    known(a,AGENT_KEYS,'agent');const r={};
+    for(const k of AGENT_PLAIN)if(a[k]!==undefined)r[k]=a[k];
+    if(a.own)r.own=ix.get(a.own);
+    for(const k in TRACKS){const L=k==='fc'?a.fc.map(([t,v])=>[t,v[0],v[1]]):a[k];if(L.length)r[k]=encList(L,TRACKS[k])}
+    if(a.bf){r.bf={};for(const id in a.bf)r.bf[id]=encList(a.bf[id],BUFF)}
+    return r});
+  // a removed marker is logged at infinity, which JSON cannot hold
+  const gm=D.gm.map(g=>g.rm?{...g,x:0,y:0,h:0}:g);
+  for(const k in LISTS)out[k]=encList(k==='gm'?gm:D[k],LISTS[k],ix);
+  const M=D.missiles;for(const m of M)known(m,MISSILE_KEYS,'projectile');
+  const pick=m=>Object.fromEntries(MISSILE.keys.map(k=>[k,m[k]]));
+  out.missiles={
+    list:encList(M.map(pick),MISSILE,ix),
+    // rounded like the segment times
+    start:M.map(m=>m.start&&m.start.map(Math.round)),
+    end:M.map(m=>m.noRem?null:[Math.round(m.t1-m.t0),...m.end.map(Math.round)]),
+    count:M.map(m=>m.segs.length),
+    segs:encList(M.flatMap(m=>m.segs),SEG)};
+  return out;
+}
+function decodeReplay(F){
+  if(!F||F.format!==FORMAT)throw new Error('Not a parsed GW2 replay file');
+  if(F.v>V)throw new Error('This replay file needs a newer viewer (file version '+F.v+')');
+  const D=F.v===1?decodeV1(F):decodeV2(F);if(F.file)D.file=F.file;return D;
+}
+// version 1 is the parsed object itself, with agent links as {"@":index} and non-finite numbers as {"#":"NaN"}
+function decodeV1(F){
+  const D=F.D,A=D.agents,only=(x,k)=>k in x&&Object.keys(x).length===1;
+  const fix=v=>{for(const k in v){const x=v[k];if(!x||typeof x!=='object')continue;
+    if(only(x,'@'))v[k]=A[x['@']];else if(only(x,'#'))v[k]=Number(x['#']);else fix(x)}};
+  for(const k in D)if(k!=='agents')fix(D[k]);
+  for(const a of A)fix(a);
+  return D;
+}
+function decodeV2(F){
+  const D={};for(const k of TOP_PLAIN)D[k]=F[k];
+  D.agents=F.agents.map((r,id)=>{
+    const a={id};for(const k of AGENT_PLAIN)if(r[k]!==undefined)a[k]=r[k];
+    for(const k in TRACKS)a[k]=r[k]?decList(r[k],TRACKS[k]):[];
+    a.fc=a.fc.map(([t,x,y])=>[t,[x,y]]);
+    if(r.bf){a.bf={};for(const b in r.bf)a.bf[b]=decList(r.bf[b],BUFF)}
+    return a});
+  F.agents.forEach((r,i)=>{if(r.own!==undefined)D.agents[i].own=D.agents[r.own]});
+  for(const k in LISTS)D[k]=decList(F[k],LISTS[k],D.agents);
+  const segs=decList(F.missiles.segs,SEG);let at=0;
+  D.missiles=decList(F.missiles.list,MISSILE,D.agents).map((m,i)=>{
+    const e=F.missiles.end[i];m.start=F.missiles.start[i];m.segs=segs.slice(at,at+=F.missiles.count[i]);
+    return missilePath(m,e&&m.t0+e[0],e&&e.slice(1))});
+  return D;
+}
+
+/* ---------- any supported file (.zevtc, .evtc, .zip, replay file) to a parsed fight ---------- */
+const isReplay=u8=>u8[0]===0x1f&&u8[1]===0x8b||u8[0]===0x7b;
+async function readReplay(buf){
+  const u8=new Uint8Array(buf);
+  if(!isReplay(u8))return parse(await unzip(buf));
+  // a server may already have unpacked it (Content-Encoding: gzip)
+  if(u8[0]===0x7b)return decodeReplay(JSON.parse(new TextDecoder().decode(u8)));
+  if(typeof DecompressionStream==='undefined')throw new Error('This browser cannot unzip; use a current Chrome, Edge or Firefox.');
+  return decodeReplay(await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).json());
+}
+
+globalThis.ReplayCore={PROF,ELITE,BOONS,CONDI,BN,CN,TRACK,MISS,V,PARSER,unzip,parse,projEnd,encodeReplay,decodeReplay,readReplay};
+})();
+</script>
+<script data-cap>window.__SRC0=document.documentElement.outerHTML</script>
+<script id="app">
+{
+const {PROF,ELITE,BOONS,CONDI,BN,CN,TRACK,MISS,projEnd,readReplay}=ReplayCore;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const PC={Guardian:'#72c1d9',Warrior:'#ffd166',Engineer:'#d09c59',Ranger:'#8cdc82',Thief:'#c08f95',Elementalist:'#f68a87',Mesmer:'#b679d5',Necromancer:'#52a76f',Revenant:'#d16e5a'};
+const RES={0:'hit',1:'crit',2:'glance',3:'blocked',4:'evaded',5:'interrupt',6:'invulnerable',7:'blinded',8:'killing blow',9:'downed'};
+// Offline fallback for Seared Borderlands (map 1651), used if the GW2 API can't be reached
+const FALLBACK={1651:{name:'Seared Borderlands',cont:2,floor:3,maxZ:6,mr:[[-30720,-43008],[30720,43008]],cr:[[5630,11518],[8190,15102]],objs:[["Titanpaw","Camp",6914.78,11868.4,-3676.89,39],["Cragtop","Tower",7515.42,12670.3,-4839.9,40],["Sunnyhill","Tower",6276.77,12718.2,-3758.65,38],["Garrison","Keep",6888.59,13070.9,-2800.76,37],["Faithleap","Camp",6043.87,12835.7,-46.16,52],["Foghaven","Camp",7857.45,12808.3,-1533.33,51],["Shadaran Hills","Keep",8084.25,13520.7,-3107.91,32],["Dreadfall Bay","Keep",5867.06,13596.6,-300.69,33],["Bluebriar","Tower",6520.89,13979,-1892.9,35],["Redlake","Tower",7413.05,14049.9,-1821.91,36],["Hero's Lodge","Camp",6915.25,14673.2,-307.1,34],["Bluevale Refuge","Camp",6094.29,14097.1,-687.91,53],["Redwater Lowlands","Camp",7847.75,14142.9,-10.36,50],["Temple of the Fallen","Ruins",6897.13,13979.5,-1168,62],["Norfolk's Hollow","Ruins",6593,13714.7,-0.65,63],["Patrick's Ascent","Ruins",7194.27,13752.1,-2742,66],["Gertzz's Estate","Ruins",6691.21,13343.1,-393,64],["Cohen's Overlook","Ruins",7159.09,13397,-711,65]]}};
+let qCap=3,qStep=0,qSlow=0,qEma=16;const QDPR=()=>Math.min(devicePixelRatio||1,qCap);
+const C={bg:'#12171a',line:'#2a343a',ink:'#e6ece9',mute:'#a3b1b0',us:'#3fd0c0',ea:'#ff5f5a',eb:'#f0b43c'};
+const opt={areas:true,figures:true,terr:true,siege:true,wvwcol:false,cls:true,contours:true,grid3d:true,aoe:false,boons:true,marks:true,icons:true,proj:true,trails:false,names:true,npcs:false,heat:false,height:false,blobs:true,misses:true,map:true,defs:true,score:true,killfeed:true,fightinfo:true,hud:true,ctMin:4000,spikeMin:12000,bld:true,pB:true,pR:true,pT:true,pD:true,slice:0,sliceH:900,sliceR:3000,map2d:true,sharp:true,autoq:true,tagring:true,summons:true,focus:'off',focusR:6000,detail:6000};
+let D=null,A=[],P=[],T=0,playing=false,sel=null,teams={},hmin=0,hmax=1,heat=null,alive=null,MI=null,flip=false,SK={},objs=[];
+const cam={x:0,y:0,z:.05};
+let cv=$('#cv'),cx=cv.getContext('2d');const tl=$('#tl'),tx=tl.getContext('2d'),fig=$('#fig');
+const fmt=ms=>{const s=Math.max(0,ms)/1000;return Math.floor(s/60)+':'+(s%60).toFixed(1).padStart(4,'0')};
+const fmtN=n=>n>=1e6?(n/1e6).toFixed(2)+'M':n>=1e3?Math.round(n/1e3)+'k':String(n);
+const teamCol=t=>opt.wvwcol&&wvwColour(t)?wvwColour(t):teams[t]==='us'?C.us:teams[t]==='ea'?C.ea:teams[t]==='eb'?C.eb:C.mute;
+const teamName=t=>t===-1?'Enemies':teams[t]==='us'?'Your side':teams[t]==='ea'?'Enemy A':teams[t]==='eb'?'Enemy B':'Neutral';
 
 /* ---------- replay helpers ---------- */
 function sample(a,t){
@@ -1008,7 +1139,7 @@ async function openNewest(pickNew){
 async function eveningData(){
   const keep=SCORE;
   try{for(let i=0;i<EVE.length;i++){const e=EVE[i];if(e.sum)continue;$('#esumBody').innerHTML=`<p class="note">Reading fight ${i+1} of ${EVE.length}…</p>`;await new Promise(r=>setTimeout(r,0));
-    let Dx;try{Dx=await readAny(e.ab.slice(0));Dx.file=e.name}catch(x){e.sum={err:true};continue}
+    let Dx;try{Dx=await readReplay(e.ab.slice(0));Dx.file=e.name}catch(x){e.sum={err:true};continue}
     e.sum=withLog(Dx,()=>{buildScore();const sc=SCORE.map(s=>({k:s.k,vu:teams[s.vic]==='us',by:s.by==null?null:teams[s.by]==='us'?'us':'en',who:s.who&&s.who.sq?dn(s.who):null}));
       return {dur:D.dur,map:D.mapid,sc,pl:P.filter(a=>a.sq).map(a=>({n:dn(a),sp:a.sp,dmg:a.dmg||0,st:a.strips||0,cl:a.cleanses||0,dn:a.downs||0,de:a.deaths||0}))}})}}
   finally{SCORE=keep;lastScore=''}
@@ -1052,10 +1183,11 @@ function reportURL(kind,extra){
   return REPO+'/issues/new?title='+encodeURIComponent(bug?'[Bug] ':'[Idea] ')+'&body='+encodeURIComponent(L.join('\n'));
 }
 const reportA=(txt,kind,extra)=>`<a href="${esc(reportURL(kind,extra))}" target="_blank" rel="noopener">${txt}</a>`;
-function showErr(msg){$('#err').innerHTML=esc(msg)+' · '+reportA('Report a problem','bug',msg);if(D)alertBox(msg)}
+function showErr(msg){$('#err').innerHTML=esc(msg)+(SLIM?'':' · '+reportA('Report a problem','bug',msg));if(D)alertBox(msg)}
 // ---------- movable windows: drag to move, × shrinks them to a round bubble, click the bubble to bring them back ----------
 const PHONE=()=>innerWidth<=760;const TOUCH=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0;
-const WIN={};let winZ=30;const WKEY=()=>innerWidth<=760?'gw2r_win_m':'gw2r_win';
+const WIN={};let winZ=30;// ?embed=slim: only the replay, with most windows starting as bubbles
+const SLIM=new URLSearchParams(location.search).get('embed')==='slim',WKEY=()=>innerWidth<=760?'gw2r_win_m':SLIM?'gw2r_win_slim':'gw2r_win';
 const winStore=()=>{try{return JSON.parse(localStorage.getItem(WKEY())||'{}')}catch(e){return {}}};
 const winSave=()=>{const o={};for(const w of Object.values(WIN))o[w.id]={pos:w.pos||null,min:w.min,bpos:w.bpos||null};try{localStorage.setItem(WKEY(),JSON.stringify(o))}catch(e){}};
 const clampXY=(x,y,wd,ht)=>[Math.max(0,Math.min(innerWidth-Math.min(wd,innerWidth)-0,x)),Math.max(0,Math.min(innerHeight-Math.min(ht,40),y))];
@@ -1080,7 +1212,7 @@ function winMin(w,on,quiet){
   if(typeof w==='string')w=WIN[w];if(!w)return;const r0=w.el.getBoundingClientRect();w.min=on;w.el.classList.toggle('wmin',on);
   if(on){if(!w.bub){const b=document.createElement('button');b.className='wbub';b.textContent=w.icon;b.title=w.title+' · click to open, drag to move';document.body.appendChild(b);w.bub=b;
       let s0=null;dragger(b,{onMove:(ph,dx,dy)=>{if(ph==='start'){const r=b.getBoundingClientRect();s0=[r.left,r.top]}else{const [x,y]=clampXY(s0[0]+dx,s0[1]+dy,40,40);b.style.left=x+'px';b.style.top=y+'px';w.bpos=[x,y]}},onEnd:winSave});b.addEventListener('click',()=>winMin(w,false))}
-    let p=w.bpos;if(!p&&innerWidth<=1100){const k=Object.values(WIN).filter(v=>v.min&&v!==w&&v.bub&&!v.bub.hidden).length;p=[innerWidth-52,($('header.top').offsetHeight||48)+70+k*50]}if(!p){const k=Object.keys(WIN).indexOf(w.id);p=r0.width?[r0.left+4,r0.top+4]:[16,innerHeight*.3+k*48];p=clampXY(p[0],p[1],40,40)}
+    let p=w.bpos;if(!p&&(SLIM||innerWidth<=1100)){const k=Object.values(WIN).filter(v=>v.min&&v!==w&&v.bub&&!v.bub.hidden).length;p=[innerWidth-52,($('header.top').offsetHeight||48)+70+k*50]}if(!p){const k=Object.keys(WIN).indexOf(w.id);p=r0.width?[r0.left+4,r0.top+4]:[16,innerHeight*.3+k*48];p=clampXY(p[0],p[1],40,40)}
     w.bub.style.left=p[0]+'px';w.bub.style.top=p[1]+'px';w.bub.hidden=false;w.bpos=p;w.onMin&&w.onMin()}
   else{if(w.bub)w.bub.hidden=true;w.onRestore&&w.onRestore()}
   if(!quiet)winSave();if(D&&!playing)draw();
@@ -1125,7 +1257,7 @@ const mapLabel=id=>MAPNAMES[id]||(packFor(id)||{}).name||('Map '+id);
 function logWhen(name,f){const m=/(\d{4})(\d{2})(\d{2})-(\d{2})(\d{2})(\d{2})/.exec(name||'');return m?new Date(+m[1],m[2]-1,+m[3],+m[4],+m[5],+m[6]):new Date(f&&f.lastModified||0)}
 function sameBytes(a,b){if(a.byteLength!==b.byteLength)return false;const x=new Uint8Array(a),y=new Uint8Array(b);for(let i=0;i<x.length;i++)if(x[i]!==y[i])return false;return true}
 async function addToEvening(files,openWhich){
-  let added=[];for(const f of files){if(!/\.(zevtc|evtc|zip)$/i.test(f.name))continue;const ab=await f.arrayBuffer();let e=EVE.find(x=>x.name===f.name&&sameBytes(x.ab,ab));if(!e){e={name:f.name,ab,when:logWhen(f.name,f),st:null};EVE.push(e)}added.push(e)}
+  let added=[];for(const f of files){if(!/\.(zevtc|evtc|zip|gz|json)$/i.test(f.name))continue;const ab=await f.arrayBuffer();let e=EVE.find(x=>x.name===f.name&&sameBytes(x.ab,ab));if(!e){e={name:f.name,ab,when:logWhen(f.name,f),st:null};EVE.push(e)}added.push(e)}
   EVE.sort((a,b)=>a.when-b.when);renderEve();
   if(openWhich&&added.length){const e=openWhich==='last'?added[added.length-1]:added.reduce((a,b)=>a.when<=b.when?a:b);await openEve(EVE.indexOf(e))}
   if(EVE.length>1&&added.length>1)alertBox(`${EVE.length} fights in this evening's list. Use Fights, ◀ ▶ or Page Up / Page Down to switch.`);
@@ -1135,7 +1267,7 @@ async function openEve(i){const e=EVE[i];if(!e)return false;$('#evep').hidden=tr
   if(!ok){const k=EVE.indexOf(e);if(k>=0)EVE.splice(k,1);renderEve();alertBox(e.name+' is not a readable log, so it was taken out of the fight list.')}return ok}
 let eveScanning=false;
 async function scanEve(){if(eveScanning)return;eveScanning=true;
-  try{for(const e of EVE){if(e.st)continue;try{const Dx=await readAny(e.ab.slice(0));Dx.file=e.name;const st=withLog(Dx,fightStats);e.st={map:Dx.mapid,dur:st.dur,squad:st.squad,enemies:st.enemies,kills:st.kills,deaths:st.deaths}}catch(x){e.st={err:'unreadable'}}renderEve();await new Promise(r=>setTimeout(r,0))}}
+  try{for(const e of EVE){if(e.st)continue;try{const Dx=await readReplay(e.ab.slice(0));Dx.file=e.name;const st=withLog(Dx,fightStats);e.st={map:Dx.mapid,dur:st.dur,squad:st.squad,enemies:st.enemies,kills:st.kills,deaths:st.deaths}}catch(x){e.st={err:'unreadable'}}renderEve();await new Promise(r=>setTimeout(r,0))}}
   finally{eveScanning=false}}
 function renderEve(){
   EVEcur=EVEopen?EVE.indexOf(EVEopen):-1;
@@ -1168,7 +1300,7 @@ async function shareReplay(all){
     const html='<!DOCTYPE html>\n'+head+'\n<script id="embed">window.__EMBED='+JSON.stringify(emb)+'<'+'/script>\n<script id="app">'+js+'<'+'/script>\n</body></html>';
     const blob=new Blob([html],{type:'text/html'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);
     const d0=EVE.length?EVE[0].when:new Date(),pad=x=>String(x).padStart(2,'0');
-    a.download=all?`wvw-evening-${d0.getFullYear()}${pad(d0.getMonth()+1)}${pad(d0.getDate())}-${EVE.length}-fights.html`:LASTLOG.name.replace(/\.(zevtc|evtc|zip)$/i,'')+'-replay.html';
+    a.download=all?`wvw-evening-${d0.getFullYear()}${pad(d0.getMonth()+1)}${pad(d0.getDate())}-${EVE.length}-fights.html`:LASTLOG.name.replace(/\.(zevtc|evtc|zip|gz|json)$/i,'')+'-replay.html';
     document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
     alertBox(`Saved ${a.download} (${(blob.size/1e6).toFixed(1)} MB). Open it in Chrome, Edge or Opera${all?': every fight is in the Fights list':''}.`);
   }catch(e){alertBox('Could not build the replay file: '+(e.message||e))}
@@ -1191,11 +1323,9 @@ async function openFile(f,entry){
   let nd,raw;
   try{
     playing=false;$('#play').textContent='▶ Play';
-    const ab=await f.arrayBuffer();raw=ab.slice(0);const h0=new Uint8Array(ab,0,Math.min(2,ab.byteLength));
-    if((h0[0]===0x1f&&h0[1]===0x8b)||h0[0]===0x7b){$('#status').textContent='Loading the parsed replay…';await new Promise(r=>setTimeout(r,20));nd=await readParsed(ab);nd.file=nd.file||f.name}
-    else{const u8=await unzip(ab);$('#status').textContent='Parsing '+(u8.length/1e6).toFixed(1)+' MB of events…';
+    const ab=await f.arrayBuffer();raw=ab.slice(0);$('#status').textContent='Loading '+f.name+'…';
     await new Promise(r=>setTimeout(r,20));
-    nd=parse(u8);nd.file=f.name}
+    nd=await readReplay(ab);nd.file=nd.file||f.name;
     if(!nd.agents.some(a=>a.p))throw new Error('No player positions in this log');
   }catch(e){showErr('Could not read '+f.name+': '+(e.message||e)+(D?' · the fight that was open stays open.':''));$('#status').textContent='';return false}
   try{
@@ -1235,7 +1365,7 @@ winReg('legend',$('#legend'),{title:'Legend',icon:'ℹ'});winReg('mini',$('#mini
 winReg('skillbar',$('#skillbar'),{title:'Skill bar',icon:'🗡️',onRestore:()=>{lastBar=''}});winReg('hits',$('#hitsp'),{title:'What hit them',icon:'🎯'});{const SW=WIN.skillbar;if(SW&&SW.bub&&!sel)SW.bub.hidden=true}
 // first visit on a phone: start with a clear map, everything else as bubbles
 try{if(PHONE()&&!localStorage.getItem('gw2r_win_m')){for(const id of ['panel','hud','kfeed','mini','legend','kpis'])winMin(id,true,true);$('aside').hidden=true;winSave()}
-  else if(!PHONE()&&innerWidth<=1100&&!localStorage.getItem('gw2r_win')){for(const id of ['hud','mini','kpis'])winMin(id,true,true);winSave()}}catch(e){}
+  else if(!PHONE()&&(SLIM||innerWidth<=1100)&&!localStorage.getItem(WKEY())){for(const id of SLIM?['panel','hud','kpis']:['hud','mini','kpis'])winMin(id,true,true);winSave()}}catch(e){}
 document.body.classList.toggle('touch',TOUCH);
 {const mb=$('#mmenu'),setM=on=>{document.body.classList.toggle('menuopen',on);mb.setAttribute('aria-expanded',on);mb.textContent=on?'✕ Close':'☰ Menu'};
   mb.onclick=e=>{e.stopPropagation();setM(!document.body.classList.contains('menuopen'))};
@@ -1248,7 +1378,7 @@ document.addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA/.test(e.target
 document.addEventListener('pointerdown',e=>{const L=$('#layers');if(L&&L.open&&!L.contains(e.target))L.open=false;const ep=$('#evep');if(ep&&!ep.hidden&&!ep.contains(e.target)&&!e.target.closest('#evnav'))ep.hidden=true},true);
 for(const id of ['#score','#scoreShow'])for(const ev of ['pointerdown','mousedown','dblclick','wheel'])$(id).addEventListener(ev,e=>e.stopPropagation());
 const QS=new URLSearchParams(location.search),EMBED=QS.has('embed');
-if(EMBED){document.body.classList.add('embed');HELPSHOWN=true}
+if(EMBED){document.body.classList.add('embed');HELPSHOWN=true;if(SLIM)document.body.classList.add('slim')}
 // ?replay=<url of a parsed replay (.json / .json.gz)> or ?log=<url of a .zevtc>, optional &name=<file name> &t=<seconds>
 async function openFromURL(){const u=QS.get('replay')||QS.get('log');if(!u)return;let url;try{url=new URL(u,location.href)}catch(e){showErr('That replay link is not valid.');return}
   $('#status').textContent='Downloading the fight…';
@@ -1258,9 +1388,9 @@ async function openFromURL(){const u=QS.get('replay')||QS.get('log');if(!u)retur
   catch(e){showErr('Could not load the fight from '+url.host+': '+(e.message||e)+(e instanceof TypeError?' (the other site may not allow this page to download it)':''));$('#status').textContent=''}}
 if(window.__EMBED)setTimeout(openEmbedded,60);else if(QS.get('replay')||QS.get('log'))setTimeout(openFromURL,60);
 const drop=$('#drop');
-addEventListener('dragover',e=>{e.preventDefault();drop.style.display='grid';drop.classList.add('over')});
-addEventListener('dragleave',e=>{if(!e.relatedTarget){drop.classList.remove('over');if(D)drop.style.display='none'}});
-addEventListener('drop',e=>{e.preventDefault();drop.classList.remove('over');const F=[...e.dataTransfer.files];if(F.length)addToEvening(F,F.length>1?'first':'last');else if(D)drop.style.display='none'});
+addEventListener('dragover',e=>{if(EMBED)return;e.preventDefault();drop.style.display='grid';drop.classList.add('over')});
+addEventListener('dragleave',e=>{if(!EMBED&&!e.relatedTarget){drop.classList.remove('over');if(D)drop.style.display='none'}});
+addEventListener('drop',e=>{if(EMBED)return;e.preventDefault();drop.classList.remove('over');const F=[...e.dataTransfer.files];if(F.length)addToEvening(F,F.length>1?'first':'last');else if(D)drop.style.display='none'});
 $('#openNew').onclick=()=>{drop.style.display='grid'};
 
 /* ---------- fight analysis: boons, spikes, commander, cohesion, phases ---------- */
@@ -3579,11 +3709,6 @@ function mPos(m,t){const K=m.kf;if(!K.length||t<K[0][0]||t>K[K.length-1][0])retu
   const x=a[1]+(b[1]-a[1])*f,y=a[2]+(b[2]-a[2])*f,h=a[3]+(b[3]-a[3])*f,dx=b[1]-a[1],dy=b[2]-a[2],dh=b[3]-a[3],L=Math.hypot(dx,dy,dh);
   if(L<1)return [x,y,h,0,0,0,0];
   return [x,y,h,dx/L,dy/L,dh/L,Math.hypot(x-a[1],y-a[2])+(i>0?260:0)]}
-// end point for projectiles whose removal was not logged: stop at the aimed point, never past the skill's range
-function projEnd(m,range){const g=m.segs[m.segs.length-1],dx=g.tx-g.cx,dy=g.ty-g.cy,dh=g.th-g.ch,dist=Math.hypot(dx,dy);
-  const go=dist>60?Math.min(dist,range):0,k=dist>0?go/dist:0,spd=g.spd>0?g.spd:1000,dur=go>0?go/spd*1000:600;
-  while(m.kf.length&&(m.kf[m.kf.length-1][4]==='x'||m.kf[m.kf.length-1][4]==='r'))m.kf.pop();m.retDone=false;
-  m.t1=g.t+dur;m.end=[g.cx+dx*k,g.cy+dy*k,g.ch+dh*k];m.kf.push([m.t1,...m.end,'x'])}
 // projectiles that fly back to the caster (boomerang-style). The log often only has the way out, so the way back is added.
 const RETURN_NAMES=/^(Grasping Darkness|Tides of Time|Path of Scars|Bladetrail)$/i;
 const isReturning=sk=>{const s=SK[sk];if(s&&s.desc)return /\breturns?\b[^.]*\b(to you|back)\b|\bcomes? back\b|\bboomerang/i.test(s.desc)||RETURN_NAMES.test(s.name||'');return RETURN_NAMES.test(D.skills[sk]||'')};
@@ -3821,7 +3946,7 @@ function renderCompare(){
   if($('#cmpclear'))$('#cmpclear').onclick=()=>{CMP=null;renderCompare()};
   $('#mergefile').onchange=async e=>{for(const f of e.target.files)await mergeFile(f)};
 }
-async function readLog(f){const Dx=await readAny(await f.arrayBuffer());Dx.file=f.name;return Dx}
+async function readLog(f){const Dx=await readReplay(await f.arrayBuffer());Dx.file=f.name;return Dx}
 async function compareWith(f){try{alertBox('Reading '+f.name+'…');const Dx=await readLog(f);CMP=withLog(Dx,fightStats);tab='compare';renderTab()}catch(e){alertBox('Could not read '+f.name+': '+e.message)}}
 
 /* ---------- merge ---------- */
