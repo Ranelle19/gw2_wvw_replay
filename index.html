@@ -1190,9 +1190,13 @@ const WIN={};let winZ=30;// ?embed=slim: only the replay, with most windows star
 const SLIM=new URLSearchParams(location.search).get('embed')==='slim',WKEY=()=>innerWidth<=760?'gw2r_win_m':SLIM?'gw2r_win_slim':'gw2r_win';
 const winStore=()=>{try{return JSON.parse(localStorage.getItem(WKEY())||'{}')}catch(e){return {}}};
 const winSave=()=>{const o={};for(const w of Object.values(WIN))o[w.id]={pos:w.pos||null,min:w.min,bpos:w.bpos||null};try{localStorage.setItem(WKEY(),JSON.stringify(o))}catch(e){}};
-const clampXY=(x,y,wd,ht)=>[Math.max(0,Math.min(innerWidth-Math.min(wd,innerWidth)-0,x)),Math.max(0,Math.min(innerHeight-Math.min(ht,40),y))];
-function winPlace(w,pos){const el=w.el;const r=el.getBoundingClientRect();const [x,y]=clampXY(pos[0],pos[1],r.width||120,r.height||40);
-  el.style.position='fixed';el.style.left=x+'px';el.style.top=y+'px';el.style.right='auto';el.style.bottom='auto';el.style.transform='none';el.dataset.placed='1';w.pos=[x,y]}
+const clampXY=(x,y,wd,ht)=>[Math.max(0,Math.min(innerWidth-Math.min(wd,innerWidth)-0,x)),Math.max(0,Math.min(innerHeight-ht,y))];
+// w.pos and w.bpos are where the user wants a window, winFit and bubFit show it at the nearest spot on screen
+function winFit(w){if(!w.pos)return;const el=w.el,r=el.getBoundingClientRect();if(!r.width)return;const [x,y]=clampXY(w.pos[0],w.pos[1],r.width,r.height);
+  el.style.position='fixed';el.style.left=x+'px';el.style.top=y+'px';el.style.right='auto';el.style.bottom='auto';el.style.transform='none';el.dataset.placed='1';return [x,y]}
+function bubFit(w){if(!w.bub||!w.bpos)return;const s=PHONE()?44:40,[x,y]=clampXY(w.bpos[0],w.bpos[1],s,s);w.bub.style.left=x+'px';w.bub.style.top=y+'px';return [x,y]}
+// a hidden window has no size, so it is fitted once it shows
+const winRO=new ResizeObserver(es=>{for(const e of es){const w=Object.values(WIN).find(v=>v.el===e.target);if(w)winFit(w)}});
 function dragger(node,{onMove,onEnd,onClick,skip}){
   node.addEventListener('pointerdown',e=>{if(e.button!==0||(skip&&e.target.closest(skip)))return;e.stopPropagation();
     const x0=e.clientX,y0=e.clientY;let moved=false;
@@ -1204,16 +1208,17 @@ function dragger(node,{onMove,onEnd,onClick,skip}){
 }
 function winReg(id,el,{title,icon,drag=true,onRestore,onMin}){
   if(!el)return;const w={id,el,title,icon,min:false,pos:null,bpos:null,onRestore,onMin};WIN[id]=w;
-  if(drag){let s0=null;dragger(el,{skip:'button,a,input,select,textarea,canvas,.tabs,.pbody',onMove:(ph,dx,dy)=>{if(ph==='start'){const r=el.getBoundingClientRect();s0=[r.left,r.top];el.style.zIndex=++winZ}else winPlace(w,[s0[0]+dx,s0[1]+dy])},onEnd:()=>{winSave();if(!playing)draw()}})}
+  if(drag){let s0=null;dragger(el,{skip:'button,a,input,select,textarea,canvas,.tabs,.pbody',onMove:(ph,dx,dy)=>{if(ph==='start'){const r=el.getBoundingClientRect();s0=[r.left,r.top];el.style.zIndex=++winZ}else{w.pos=[s0[0]+dx,s0[1]+dy];w.pos=winFit(w)||w.pos}},onEnd:()=>{winSave();if(!playing)draw()}})}
   el.addEventListener('click',e=>{if(e.target.closest('.wx')){e.stopPropagation();winMin(w,true)}});
-  const st=winStore()[id];if(st){w.bpos=st.bpos||null;if(st.pos)requestAnimationFrame(()=>winPlace(w,st.pos));if(st.min)winMin(w,true,true)}
+  const st=winStore()[id];if(st){w.bpos=st.bpos||null;w.pos=st.pos||null;if(st.min)winMin(w,true,true)}
+  winRO.observe(el);
 }
 function winMin(w,on,quiet){
   if(typeof w==='string')w=WIN[w];if(!w)return;const r0=w.el.getBoundingClientRect();w.min=on;w.el.classList.toggle('wmin',on);
   if(on){if(!w.bub){const b=document.createElement('button');b.className='wbub';b.textContent=w.icon;b.title=w.title+' · click to open, drag to move';document.body.appendChild(b);w.bub=b;
-      let s0=null;dragger(b,{onMove:(ph,dx,dy)=>{if(ph==='start'){const r=b.getBoundingClientRect();s0=[r.left,r.top]}else{const [x,y]=clampXY(s0[0]+dx,s0[1]+dy,40,40);b.style.left=x+'px';b.style.top=y+'px';w.bpos=[x,y]}},onEnd:winSave});b.addEventListener('click',()=>winMin(w,false))}
+      let s0=null;dragger(b,{onMove:(ph,dx,dy)=>{if(ph==='start'){const r=b.getBoundingClientRect();s0=[r.left,r.top]}else{w.bpos=[s0[0]+dx,s0[1]+dy];w.bpos=bubFit(w)}},onEnd:winSave});b.addEventListener('click',()=>winMin(w,false))}
     let p=w.bpos;if(!p&&(SLIM||innerWidth<=1100)){const k=Object.values(WIN).filter(v=>v.min&&v!==w&&v.bub&&!v.bub.hidden).length;p=[innerWidth-52,($('header.top').offsetHeight||48)+70+k*50]}if(!p){const k=Object.keys(WIN).indexOf(w.id);p=r0.width?[r0.left+4,r0.top+4]:[16,innerHeight*.3+k*48];p=clampXY(p[0],p[1],40,40)}
-    w.bub.style.left=p[0]+'px';w.bub.style.top=p[1]+'px';w.bub.hidden=false;w.bpos=p;w.onMin&&w.onMin()}
+    w.bpos=p;bubFit(w);w.bub.hidden=false;w.onMin&&w.onMin()}
   else{if(w.bub)w.bub.hidden=true;w.onRestore&&w.onRestore()}
   if(!quiet)winSave();if(D&&!playing)draw();
 }
@@ -1221,7 +1226,7 @@ function winReset(){try{localStorage.removeItem(WKEY())}catch(e){}
   for(const w of Object.values(WIN)){const el=w.el;for(const k of ['position','left','top','right','bottom','transform','zIndex'])el.style[k]='';delete el.dataset.placed;w.pos=null;w.bpos=null;if(w.min)winMin(w,false,true);if(w.bub){w.bub.remove();w.bub=null}}
   alertBox('Windows are back in their default places.');if(D)draw()}
 function winDecorate(){for(const id of ['kpis','legend']){const el=$('#'+id);if(el&&!el.querySelector(':scope > .wx'))el.insertAdjacentHTML('beforeend','<button class="wx" title="Shrink to a bubble">×</button>')}}
-addEventListener('resize',()=>{for(const w of Object.values(WIN))if(w.pos)winPlace(w,w.pos)});
+addEventListener('resize',()=>{for(const w of Object.values(WIN)){winFit(w);bubFit(w)}});
 let LASTLOG=null;
 // scoreboard: every down and death, credited to the side that landed the downing hit / killing blow
 let SCORE=[],lastScore='';
