@@ -1,0 +1,16 @@
+[package]
+name = "map-extract"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+gw2-dat = { git = "https://git.bel.st/belst/gw2viewer.git", rev = "d8f4dbf662ccad9fe9a635736639f250820f2044" }
+gw2-pf = { git = "https://git.bel.st/belst/gw2viewer.git", rev = "d8f4dbf662ccad9fe9a635736639f250820f2044" }
+gw2-media = { git = "https://git.bel.st/belst/gw2viewer.git", rev = "d8f4dbf662ccad9fe9a635736639f250820f2044" }
+anyhow = "1"
+flate2 = "1"
+meshopt = "0.6"
+rayon = "1"
+
+[workspace]
