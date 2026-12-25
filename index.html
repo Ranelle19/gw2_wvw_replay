@@ -3287,7 +3287,7 @@ async function loadProps(key){
   const mfid=new Uint32Array(buf,p,nm);p+=nm*4;const fl=new Float32Array(buf,p,ni*7);
   let NV=0,NT=0;for(let k=0;k<ni;k++){const m=models[mi[k]];NV+=m.nv;NT+=m.nt}
   const P=new Float32Array(NV*3),Ib=new Uint32Array(NT*3),Cv=new Uint8Array(NV);let v0=0,t0=0;
-  const X={n:ni,al:new Uint8Array(ni),cat:new Uint8Array(ni),fid:new Uint32Array(ni),ts:new Uint32Array(ni),tc:new Uint32Array(ni),bs:new Float32Array(ni*4)};
+  const X={n:ni,al:new Uint8Array(ni),cat:new Uint8Array(ni),fid:new Uint32Array(ni),ts:new Uint32Array(ni),tc:new Uint32Array(ni),bs:new Float32Array(ni*4),bb:new Float32Array(ni*6)};
   for(let k=0;k<ni;k++){const m=models[mi[k]],o=k*7,s=fl[o+6];
     // same placement as the game: Euler angles in the order Z, X, Y (three.js convention used by T3D)
     const a=fl[o+3],b=-fl[o+5],c=-fl[o+4],cx=Math.cos(a),sx=Math.sin(a),cy=Math.cos(b),sy=Math.sin(b),cz=Math.cos(c),sz=Math.sin(c);
@@ -3299,7 +3299,7 @@ async function loadProps(key){
     {const cat=Math.min(3,mcat[mi[k]]),vr=((k*2654435761)>>>0)%50;Cv.fill(cat*50+vr,v0,v0+m.nv)}
     const T=m.T;for(let j=0;j<T.length;j++)Ib[t0+j]=T[j]+v0;
     X.al[k]=al[k];X.cat[k]=mcat[mi[k]];X.fid[k]=mfid[mi[k]];X.ts[k]=t0;X.tc[k]=T.length;
-    X.bs.set([(x0+x1)/2,(y0+y1)/2,(h0+h1)/2,Math.hypot(x1-x0,y1-y0,h1-h0)/2],k*4);v0+=m.nv;t0+=T.length}
+    X.bb.set([x0,y0,h0,x1,y1,h1],k*6);X.bs.set([(x0+x1)/2,(y0+y1)/2,(h0+h1)/2,Math.hypot(x1-x0,y1-y0,h1-h0)/2],k*4);v0+=m.nv;t0+=T.length}
   return {nv:NV,P,Ib,Cv,X,key};
 }
 // which placements are drawn: category toggles and objects hidden with Alt+click; always-drawn ones first
@@ -3315,7 +3315,7 @@ function rbCompose(){
   const runs={0:[],1:[]};
   for(const pass of [1,0]){const ks=[];for(let k=0;k<X.n;k++){if(X.al[k]!==pass||!on[X.cat[k]]||RB.hidden.has(X.fid[k]))continue;ks.push(k)}
     ks.sort((a,b)=>cell[a]-cell[b]);let cur=-1;
-    for(const k of ks){if(cell[k]!==cur){cur=cell[k];runs[pass].push([cur,n,0])}I.set(RB.Ib.subarray(X.ts[k],X.ts[k]+X.tc[k]),n);n+=X.tc[k];runs[pass][runs[pass].length-1][2]+=X.tc[k]}
+    for(const k of ks){if(cell[k]!==cur){cur=cell[k];runs[pass].push([cur,n,0,[1e18,1e18,1e18,-1e18,-1e18,-1e18]])}const run=runs[pass][runs[pass].length-1];for(let i=0;i<3;i++){run[3][i]=Math.min(run[3][i],X.bb[k*6+i]);run[3][i+3]=Math.max(run[3][i+3],X.bb[k*6+i+3])}I.set(RB.Ib.subarray(X.ts[k],X.ts[k]+X.tc[k]),n);n+=X.tc[k];run[2]+=X.tc[k]}
     if(pass)nA=n}
   RB.grid={x0,y0,nx,ny,cr,runs};
   RB.I=I;RB.ni=n;RB.nA=nA;RB.ver=(RB.ver||0)+1;
@@ -3324,11 +3324,19 @@ function rbCompose(){
   if(!playing)draw();
 }
 // index ranges of the cells touching every given circle [x,y,r] (no circles: everything)
-function rbRanges(pass,circles){const g=RB.grid;if(!g){return pass?[[0,RB.nA]]:[[RB.nA,RB.ni-RB.nA]]}
-  const out=[];for(const [c,st,cnt] of g.runs[pass]){if(circles.length){const cx=c%g.nx,cy=(c/g.nx)|0,ax=g.x0+cx*CELL,ay=g.y0+cy*CELL,m=g.cr[c];let ok=true;
+// view: only cells the 3D camera sees, nearest first, so that what they hide is skipped per pixel
+function rbRanges(pass,circles,view){const g=RB.grid;if(!g){return pass?[[0,RB.nA]]:[[RB.nA,RB.ni-RB.nA]]}
+  const out=[],ys=rbY(),seen=[];for(const [c,st,cnt,b] of g.runs[pass]){if(circles.length){const cx=c%g.nx,cy=(c/g.nx)|0,ax=g.x0+cx*CELL,ay=g.y0+cy*CELL,m=g.cr[c];let ok=true;
       for(const [x,y,r] of circles){const dx=Math.max(ax-m-x,0,x-(ax+CELL+m)),dy=Math.max(ay-m-y,0,y-(ay+CELL+m));if(dx*dx+dy*dy>r*r){ok=false;break}}if(!ok)continue}
+    if(view){const d=viewDist(b[0],b[1],b[2],b[3],b[4],b[5],ys);if(d>=0)seen.push([st,cnt,d]);continue}
     const l=out[out.length-1];if(l&&l[0]+l[1]===st)l[1]+=cnt;else out.push([st,cnt])}
-  return out}
+  return view?seen.sort((a,b)=>a[2]-b[2]):out}
+// squared distance from the camera to a box (x, y, height; ys flips y), or -1 when the box is out of view
+function viewDist(x0,y0,h0,x1,y1,h1,ys){
+  const {pos,f,r,u,F,W,H}=c3,x=(x0+x1)/2-pos[0],y=(h0+h1)/2*VE-pos[1],z=(y0+y1)/2*ys-pos[2],ex=(x1-x0)/2,ey=(h1-h0)/2*VE,ez=(y1-y0)/2,kx=W/2/F,ky=H/2/F;
+  const out=(a,b,c)=>a*x+b*y+c*z+Math.abs(a)*ex+Math.abs(b)*ey+Math.abs(c)*ez<0;
+  if(out(f[0],f[1],f[2])||out(f[0]*kx-r[0],f[1]*kx-r[1],f[2]*kx-r[2])||out(f[0]*kx+r[0],f[1]*kx+r[1],f[2]*kx+r[2])||out(f[0]*ky-u[0],f[1]*ky-u[1],f[2]*ky-u[2])||out(f[0]*ky+u[0],f[1]*ky+u[1],f[2]*ky+u[2]))return -1;
+  const dx=Math.max(0,Math.abs(x)-ex),dy=Math.max(0,Math.abs(y)-ey),dz=Math.max(0,Math.abs(z)-ez);return dx*dx+dy*dy+dz*dz}
 // Alt+click in 3D: find the object under the mouse (bounding spheres first, then its triangles)
 function propPick(sx,sy){
   if(!RB||!RB.X||!RB.ni)return -1;setup3dCam();const W=cv.clientWidth,H=cv.clientHeight,ys=rbY();
@@ -3402,8 +3410,12 @@ function rtGrid(){const ys=rbY(),{W,H,x0,y0,dx,dy}=RT,h=new Float32Array(W*H);
 function glTerrainFromRT(){
   const T2=rtGrid(),{x0,y0,G,nx,ny,h}=T2,pos=new Float32Array(nx*ny*3),idx=new Uint32Array((nx-1)*(ny-1)*6);let n=0;
   for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const k=j*nx+i;pos[k*3]=x0+i*G;pos[k*3+1]=h[k];pos[k*3+2]=y0+j*G}
-  for(let j=0;j<ny-1;j++)for(let i=0;i<nx-1;i++){const a=j*nx+i,b=a+1,cc=a+nx+1,d=a+nx;idx[n++]=a;idx[n++]=d;idx[n++]=cc;idx[n++]=a;idx[n++]=cc;idx[n++]=b}
-  GL.mesh=glUpload(pos,normalsFor(pos,idx),idx,T2.c);GL.meshKind='real';GL.hi=T2;GL.texRect=[x0,y0,(nx-1)*G,(ny-1)*G];GL.texState='none';
+  const S=32,blocks=[]; // square blocks of ground, so the ones out of view can be skipped
+  for(let J=0;J<ny-1;J+=S)for(let I=0;I<nx-1;I+=S){const st=n,j1=Math.min(ny-1,J+S),i1=Math.min(nx-1,I+S);let h0=1e18,h1=-1e18;
+    for(let j=J;j<=j1;j++)for(let i=I;i<=i1;i++){const v=h[j*nx+i];if(v<h0)h0=v;if(v>h1)h1=v}
+    for(let j=J;j<j1;j++)for(let i=I;i<i1;i++){const a=j*nx+i,b=a+1,cc=a+nx+1,d=a+nx;idx[n++]=a;idx[n++]=d;idx[n++]=cc;idx[n++]=a;idx[n++]=cc;idx[n++]=b}
+    blocks.push([st,n-st,x0+I*G,y0+J*G,h0,x0+i1*G,y0+j1*G,h1])}
+  GL.mesh=glUpload(pos,normalsFor(pos,idx),idx,T2.c);GL.mesh.blocks=blocks;GL.meshKind='real';GL.hi=T2;GL.texRect=[x0,y0,(nx-1)*G,(ny-1)*G];GL.texState='none';
   if(D)for(const o of objs)o.rbTop=undefined;
   glTexFromMapImg();
 }
@@ -3468,8 +3480,8 @@ function rbDraw(){if(!RB||!RB.ni)return true;
   if(L.c>=0){gl.bindBuffer(gl.ARRAY_BUFFER,M.cb);gl.enableVertexAttribArray(L.c);gl.vertexAttribPointer(L.c,1,gl.UNSIGNED_BYTE,false,0,0)}
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,M.ib);
   const fc=FOCC?[[FOCC.x,FOCC.y,FOCC.r]]:[];
-  gl.uniform3f(L.focus,0,0,0);for(const [st,c] of rbRanges(1,fc))gl.drawElements(gl.TRIANGLES,c,gl.UNSIGNED_INT,st*4);          // keeps, towers, camps, ruins: always (inside the fight focus)
-  const rad=+opt.detail||0;if(rad!==0){gl.uniform3f(L.focus,c3.tx,c3.tz,rad<0?0:rad);const cc=rad<0?fc:[[c3.tx,c3.tz,rad],...fc];for(const [st,c] of rbRanges(0,cc))gl.drawElements(gl.TRIANGLES,c,gl.UNSIGNED_INT,st*4)}  // everything else: near the view
+  gl.uniform3f(L.focus,0,0,0);for(const [st,c] of rbRanges(1,fc,true))gl.drawElements(gl.TRIANGLES,c,gl.UNSIGNED_INT,st*4);          // keeps, towers, camps, ruins: always (inside the fight focus)
+  const rad=+opt.detail||0;if(rad!==0){gl.uniform3f(L.focus,c3.tx,c3.tz,rad<0?0:rad);const cc=rad<0?fc:[[c3.tx,c3.tz,rad],...fc];for(const [st,c] of rbRanges(0,cc,true))gl.drawElements(gl.TRIANGLES,c,gl.UNSIGNED_INT,st*4)}  // everything else: near the view
   gl.disableVertexAttribArray(L.p);if(L.c>=0)gl.disableVertexAttribArray(L.c);return true;
 }
 // water: see-through sheets over the ground and the objects
@@ -3898,6 +3910,10 @@ function updMapNote(){const el=$('#glnote');if(!el)return;
 function glDraw(){
   const c=$('#gl'),W=cv.clientWidth,H=cv.clientHeight,dpr=QDPR();
   if(c.width!==Math.round(W*dpr)||c.height!==Math.round(H*dpr)){c.width=Math.round(W*dpr);c.height=Math.round(H*dpr)}
+  // players are on the canvas above this one: while the camera rests, the last picture stays,
+  // from the second one on because a shader's first frame can come out slightly different. A recording reads it back, which needs a fresh one
+  const now=[c.width,c.height,W,H,...c3.pos,...c3.f,c3.tx,c3.ty,c3.tz,c3.dist,VE,rbY(),hmin,hmax,GL.mesh,GL.tex,GL.texState,...(GL.texRect||[]),RB,RB&&RB.ver,FOCC&&FOCC.x,FOCC&&FOCC.y,FOCC&&FOCC.r,...Object.values(opt)],old=GL.last;
+  if(!rec&&old&&old.length===now.length&&now.every((v,i)=>v===old[i])){if(GL.kept)return;GL.kept=true}else GL.kept=false;GL.last=now;
   const gl=GL.gl;gl.viewport(0,0,c.width,c.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
   const m=GL.mesh;if(!m){bldDraw();return}
   gl.enable(gl.DEPTH_TEST);gl.useProgram(GL.prog);const L=GL.loc,n=20,far=400000;
@@ -3910,7 +3926,8 @@ function glDraw(){
   gl.bindBuffer(gl.ARRAY_BUFFER,m.nb);gl.enableVertexAttribArray(L.n);gl.vertexAttribPointer(L.n,3,gl.FLOAT,false,0,0);
   if(L.c>=0){gl.bindBuffer(gl.ARRAY_BUFFER,m.cb);gl.enableVertexAttribArray(L.c);gl.vertexAttribPointer(L.c,1,gl.FLOAT,false,0,0)}
   gl.uniform3f(L.fogc,.133,.204,.247);gl.uniform1f(L.fogd,fogD());gl.uniform1f(L.contour,opt.contours?1:0);gl.uniform1f(L.gridOn,opt.grid3d?1:0);
-  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,m.ib);gl.drawElements(gl.TRIANGLES,m.n,gl.UNSIGNED_INT,0);
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,m.ib);
+  if(m.blocks){for(const b of m.blocks)if(viewDist(b[2],b[3],b[4],b[5],b[6],b[7],1)>=0)gl.drawElements(gl.TRIANGLES,b[1],gl.UNSIGNED_INT,b[0]*4)}else gl.drawElements(gl.TRIANGLES,m.n,gl.UNSIGNED_INT,0);
   bldDraw();waterDraw();
 }
 /* imported terrain (.obj) */
