@@ -40,7 +40,7 @@ button:focus-visible,select:focus-visible,canvas:focus-visible{outline:2px solid
 #tl{display:block;width:100%;height:96px;margin-top:6px;cursor:pointer;touch-action:none}
 .sep{width:1px;align-self:stretch;background:var(--line);margin:0 4px}
 .tlrow{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px}.tlrow select{min-height:32px;font-size:14px}
-#tltip{position:fixed;pointer-events:none;background:var(--panel);border:1px solid var(--line);padding:5px 8px;border-radius:6px;font-size:13px;z-index:6;display:none;white-space:nowrap}
+#tltip{position:fixed;pointer-events:none;background:var(--panel);border:1px solid var(--line);padding:5px 8px;border-radius:6px;font-size:13px;z-index:16;display:none;white-space:nowrap}
 .presets{display:flex;gap:6px;align-items:center;padding-bottom:6px;margin-bottom:4px;border-bottom:1px solid var(--line)}.presets span{color:var(--mute);font-size:13px}
 .legend details summary{cursor:pointer;font-weight:600;list-style:none}.legend .lg{color:var(--mute);font-size:12.5px;margin-top:4px;line-height:1.45}
 #feed .x{color:var(--mute);font-weight:400}
@@ -395,8 +395,9 @@ body.embed #credit b{color:#5eead4}body.embed #credit:hover{color:#fff}
     </div>
     <div class="ctl">
       <div class="tlrow"><div class="row"><button id="play" aria-label="Play or pause">▶ Play</button><span id="clock">0:00.0</span><select id="speed" aria-label="Playback speed"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option><option value="8">8×</option></select><span class="note" id="tlhint" style="margin:0 0 0 6px">click or drag the timeline to jump · hover for details</span></div><select id="tlg" aria-label="Timeline graph"><option value="alive">Graph: players alive</option><option value="dps">Graph: damage per second</option><option value="coh">Graph: blob spread</option><option value="tag">Graph: distance to tag</option><option value="focus">Graph: commander focus</option><option value="press">Graph: commander pressure (WIP)</option></select></div>
-      <canvas id="tl" aria-label="Timeline: click or drag to jump"></canvas><div id="tltip"></div>
+      <canvas id="tl" aria-label="Timeline: click or drag to jump"></canvas>
     </div>
+    <div id="tltip"></div>
   </div>
   <aside>
     <div class="phead" id="phead"><span class="grip" aria-hidden="true">⠿</span><b>Squad &amp; analysis</b><span style="flex:1"></span><button id="pcol" class="sm" title="Collapse">–</button><button id="pclose" class="sm" title="Hide panel">×</button></div>
