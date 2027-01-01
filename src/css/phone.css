@@ -115,9 +115,6 @@
   #score .sc .lost {
     display: none;
   }
-  #scoreShow {
-    top: calc(var(--toph, 48px) + 6px);
-  }
   #kfeed {
     right: 8px;
     left: 8px;
@@ -179,8 +176,4 @@
   max-height: calc(100vh - var(--toph, 52px) - 70px);
   overflow-y: auto;
   overscroll-behavior: contain;
-}
-#score[hidden],
-#scoreShow[hidden] {
-  display: none !important;
 }

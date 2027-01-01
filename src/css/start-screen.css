@@ -30,7 +30,8 @@
   color: var(--mute);
   margin: 8px 0;
 }
-#drop label {
+#drop :is(label, button) {
+  font: inherit;
   display: inline-block;
   margin-top: 14px;
   background: var(--us);

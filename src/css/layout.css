@@ -100,6 +100,23 @@ header.top #layers summary {
   flex-wrap: nowrap;
   white-space: nowrap;
 }
+#kpis .kpi {
+  flex: none;
+}
+/* the commander, whose name can be long */
+#kpis .kpi:has(.ctag) {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@media (max-width: 1360px) {
+  /* skill hits and projectiles */
+  #kpis .kpi:nth-child(5),
+  #kpis .kpi:nth-child(6) {
+    display: none;
+  }
+}
 #kpis .kpi b {
   font-size: 17px;
   display: inline;

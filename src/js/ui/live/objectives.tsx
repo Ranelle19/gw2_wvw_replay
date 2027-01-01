@@ -1,10 +1,11 @@
 import { For, Show, createMemo } from 'solid-js';
-import { COLORS } from '../../constants.js';
-import { objName, ownerAt, wvwColour, wvwName } from '../../map/objectives.js';
-import { state } from '../../state.js';
+import { COLORS } from '../../constants.ts';
+import { objName, ownerAt, wvwColour, wvwName } from '../../map/objectives.ts';
+import { jump } from '../../playback/player.ts';
+import { state } from '../../state.ts';
 import type { Capture, Fight, Objective } from '../../types.ts';
-import { fmt } from '../../util/format.js';
-import { rosterTime } from '../clock.ts';
+import { fmt } from '../../util/format.ts';
+import { rosterTime } from '../../clock.ts';
 
 const ORDER = ['Keep', 'Tower', 'Camp'];
 const rank = (o: Objective) => (ORDER.includes(o.k) ? ORDER.indexOf(o.k) : ORDER.length);
@@ -43,28 +44,30 @@ export function Objectives(props: { fight: Fight }) {
 }
 
 function ObjectiveRow(props: { fight: Fight; objective: Objective }) {
-  const owner = createMemo(() => ownerAt(props.objective.id, rosterTime()) as number | null);
+  const owner = createMemo(() => ownerAt(props.objective.id, rosterTime()));
   return (
     <tr>
       <td>
-        <span class="dot" style={{ background: wvwColour(owner()) || COLORS.mute, 'border-radius': '2px' }} />
+        <span
+          class="dot"
+          style={{ background: (owner() !== null && wvwColour(owner()!)) || COLORS.mute, 'border-radius': '2px' }}
+        />
         {props.objective.n}
       </td>
       <td class="note" style={{ margin: '0' }}>
         {props.objective.k}
       </td>
       <td class="n">
-        {owner() === null ? '–' : wvwName(owner())}
+        {owner() === null ? '–' : wvwName(owner()!)}
         {owner() === props.fight.squadTeam ? ' (you)' : ''}
       </td>
     </tr>
   );
 }
 
-// the click handler in tabs.js jumps to 3 s before data-t
 function CaptureRow(props: { capture: Capture }) {
   return (
-    <tr class="j" data-t={props.capture.t + 3000}>
+    <tr class="j" onClick={() => jump(props.capture.t)}>
       <td>{fmt(props.capture.t)}</td>
       <td>{objName(props.capture.id)}</td>
       <td class="n">

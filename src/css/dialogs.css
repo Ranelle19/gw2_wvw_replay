@@ -7,9 +7,6 @@
   place-items: center;
   padding: 18px;
 }
-#help[hidden] {
-  display: none;
-}
 #mdgal {
   position: fixed;
   inset: 0;
@@ -18,9 +15,6 @@
   display: grid;
   place-items: center;
   padding: 18px;
-}
-#mdgal[hidden] {
-  display: none;
 }
 #mdgal .hbox {
   background: var(--panel);
@@ -89,9 +83,6 @@
   place-items: center;
   padding: 18px;
 }
-#wnew[hidden] {
-  display: none;
-}
 #psend {
   position: fixed;
   inset: 0;
@@ -100,9 +91,6 @@
   display: grid;
   place-items: center;
   padding: 18px;
-}
-#psend[hidden] {
-  display: none;
 }
 #psend .hbox {
   background: var(--panel);
@@ -190,9 +178,6 @@
   display: grid;
   place-items: center;
   padding: 18px;
-}
-#esum[hidden] {
-  display: none;
 }
 #esum .hbox {
   background: var(--panel);

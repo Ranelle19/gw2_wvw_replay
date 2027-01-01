@@ -1,6 +1,6 @@
 import { For, createMemo } from 'solid-js';
-import { teamCol, teamName } from '../../fight/sides.js';
-import { state } from '../../state.js';
+import { teamCol, teamName } from '../../fight/sides.ts';
+import { state } from '../../state.ts';
 
 /** Enemy players by team and specialisation. */
 export function Enemies() {

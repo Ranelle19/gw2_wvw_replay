@@ -1,7 +1,7 @@
 // Picks the hits and casts for the skill feed and joins repeats of a skill into one row.
-import { MISS } from '../../core/game-data.js';
-import { lowerBound } from '../../fight/fight.js';
-import { isUs } from '../../fight/sides.js';
+import { MISS } from '../../core/game-data.ts';
+import { lowerBound } from '../../fight/fight.ts';
+import { isUs } from '../../fight/sides.ts';
 import type { Agent, Cast, FeedFilter, Fight, Hit } from '../../types.ts';
 
 const MAX_ROWS = 12;

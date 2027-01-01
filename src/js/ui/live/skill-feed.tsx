@@ -1,19 +1,19 @@
 import { For, Show, createMemo } from 'solid-js';
-import { RESULT_NAMES } from '../../constants.js';
-import { loadSkills, skName } from '../../fight/skills.js';
-import { loadMap } from '../../map/map-info.js';
-import { draw } from '../../render/draw.js';
-import { dn, srcName } from '../../render/tokens.js';
-import { state } from '../../state.js';
+import { RESULT_NAMES } from '../../constants.ts';
+import { loadSkills, skName } from '../../fight/skills.ts';
+import { loadMap } from '../../map/map-info.ts';
+import { draw } from '../../render/draw.ts';
+import { dn, srcName } from '../../render/tokens.ts';
+import { state } from '../../state.ts';
+import { alertBox } from '../../toast.ts';
 import type { FeedFilter, Fight } from '../../types.ts';
-import { fmt, fmtN } from '../../util/format.js';
-import { alertBox } from '../alert.js';
-import { feedTime } from '../clock.ts';
+import { fmt, fmtN } from '../../util/format.ts';
+import { feedTime } from '../../clock.ts';
+import { type Choices, Segments } from '../components/controls.tsx';
 import { SkillIcon } from '../components/skill-icon.tsx';
-import { renderEffects } from '../effects-tab.js';
 import { type CastRow, type HitRow, feedRows, recentDamage } from './feed.ts';
 
-const FILTERS: [FeedFilter, string][] = [
+const FILTERS: Choices<FeedFilter> = [
   ['all', 'All'],
   ['out', 'Used by them'],
   ['in', 'Hits taken'],
@@ -29,18 +29,13 @@ export function SkillFeed(props: { fight: Fight }) {
           const damage = createMemo(() => recentDamage(props.fight, player(), feedTime()));
           return (
             <>
-              <div class="seg" id="feedf" role="group" aria-label="Filter skill feed">
-                <For each={FILTERS}>
-                  {([filter, label]) => (
-                    <button
-                      aria-pressed={state.feedFilter === filter ? 'true' : 'false'}
-                      onClick={() => (state.feedFilter = filter)}
-                    >
-                      {label}
-                    </button>
-                  )}
-                </For>
-              </div>
+              <Segments
+                id="feedf"
+                label="Filter skill feed"
+                value={state.feedFilter}
+                choices={FILTERS}
+                onChange={filter => (state.feedFilter = filter)}
+              />
               <p class="note" id="feedsum">
                 Last 15 s: dealt <b style={{ color: 'var(--us)' }}>{fmtN(damage().dealt)}</b> · taken{' '}
                 <b style={{ color: 'var(--ea)' }}>{fmtN(damage().taken)}</b>
@@ -155,7 +150,6 @@ function HitItem(props: { row: HitRow }) {
 /** Shows only this skill on the map, or all of them again. */
 function toggleSolo(skill: number) {
   state.soloSkill = state.soloSkill === skill ? null : skill;
-  if (state.tab === 'effects') renderEffects();
   alertBox(
     state.soloSkill !== null
       ? `Showing only ${skName(skill)}. Click it again (or Effects → Stop solo) to show all skills.`

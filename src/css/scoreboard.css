@@ -28,14 +28,6 @@
 #score .schide:hover {
   color: var(--ink);
 }
-#scoreShow {
-  position: fixed;
-  top: calc(var(--toph, 52px) + 54px);
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 12;
-  opacity: 0.85;
-}
 #score .sc {
   background: #12171ae6;
   border: 1px solid var(--line);

@@ -1,19 +1,18 @@
 // Squad tab: the roster by subgroup.
 import { For, Show, createMemo } from 'solid-js';
-import { render } from '@solidjs/web';
-import { PROF_COLORS } from '../constants.js';
-import { cmdAt } from '../fight/analysis.js';
-import { lifeState, sample } from '../fight/fight.js';
-import { cam } from '../render/camera2d.js';
-import { draw } from '../render/draw.js';
-import { spotToggle } from '../render/spotlight.js';
-import { state } from '../state.js';
+import { rosterTime } from '../clock.ts';
+import { PROF_COLORS } from '../constants.ts';
+import { cmdAt } from '../fight/analysis.ts';
+import { lifeState, sample } from '../fight/fight.ts';
+import { cam } from '../render/camera2d.ts';
+import { draw } from '../render/draw.ts';
+import { spotToggle } from '../render/spotlight.ts';
+import { state } from '../state.ts';
 import type { Agent } from '../types.ts';
-import { $ } from '../util/dom.js';
-import { fmtD, fmtN, pct } from '../util/format.js';
-import { rosterTime } from './clock.ts';
+import { fmtD, fmtN, pct } from '../util/format.ts';
+import { openPlayerMenu } from './player-menu.tsx';
 
-function SquadTab() {
+export function SquadTab() {
   return (
     <section>
       <p class="lab">Squad</p>
@@ -41,9 +40,7 @@ function SquadTab() {
             </tr>
           </thead>
           <tbody id="roster">
-            <Show when={state.fight} keyed>
-              <Roster />
-            </Show>
+            <Roster />
           </tbody>
         </table>
       </div>
@@ -67,7 +64,7 @@ function Roster() {
       .map(([name, players]) => ({ name, players: players.sort((a, b) => b.dmg - a.dmg) }))
       .sort((a, b) => +a.name - +b.name);
   });
-  const commander = createMemo(() => cmdAt(rosterTime()) as Agent | null);
+  const commander = createMemo(() => cmdAt(rosterTime()));
   return (
     <For each={subgroups()}>
       {group => (
@@ -93,6 +90,10 @@ function PlayerRow(props: { player: Agent; commander: boolean }) {
       class={['p', `st-${life()}`, { sel: state.selected === props.player, spot: state.spotlight.has(props.player) }]}
       data-id={props.player.id}
       tabindex="0"
+      onContextMenu={e => {
+        e.preventDefault();
+        openPlayerMenu(props.player, e.clientX, e.clientY);
+      }}
       onClick={e => {
         if (e.ctrlKey || e.shiftKey || e.metaKey) spotToggle([props.player]);
         else toggleFollow(props.player);
@@ -133,8 +134,4 @@ function toggleFollow(player: Agent) {
     cam.z = Math.max(cam.z, 0.25);
   }
   draw();
-}
-
-export function initSquadTab() {
-  render(() => <SquadTab />, $('#pane-squad'));
 }

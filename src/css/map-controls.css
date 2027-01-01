@@ -107,11 +107,11 @@ canvas:focus-visible {
   border-radius: 6px;
   font-size: 13px;
   z-index: 16;
-  display: none;
   white-space: nowrap;
 }
 .presets {
   display: flex;
+  flex-wrap: wrap;
   gap: 6px;
   align-items: center;
   padding-bottom: 6px;

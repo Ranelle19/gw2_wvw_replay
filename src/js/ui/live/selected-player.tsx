@@ -1,17 +1,16 @@
 import { For, Show, createMemo } from 'solid-js';
-import { BN, MISS } from '../../core/game-data.js';
-import { analyze, boonAt } from '../../fight/analysis.js';
-import { lifeState, sample } from '../../fight/fight.js';
-import { isUs, teamName } from '../../fight/sides.js';
-import { skName } from '../../fight/skills.js';
-import { draw } from '../../render/draw.js';
-import { barAt, dn, hpAt } from '../../render/tokens.js';
-import { state } from '../../state.js';
+import { BN, MISS } from '../../core/game-data.ts';
+import { analyze, boonAt } from '../../fight/analysis.ts';
+import { lifeState, sample } from '../../fight/fight.ts';
+import { isUs, teamName } from '../../fight/sides.ts';
+import { skName } from '../../fight/skills.ts';
+import { draw } from '../../render/draw.ts';
+import { barAt, dn, hpAt } from '../../render/tokens.ts';
+import { state } from '../../state.ts';
 import type { Agent, Fight } from '../../types.ts';
-import { fmtD, fmtN, pct } from '../../util/format.js';
-import { rosterTime } from '../clock.ts';
+import { fmtD, fmtN, pct } from '../../util/format.ts';
+import { rosterTime } from '../../clock.ts';
 import { SkillIcon } from '../components/skill-icon.tsx';
-import { renderTab } from '../tabs.js';
 
 export function SelectedPlayer(props: { fight: Fight }) {
   return (
@@ -40,7 +39,6 @@ function Details(props: { fight: Fight; player: Agent }) {
   const toggleCommander = () => {
     state.manualCommander = state.manualCommander === props.player ? null : props.player;
     analyze();
-    renderTab();
     draw();
   };
   return (
@@ -83,7 +81,7 @@ function condition(player: Agent, time: number) {
   if (!pos) return 'Not visible right now';
   const barrier = barAt(player, time);
   return [
-    LIFE[lifeState(player, time) as keyof typeof LIFE],
+    LIFE[lifeState(player, time)],
     `health ${Math.round(hpAt(player, time))}%${barrier > 0 ? ` + ${Math.round(barrier)}% barrier` : ''}`,
     `height ${Math.round(pos[3])}`,
   ].join(' · ');
@@ -104,7 +102,7 @@ function squadStats(player: Agent) {
 function Boons(props: { player: Agent }) {
   const active = createMemo(() =>
     Object.entries(BN)
-      .map(([id, [name, color]]) => ({ name, color, stacks: boonAt(props.player, id, rosterTime()) as number }))
+      .map(([id, [name, color]]) => ({ name, color, stacks: boonAt(props.player, +id, rosterTime()) }))
       .filter(boon => boon.stacks > 0),
   );
   return (

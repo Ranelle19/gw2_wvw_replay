@@ -1,6 +1,6 @@
 import { Match, Switch } from 'solid-js';
-import { chapterLabel } from '../../fight/skills.js';
-import { state } from '../../state.js';
+import { chapterLabel } from '../../fight/skills.ts';
+import { state } from '../../state.ts';
 
 export function SkillIcon(props: { id: number }) {
   const skill = () => state.skills[props.id];
@@ -17,7 +17,7 @@ export function SkillIcon(props: { id: number }) {
             background: '#3a2a12',
           }}
         >
-          {chapterLabel(skill()?.name)}
+          {chapterLabel(skill()?.name ?? '')}
         </span>
       </Match>
       <Match when={skill()?.icon}>{icon => <img src={icon()} alt="" loading="lazy" />}</Match>
