@@ -18,7 +18,7 @@ body.embed #drop.over {
   body.slim .legend {
     top: calc(var(--toph, 52px) + 54px);
   }
-  body.slim:has(#kpis.wmin) :is(#score, #scoreShow, .legend) {
+  body.slim:has(#kpis.wmin) :is(#score, .legend) {
     top: calc(var(--toph, 52px) + 8px);
   }
 }

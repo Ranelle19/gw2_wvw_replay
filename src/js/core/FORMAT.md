@@ -2,7 +2,7 @@
 
 Gzipped JSON, named `*.replay.json.gz`. It holds what `parse()` reads from an arcdps log. Spikes, pressure and other analysis are not in it: the viewer works those out when it opens the file.
 
-`core/replay-core.js` writes it (`encodeReplay`) and reads it (`decodeReplay`). The field lists there, `LISTS`, `TRACKS`, `SEG` and `MISSILE`, are the full schema. The encoder throws on a field the schema doesn't know, so new parser fields can't go missing unnoticed.
+`core/replay-file.ts` writes it (`encodeReplay`) and reads it (`decodeReplay`). The field lists there, `LISTS`, `TRACKS`, `SEG` and `MISSILE`, are the full schema. The encoder throws on a field the schema doesn't know, so new parser fields can't go missing unnoticed.
 
 ## Header
 

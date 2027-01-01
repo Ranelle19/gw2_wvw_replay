@@ -17,9 +17,6 @@
   font-size: 13px;
   box-shadow: 0 6px 20px #0008;
 }
-#spotbar[hidden] {
-  display: none;
-}
 #spotbar b {
   color: #ffd23f;
 }
@@ -256,4 +253,9 @@ tr.p.spot td:first-child {
   background: #c46cff;
   clip-path: path('M6 15 C4.5 12.5 0 10 0 6 A6 6 0 0 1 12 6 C12 10 7.5 12.5 6 15 Z');
   filter: drop-shadow(0 0 3px #c46cff);
+}
+#skillbar .wx {
+  position: static;
+  font-size: 16px;
+  padding: 0 9px;
 }

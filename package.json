@@ -3,21 +3,30 @@
   "private": true,
   "type": "module",
   "engines": {
-    "node": ">=22"
+    "node": ">=22.18"
   },
   "scripts": {
-    "build": "node tools/build.mjs",
-    "dev": "node tools/build.mjs --serve",
+    "build": "node tools/build.ts",
+    "dev": "node tools/build.ts --serve",
     "format": "prettier --write .",
-    "lint": "eslint . && prettier --check .",
-    "test": "node test/smoke.mjs"
+    "lint": "eslint . && tsc && tsc -p tools && prettier --check .",
+    "test": "node test/smoke.ts"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@solidjs/compiler": "2.0.5",
+    "@types/node": "^22.20.8",
     "esbuild": "^0.28.2",
     "eslint": "^10.17.0",
+    "eslint-plugin-solid": "^0.20.1",
     "globals": "^17.15.1",
     "prettier": "^3.10.3",
-    "puppeteer-core": "^26.3.0"
+    "puppeteer-core": "^26.3.0",
+    "typescript": "~6.0",
+    "typescript-eslint": "^8.79.0"
+  },
+  "dependencies": {
+    "@solidjs/web": "2.0.6",
+    "solid-js": "2.0.6"
   }
 }

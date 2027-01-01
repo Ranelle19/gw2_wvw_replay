@@ -23,9 +23,6 @@
   border-color: var(--us);
   transform: scale(1.08);
 }
-.wbub[hidden] {
-  display: none;
-}
 .wx {
   position: absolute;
   top: 3px;
@@ -67,6 +64,7 @@
 }
 #legend {
   cursor: move;
+  padding-right: 26px;
 }
 #legend > .wx {
   top: 4px;

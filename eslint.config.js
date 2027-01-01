@@ -1,5 +1,9 @@
 import js from '@eslint/js';
+import solid from 'eslint-plugin-solid/configs/v2';
 import globals from 'globals';
+import ts from 'typescript-eslint';
+
+const TS = ['**/*.ts', '**/*.tsx'];
 
 export default [
   { ignores: ['dist/', 'tools/map-extract/'] },
@@ -14,10 +18,13 @@ export default [
       'no-unused-vars': ['error', { args: 'none', caughtErrors: 'none' }],
     },
   },
+  // tsc already reports undefined and unused names
+  { files: TS, languageOptions: { parser: ts.parser }, rules: { 'no-undef': 'off', 'no-unused-vars': 'off' } },
+  { ...solid, files: TS },
   { files: ['src/js/**'], languageOptions: { globals: globals.browser } },
-  // the log parser also runs in Node (tools/replay-parse.mjs)
+  // the log parser also runs in Node (tools/replay-parse.ts)
   { files: ['src/js/core/**'], languageOptions: { globals: globals['shared-node-browser'] } },
   { files: ['tools/**', 'test/**', '*.js'], languageOptions: { globals: globals.node } },
   // runs partly inside the page
-  { files: ['test/smoke.mjs'], languageOptions: { globals: globals.browser } },
+  { files: ['test/smoke.ts'], languageOptions: { globals: globals.browser } },
 ];

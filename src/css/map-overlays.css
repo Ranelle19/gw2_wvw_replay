@@ -187,14 +187,9 @@
 #sqhud .pp i[hidden] {
   display: none;
 }
-#sqhud[hidden],
-#kfeed[hidden] {
-  display: none !important;
-}
 body.cinema aside,
 body.cinema #kpis,
 body.cinema #score,
-body.cinema #scoreShow,
 body.cinema #legend,
 body.cinema #miniwrap,
 body.cinema #sqhud,
