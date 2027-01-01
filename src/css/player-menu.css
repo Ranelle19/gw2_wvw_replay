@@ -1,0 +1,71 @@
+#ctx {
+  position: fixed;
+  z-index: 30;
+  min-width: 280px;
+  background: #151b1ff8;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 6px;
+  box-shadow: 0 14px 40px #000a;
+  backdrop-filter: blur(6px);
+}
+#ctx .ch {
+  font-weight: 700;
+  padding: 4px 8px 6px;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+#ctx .ch span {
+  color: var(--mute);
+  font-weight: 400;
+  font-size: 13px;
+}
+#ctx button[data-c] {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  min-height: 34px;
+  border: 0;
+  background: transparent;
+  font:
+    14px 'Segoe UI',
+    system-ui,
+    sans-serif;
+  text-align: left;
+  border-radius: 6px;
+  padding: 0 8px;
+}
+#ctx button[data-c]:hover:not(:disabled) {
+  background: #3fd0c01f;
+}
+#ctx button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+#ctx em {
+  color: var(--mute);
+  font-style: normal;
+  font-size: 13px;
+}
+#ctx hr {
+  border: 0;
+  border-top: 1px solid var(--line);
+  margin: 4px 0;
+}
+#ctx .rr {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  font-size: 14px;
+}
+#ctx .rr span {
+  flex: 1;
+}
+#ctx .rr button {
+  min-height: 28px;
+  padding: 0 7px;
+  font-size: 12.5px;
+}

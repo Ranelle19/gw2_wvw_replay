@@ -1,0 +1,179 @@
+/* phones: full-screen map, compact top bar, tools in a menu sheet, panel as a bottom sheet */
+@media (max-width: 760px) {
+  header.top {
+    padding: 5px 8px;
+    gap: 6px;
+  }
+  header.top h1 {
+    font-size: 15px;
+    max-width: none;
+    flex: 1;
+    min-width: 0;
+    line-height: 1.2;
+  }
+  header.top h1 small {
+    display: none;
+  }
+  #mmenu {
+    display: inline-flex;
+    align-items: center;
+    min-height: 38px;
+    font-size: 15px;
+    padding: 0 12px;
+    font-weight: 700;
+  }
+  header.top .tools {
+    display: none;
+  }
+  body.menuopen header.top .tools {
+    display: flex;
+    position: fixed;
+    left: 6px;
+    right: 6px;
+    top: calc(var(--toph, 48px) + 4px);
+    flex-wrap: wrap;
+    gap: 6px;
+    justify-content: flex-start;
+    background: #151b1ffa;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 10px;
+    z-index: 45;
+    max-height: 72vh;
+    overflow: auto;
+    box-shadow: 0 12px 40px #000c;
+  }
+  body.menuopen header.top .tools .sep {
+    display: none;
+  }
+  body.menuopen header.top {
+    z-index: 50;
+  }
+  header.top .tools button,
+  header.top .tools select,
+  header.top #layers summary {
+    min-height: 42px;
+    font-size: 15px;
+  }
+  header.top .tools select {
+    max-width: none;
+  }
+  #layers .pop {
+    position: fixed;
+    left: 8px;
+    right: 8px;
+    top: 14vh;
+    max-height: 70vh;
+  }
+  aside {
+    left: 0 !important;
+    right: 0;
+    top: auto !important;
+    bottom: calc(var(--ctlh, 90px) + 6px);
+    width: auto;
+    max-height: calc(100vh - var(--toph, 48px) - var(--ctlh, 90px) - 20px);
+    border-radius: 14px 14px 0 0;
+  }
+  .phead {
+    cursor: default;
+  }
+  aside:not([hidden]):not(.wmin) {
+    z-index: 42 !important;
+  }
+  .ctl {
+    left: 4px;
+    right: 4px;
+    bottom: 4px;
+    padding: 4px 8px 6px;
+  }
+  #tl {
+    height: 46px;
+  }
+  #tlhint,
+  #tlg {
+    display: none;
+  }
+  #score {
+    gap: 4px;
+    top: calc(var(--toph, 48px) + 6px);
+    max-width: calc(100vw - 8px);
+  }
+  #score .sc {
+    min-width: 0;
+    padding: 3px 6px 4px;
+  }
+  #score .sc h4 {
+    font-size: 10.5px;
+  }
+  #score .sc .nums {
+    font-size: 18px;
+    gap: 7px;
+  }
+  #score .sc .nums small {
+    font-size: 9px;
+  }
+  #score .sc .lost {
+    display: none;
+  }
+  #kfeed {
+    right: 8px;
+    left: 8px;
+    max-width: none;
+    bottom: calc(var(--safeb, 0px) + 6px);
+  }
+  #kfeed .kf {
+    font-size: 12px;
+  }
+  #kfeed .kf:nth-child(n + 4) {
+    display: none;
+  }
+  #kpis {
+    left: 8px;
+    right: 8px;
+    max-width: none;
+    top: calc(var(--toph, 48px) + 70px);
+  }
+  #sqhud {
+    max-width: calc(100vw - 16px);
+    overflow: auto;
+  }
+  .fig #mini {
+    width: 170px;
+    height: 170px;
+  }
+  #spotbar {
+    max-width: calc(100vw - 16px);
+    min-width: 0;
+  }
+  #skillbar {
+    max-width: calc(100vw - 8px);
+    overflow-x: auto;
+  }
+  .wbub {
+    width: 44px;
+    height: 44px;
+  }
+  #ctx {
+    z-index: 46 !important;
+  }
+}
+/* touch screens: bigger targets */
+@media (pointer: coarse) {
+  .ctl button,
+  .ctl select,
+  .phead button,
+  .tabs button {
+    min-height: 40px;
+  }
+  .wx {
+    min-width: 34px;
+    min-height: 34px;
+  }
+}
+
+/* menu never runs off the window: it scrolls instead */
+#layers .pop {
+  max-height: calc(100vh - var(--toph, 52px) - 70px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}

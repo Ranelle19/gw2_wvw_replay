@@ -1,0 +1,261 @@
+#spotbar {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  top: calc(var(--toph, 60px) + 86px);
+  z-index: 19;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  max-width: calc(100vw - 900px);
+  min-width: 340px;
+  background: #151b1ff2;
+  border: 1px solid #ffd23f88;
+  border-radius: 22px;
+  padding: 4px 10px;
+  font-size: 13px;
+  box-shadow: 0 6px 20px #0008;
+}
+#spotbar b {
+  color: #ffd23f;
+}
+tr.p.spot td:first-child {
+  box-shadow: inset 3px 0 #ffd23f;
+}
+#spotbar .sp {
+  border-left: 3px solid var(--c);
+  min-height: 24px;
+}
+#spotbar label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--mute);
+}
+#spotbar input {
+  width: 90px;
+}
+#skillbar {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(var(--ctlh, 130px) + 24px);
+  z-index: 17;
+  background: #151b1ff0;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 6px 10px 8px;
+  box-shadow: 0 10px 30px #0009;
+  max-width: calc(100vw - 24px);
+}
+.sbh {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 14px;
+  margin-bottom: 4px;
+}
+.sbh button {
+  min-height: 26px;
+  padding: 0 8px;
+}
+.sbrow {
+  display: flex;
+  gap: 4px;
+  margin-top: 4px;
+  align-items: flex-end;
+}
+.sbgap {
+  width: 10px;
+}
+.sb {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  border-radius: 6px;
+  background: #0e1316;
+  border: 1px solid var(--line);
+  overflow: hidden;
+  flex: none;
+}
+.sb img,
+.sb .ph {
+  width: 100%;
+  height: 100%;
+  display: block;
+  border-radius: 0;
+}
+.sb.unused img {
+  filter: grayscale(0.7) brightness(0.6);
+}
+.sb.empty {
+  background: #0e131680;
+  border-style: dashed;
+}
+.sb i {
+  position: absolute;
+  left: 2px;
+  bottom: 0;
+  font:
+    700 10px Bahnschrift,
+    'Arial Narrow',
+    sans-serif;
+  color: #fff;
+  text-shadow: 0 0 3px #000;
+  font-style: normal;
+}
+.sb .cd {
+  position: absolute;
+  inset: 0;
+  background: conic-gradient(#000000b8 var(--f), transparent 0);
+}
+.sb .cdt {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font:
+    800 13px Bahnschrift,
+    'Arial Narrow',
+    sans-serif;
+  color: #fff;
+  text-shadow: 0 0 4px #000;
+}
+.bi {
+  position: relative;
+  display: inline-block;
+  width: 26px;
+  height: 36px;
+  text-align: center;
+}
+.bi img {
+  width: 26px;
+  height: 26px;
+  display: block;
+  border-radius: 4px;
+  border: 1px solid var(--c);
+  box-sizing: border-box;
+}
+.bi.cond img {
+  border-style: dashed;
+}
+.bi em {
+  position: absolute;
+  right: -2px;
+  top: 12px;
+  font:
+    800 11px Bahnschrift,
+    'Arial Narrow',
+    sans-serif;
+  font-style: normal;
+  color: #fff;
+  text-shadow:
+    0 0 3px #000,
+    0 0 3px #000;
+}
+.bi i {
+  display: block;
+  font:
+    600 9.5px 'Segoe UI',
+    system-ui,
+    sans-serif;
+  font-style: normal;
+  color: var(--mute);
+  line-height: 10px;
+}
+.conds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  align-items: center;
+  margin: 2px 0 2px;
+}
+.conds .cl {
+  font-size: 11px;
+  color: var(--mute);
+  margin-right: 4px;
+}
+.bc.cond {
+  border-style: dashed;
+}
+.boons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  max-width: 360px;
+  align-self: center;
+}
+.bc {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 3px;
+  padding: 2px 5px;
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--c) 22%, #0e1316);
+  border: 1px solid var(--c);
+  font-size: 11px;
+  line-height: 1.2;
+}
+.bc b {
+  color: var(--c);
+  font-weight: 700;
+}
+.bc em {
+  font-style: normal;
+  color: #fff;
+}
+.bc i {
+  font-style: normal;
+  color: var(--mute);
+}
+.sbhp {
+  position: relative;
+  height: 14px;
+  margin: 6px 0 2px;
+  background: #0e1316;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.sbhp span {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+}
+.sbhp .bar {
+  background: #f4e7b8;
+  height: 4px;
+  top: 0;
+  bottom: auto;
+  opacity: 0.9;
+}
+.sbhp b {
+  position: relative;
+  display: block;
+  text-align: center;
+  font-size: 11px;
+  line-height: 14px;
+  color: #fff;
+  text-shadow: 0 0 3px #000;
+}
+.sb.flash {
+  box-shadow:
+    0 0 0 2px var(--eb),
+    0 0 12px var(--eb);
+}
+.ctag {
+  display: inline-block;
+  width: 12px;
+  height: 15px;
+  margin: 0 5px -2px 0;
+  background: #c46cff;
+  clip-path: path('M6 15 C4.5 12.5 0 10 0 6 A6 6 0 0 1 12 6 C12 10 7.5 12.5 6 15 Z');
+  filter: drop-shadow(0 0 3px #c46cff);
+}
+#skillbar .wx {
+  position: static;
+  font-size: 16px;
+  padding: 0 9px;
+}

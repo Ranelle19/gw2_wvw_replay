@@ -1,0 +1,85 @@
+// Ids and names from the game that the log parser and the viewer share.
+import type { Profession } from '../types.ts';
+
+export const PROF: Record<number, Exclude<Profession, '?'> | undefined> = {
+  1: 'Guardian',
+  2: 'Warrior',
+  3: 'Engineer',
+  4: 'Ranger',
+  5: 'Thief',
+  6: 'Elementalist',
+  7: 'Mesmer',
+  8: 'Necromancer',
+  9: 'Revenant',
+};
+export const ELITE: Record<number, string | undefined> = {
+  5: 'Druid',
+  7: 'Daredevil',
+  18: 'Berserker',
+  27: 'Dragonhunter',
+  34: 'Reaper',
+  40: 'Chronomancer',
+  43: 'Scrapper',
+  48: 'Tempest',
+  52: 'Herald',
+  55: 'Soulbeast',
+  56: 'Weaver',
+  57: 'Holosmith',
+  58: 'Deadeye',
+  59: 'Mirage',
+  60: 'Scourge',
+  61: 'Spellbreaker',
+  62: 'Firebrand',
+  63: 'Renegade',
+  64: 'Harbinger',
+  65: 'Willbender',
+  66: 'Virtuoso',
+  67: 'Catalyst',
+  68: 'Bladesworn',
+  69: 'Vindicator',
+  70: 'Mechanist',
+  71: 'Specter',
+  72: 'Untamed',
+  73: 'Troubadour',
+  74: 'Paragon',
+  75: 'Amalgam',
+  76: 'Ritualist',
+  77: 'Antiquary',
+  78: 'Galeshot',
+  79: 'Conduit',
+  80: 'Evoker',
+  81: 'Luminary',
+};
+export const BOONS = new Set([1122, 743, 26980, 1187, 30328, 717, 740, 725, 873, 5974, 718, 719, 726]);
+export const CONDI = new Set([736, 737, 861, 723, 19426, 720, 722, 721, 791, 727, 26766, 27705, 742, 738]);
+/** Boons shown in the viewer: id -> name and colour. */
+export const BN: Record<number, [name: string, colour: string]> = {
+  1122: ['Stability', '#f0b43c'],
+  743: ['Aegis', '#9fd3ff'],
+  26980: ['Resistance', '#c58bff'],
+  1187: ['Quickness', '#ffe066'],
+  30328: ['Alacrity', '#ff7ad9'],
+  717: ['Protection', '#6fa8ff'],
+  740: ['Might', '#ff8c42'],
+  725: ['Fury', '#ff5f5a'],
+  873: ['Resolution', '#7be07b'],
+  5974: ['Superspeed', '#9be9ff'],
+};
+export const CN: Record<number, [name: string, colour: string]> = {
+  736: ['Bleeding', '#e0473c'],
+  737: ['Burning', '#ff8a1f'],
+  861: ['Confusion', '#d46cff'],
+  723: ['Poison', '#6fcf3a'],
+  19426: ['Torment', '#9b6bff'],
+  720: ['Blind', '#c9c9c9'],
+  722: ['Chilled', '#7fd3ff'],
+  721: ['Crippled', '#c79a6b'],
+  791: ['Fear', '#a95cff'],
+  727: ['Immobile', '#b07a4a'],
+  26766: ['Slow', '#d9b3ff'],
+  27705: ['Taunt', '#ff5f8f'],
+  742: ['Weakness', '#d9c36b'],
+  738: ['Vulnerability', '#ff7a7a'],
+};
+export const TRACK = new Set([...Object.keys(BN), ...Object.keys(CN)].map(Number));
+export const MISS = new Set([3, 4, 6, 7]);
