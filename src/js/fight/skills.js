@@ -13,6 +13,7 @@ import { renderEffects } from '../ui/effects-tab.js';
 import { $, esc } from '../util/dom.js';
 
 export async function loadSkills() {
+  state.iconStatus = null;
   const ids = [
     ...new Set([
       ...state.fight.hits.map(h => h.sk),
@@ -57,13 +58,11 @@ export async function loadSkills() {
       }
     }
   }
-  iconNote = ok
+  const note = ok
     ? `Icons: ${Object.keys(state.skills).length} of ${ids.length} skills loaded from the GW2 API.`
     : 'Icons and the map image could not load: the GW2 API is not reachable. If you opened this inside the Claude app preview, save the file and open it in Chrome, Edge or Firefox instead (the preview blocks internet access). Otherwise check your connection.';
-  $('#iconnote').textContent = iconNote;
-  $('#iconbar').textContent = iconNote;
-  $('#iconbar').style.color = ok ? '' : 'var(--eb)';
-  $('#retry').hidden = ok;
+  $('#iconnote').textContent = note;
+  state.iconStatus = { ok, note };
   state.buffIcons = null;
   refineMissiles();
   addReturns();
@@ -71,15 +70,12 @@ export async function loadSkills() {
   buildUses();
   buildAreas();
   skillStats();
-  drawn.feed = '';
-  drawn.roster = '';
+  state.skills = { ...state.skills };
   if (state.tab === 'effects') renderEffects();
   draw();
 }
 
 let iconCount = 0;
-
-let iconNote = '';
 
 // load images in CORS mode so the canvas stays recordable; fall back to plain loading if the server refuses
 export function corsImg(url, onload) {
@@ -126,11 +122,16 @@ export function drawIcon(im, x, y, sz, ring, alpha = 1) {
   ctx.restore();
 }
 
+// shown in place of an icon for tome chapters
+export const chapterLabel = name => {
+  const m = /^(Chapter (\d)|Epilogue)/.exec(name || '');
+  return m ? (m[2] ? 'C' + m[2] : 'EP') : '?';
+};
+
 export const iconHTML = id => {
   const s = state.skills[id];
   if (s && s.fake) {
-    const m = /^(Chapter (\d)|Epilogue)/.exec(s.name || '');
-    return `<span class="ph" style="display:grid;place-items:center;font:800 13px Bahnschrift,'Arial Narrow',sans-serif;color:#ffc966;background:#3a2a12">${m ? (m[2] ? 'C' + m[2] : 'EP') : '?'}</span>`;
+    return `<span class="ph" style="display:grid;place-items:center;font:800 13px Bahnschrift,'Arial Narrow',sans-serif;color:#ffc966;background:#3a2a12">${chapterLabel(s.name)}</span>`;
   }
   return s && s.icon ? `<img src="${esc(s.icon)}" alt="" loading="lazy">` : '<span class="ph"></span>';
 };
@@ -230,6 +231,7 @@ async function loadProfSkills() {
   }
   state.buffIcons = null;
   buildUses();
+  state.skills = { ...state.skills };
   drawn.skillBar = '';
   if (!state.playing) draw();
 }

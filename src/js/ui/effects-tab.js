@@ -5,7 +5,7 @@ import { AREA_SHAPES } from '../render/area-library.js';
 import { areaSpec, buildAreas } from '../render/areas.js';
 import { draw } from '../render/draw.js';
 import { HIT_STYLES, PROJ_STYLES } from '../render/hit-effects.js';
-import { drawn, state } from '../state.js';
+import { state } from '../state.js';
 import { alertBox } from './alert.js';
 import { $, esc } from '../util/dom.js';
 import { fmtN } from '../util/format.js';
@@ -100,7 +100,6 @@ export function renderEffects() {
           fxDefaults[g] = b.dataset.v;
           saveFXG();
         }
-        drawn.feed = '';
         renderEffects();
         draw();
       }),
@@ -160,7 +159,6 @@ export function renderEffects() {
     $('#fxunsolo').onclick = () => {
       state.soloSkill = null;
       renderEffects();
-      drawn.feed = '';
       draw();
     };
   }
@@ -225,7 +223,6 @@ export function renderEffects() {
         const id = +el.dataset.solo;
         state.soloSkill = state.soloSkill === id ? null : id;
         renderEffects();
-        drawn.feed = '';
         draw();
       }),
   );

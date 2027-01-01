@@ -164,7 +164,7 @@ export function renderHits() {
       const a = state.agents.find(x => x.id === +b.dataset.ha);
       if (a) {
         state.selected = a;
-        drawn.roster = drawn.feed = drawn.skillBar = '';
+        drawn.skillBar = '';
         draw();
       }
     }

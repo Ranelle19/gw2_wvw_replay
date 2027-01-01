@@ -21,13 +21,13 @@ Website: https://ranelle19.github.io/gw2_wvw_replay/
 
 ## Development
 
-Needs Node 22 or newer.
+Needs Node 22.12 or newer.
 
 ```
 npm install
 npm run dev       build, serve on http://localhost:8000 and rebuild on every change
 npm run build     write the site to dist/
-npm run lint      ESLint and Prettier
+npm run lint      ESLint, TypeScript and Prettier
 npm run format    apply Prettier
 npm test          open the built pages in headless Chrome
 ```
@@ -40,6 +40,14 @@ The build writes two versions of the same page to `dist/`. Don't edit them, they
 - `index.html` loads `maps/` when you open a log. This is the website.
 - `gw2-wvw-replay.html` has every map inside and works offline as a single file.
 
+The panels are moving to [Solid 2](https://docs.solidjs.com) and TypeScript one at a time. The Live and Squad tabs are
+done. Drawing, log reading and analysis stay plain JavaScript.
+
+- Components read shared state from `state.js`. Only the fields listed in `SIGNALS` there update them.
+- Components take the playback time from `ui/clock.ts`, which ticks 2 or 5 times a second. `state.time` changes every
+  frame and does not update them.
+- `npm run dev` uses Solid's development build, which reports mistakes in the browser console.
+
 A push to `main` publishes `dist/` through `.github/workflows/pages.yml`. The repository's Pages source
 (Settings > Pages) has to be "GitHub Actions" for that.
 
@@ -51,6 +59,7 @@ src/html/           one file per dialog or panel
 src/css/            index.css lists the files; their order matters
 src/js/main.js      entry point, calls the init function of each module
 src/js/state.js     state that more than one module assigns
+src/js/types.ts     shapes of the parsed log
 src/js/core/        reads logs and replay files; also runs in Node
 src/js/fight/       works out what happened: positions, boons, spikes, pressure, score
 src/js/map/         map info from the GW2 API and the files in maps/

@@ -1,8 +1,7 @@
 // Side panel tabs.
-import { analyze } from '../fight/analysis.js';
 import { jump } from '../playback/player.js';
 import { draw } from '../render/draw.js';
-import { drawn, state } from '../state.js';
+import { state } from '../state.js';
 import { renderBoons } from './boons-tab.js';
 import { renderCompare } from './compare-tab.js';
 import { renderEffects } from './effects-tab.js';
@@ -44,15 +43,7 @@ export function initTabs() {
     const pr = e.target.closest('#pane-boons tr.p');
     if (pr) {
       state.selected = state.agents[+pr.dataset.id];
-      drawn.roster = drawn.feed = '';
       state.tab = 'live';
-      renderTab();
-      draw();
-    }
-    if (e.target.id === 'setcmd' && state.selected) {
-      state.manualCommander = state.manualCommander === state.selected ? null : state.selected;
-      analyze();
-      drawn.roster = '';
       renderTab();
       draw();
     }

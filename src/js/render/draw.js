@@ -23,7 +23,7 @@ import { drawGadget, drawSumm, sumFacing, sumOn, sumPx2D } from './summons.js';
 import { dn, drawToken, label } from './tokens.js';
 import { draw3d } from '../render3d/draw3d.js';
 import { opt, state } from '../state.js';
-import { updPanels } from '../ui/live-panel.js';
+import { updPanels } from '../ui/panels.js';
 import { drawMini, overlay, panelW, safeB } from '../ui/minimap.js';
 import { renderBar } from '../ui/skill-bar.js';
 import { drawTL } from '../ui/timeline.js';

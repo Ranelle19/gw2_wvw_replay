@@ -3,7 +3,7 @@ import { propHiddenSave, rbCompose } from '../map/props.js';
 import { draw } from '../render/draw.js';
 import { setFocus } from '../render/focus.js';
 import { GL, glBuildTexture, glTerrainFromGrid, updMapNote } from '../render3d/gl.js';
-import { drawn, opt, state } from '../state.js';
+import { opt, state } from '../state.js';
 import { alertBox } from './alert.js';
 import { setPress } from './pressure-panel.js';
 import { winReset } from './windows.js';
@@ -188,7 +188,6 @@ export function initLayersMenu() {
           const el = document.querySelector(`input[data-t="${k}"]`);
           if (el) el.checked = !!P_[k];
         }
-        drawn.feed = '';
         draw();
       }),
   );

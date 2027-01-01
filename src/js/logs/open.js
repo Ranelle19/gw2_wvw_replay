@@ -12,7 +12,7 @@ import { draw } from '../render/draw.js';
 import { SPOT, renderSpot } from '../render/spotlight.js';
 import { c3 } from '../render3d/camera3d.js';
 import { GL } from '../render3d/gl.js';
-import { drawn, state } from '../state.js';
+import { state } from '../state.js';
 import { loadNotes } from '../ui/notes-tab.js';
 import { showErr } from '../ui/report.js';
 import { setup } from '../ui/setup.js';
@@ -72,7 +72,6 @@ export async function openFile(f, entry) {
     state.flipped = true;
     flipRaw(state.fight);
     state.skills = {};
-    drawn.roster = drawn.feed = '';
     prep();
     setup();
     winDecorate();

@@ -3,7 +3,7 @@ import { prep } from './fight.js';
 import { flipRaw } from './flip.js';
 import { readLog } from '../logs/open.js';
 import { draw } from '../render/draw.js';
-import { drawn, state } from '../state.js';
+import { state } from '../state.js';
 import { alertBox } from '../ui/alert.js';
 import { loadNotes } from '../ui/notes-tab.js';
 import { setup } from '../ui/setup.js';
@@ -167,11 +167,12 @@ export async function mergeFile(f) {
     state.fight.merged =
       (state.fight.merged ? state.fight.merged + ' ' : '') +
       `Merged ${f.name}: clocks lined up (${(off / 1000).toFixed(1)} s apart), ${added} new players added, ${filled} players' movement filled in, ${nh} extra hits.`;
+    // a new object, so that the panels start over
+    state.fight = { ...state.fight };
     state.agents = state.fight.agents;
     prep();
     setup();
     loadNotes();
-    drawn.roster = drawn.feed = '';
     state.tab = 'compare';
     renderTab();
     draw();

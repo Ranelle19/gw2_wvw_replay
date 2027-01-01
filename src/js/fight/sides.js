@@ -3,6 +3,7 @@ import { COLORS } from '../constants.js';
 import { wvwColour } from '../map/objectives.js';
 import { opt, state } from '../state.js';
 
+/** @type {(team: number) => string} */
 export const teamCol = t =>
   opt.wvwcol && wvwColour(t)
     ? wvwColour(t)

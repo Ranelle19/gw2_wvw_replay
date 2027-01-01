@@ -112,7 +112,6 @@ function renderBar_() {
     el.innerHTML = `<div class="sbh">${state.selected === cmdAt(state.time) ? '<span class="ctag" title="Commander"></span>' : ''}<b>${esc(dn(state.selected))}</b> · ${esc(state.selected.sp)}<span style="flex:1"></span><button class="sm" id="sbhits" aria-pressed="${state.hitsOpen}" title="What hit them: skills, attackers, evades, down recaps">Hits taken</button><button class="sm" id="sbclose" title="Stop following this player">Unfollow</button><button class="sm wx" style="position:static;font-size:16px;padding:0 9px" title="Shrink to a bubble (drag the bar to move it)">×</button></div><div class="conds"><span class="cl">Conditions</span>${condChips(state.selected)}</div><div class="conds"><span class="cl">Boons</span>${boonChips(state.selected)}</div>${hpRow(state.selected)}<p class="note" style="margin:4px 0 0;font-size:12px">Skill slots need skill data from the GW2 API (open the file in Chrome or Edge while online).</p>`;
     $('#sbclose').onclick = () => {
       state.selected = null;
-      drawn.roster = drawn.feed = '';
       draw();
     };
     return;
@@ -150,7 +149,6 @@ function renderBar_() {
    <p class="note" style="margin:4px 0 0;font-size:12px">${!state.fight.casts.length ? '<b>This log has no cast data</b> (older arcdps). A skill only shows when it hits someone, gives a buff with its own name, or summons something, so blocks, stances and most support skills stay invisible. ' : ''}Bright = seen in this fight (hits, the buffs a skill gives, or what it summons) · dim = their weapon's skill from the GW2 API · cooldowns approximate</p>`;
   $('#sbclose').onclick = () => {
     state.selected = null;
-    drawn.roster = drawn.feed = '';
     draw();
   };
 }
@@ -169,7 +167,6 @@ function wireBar() {
   if (c) {
     c.onclick = () => {
       state.selected = null;
-      drawn.roster = drawn.feed = '';
       draw();
     };
   }

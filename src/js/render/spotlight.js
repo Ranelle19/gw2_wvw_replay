@@ -5,7 +5,7 @@ import { draw } from './draw.js';
 import { outF } from './focus.js';
 import { QDPR } from './quality.js';
 import { dn } from './tokens.js';
-import { drawn, state } from '../state.js';
+import { state } from '../state.js';
 import { $, esc } from '../util/dom.js';
 
 export const SPOT = new Set();
@@ -66,11 +66,11 @@ export function spotToggle(list, on) {
     want ? SPOT.add(a) : SPOT.delete(a);
   }
   renderSpot();
-  drawn.roster = '';
   draw();
 }
 
 export function renderSpot() {
+  state.spotlight = new Set(SPOT);
   const el = $('#spotbar');
   if (!el) return;
   if (!SPOT.size || !state.fight) {
@@ -92,7 +92,6 @@ export function renderSpot() {
     if (b.id === 'spotclr') {
       SPOT.clear();
       renderSpot();
-      drawn.roster = '';
       draw();
       return;
     }

@@ -11,28 +11,7 @@
     ><button role="tab" data-tab="notes">Notes</button><button role="tab" data-tab="compare">Compare</button>
   </nav>
   <div class="pane" id="pane-live">
-    <section id="selbox"></section>
-    <section>
-      <p class="lab" id="feedT">Skill feed</p>
-      <div class="seg" id="feedf" role="group" aria-label="Filter skill feed" hidden>
-        <button data-f="all" aria-pressed="true">All</button
-        ><button data-f="out" aria-pressed="false">Used by them</button
-        ><button data-f="in" aria-pressed="false">Hits taken</button>
-      </div>
-      <p class="note" id="feedsum"></p>
-      <p class="note" id="iconbar">Loading skill icons…</p>
-      <button id="retry" hidden>Retry loading icons and map</button>
-      <ul id="feed"></ul>
-      <p class="note" id="feedN"></p>
-    </section>
-    <section>
-      <p class="lab">Objectives</p>
-      <div id="objlist"></div>
-    </section>
-    <section>
-      <p class="lab">Enemies</p>
-      <div id="enemies"></div>
-    </section>
+    <div id="live"></div>
     <section>
       <p class="lab">Map</p>
       <p class="note" id="mapnote"></p>
@@ -63,31 +42,7 @@
       <p class="note">Map image misaligned with the players? <button id="flip">Flip north/south</button></p>
     </section>
   </div>
-  <div class="pane" id="pane-squad" hidden>
-    <section>
-      <p class="lab">Squad</p>
-      <div class="scroll">
-        <table class="tight">
-          <thead>
-            <tr>
-              <th>Player</th>
-              <th class="n">Dmg</th>
-              <th class="n" title="Boons stripped from enemies">Strip</th>
-              <th class="n" title="Conditions cleansed from allies">Clns</th>
-              <th class="n" title="Downs / deaths">D/D</th>
-              <th class="n" title="Stability uptime">Stab</th>
-              <th class="n" title="Average distance to commander">Tag</th>
-            </tr>
-          </thead>
-          <tbody id="roster"></tbody>
-        </table>
-      </div>
-      <p class="note">
-        Damage = direct + condition damage, pets included. Strips and cleanses count removed stacks (approximate). Tag =
-        average distance to the commander in game units (1200 = typical skill range).
-      </p>
-    </section>
-  </div>
+  <div class="pane" id="pane-squad" hidden></div>
   <div class="pane" id="pane-boons" hidden></div>
   <div class="pane" id="pane-spikes" hidden></div>
   <div class="pane" id="pane-phases" hidden></div>

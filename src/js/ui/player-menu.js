@@ -110,7 +110,6 @@ export function openCtx(a, x, y) {
       state.manualCommander = state.manualCommander === a ? null : a;
       analyze();
     }
-    drawn.roster = drawn.feed = '';
     draw();
   };
 }

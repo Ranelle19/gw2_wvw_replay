@@ -1,6 +1,5 @@
 // Prepares a parsed log for replay and looks up where players are at a given time.
-import { BN } from '../core/game-data.js';
-import { analyze, boonAt } from './analysis.js';
+import { analyze } from './analysis.js';
 import { skillStats } from './skill-settings.js';
 import { buildCaptures } from '../map/objectives.js';
 import { buildAreas } from '../render/areas.js';
@@ -157,11 +156,4 @@ export function buildHeat() {
   }
   o.putImageData(im, 0, 0);
   heat = { c: oc, x0, y0, C: Cc };
-}
-
-export function boonNow(a) {
-  const L = Object.keys(BN)
-    .map(id => [id, boonAt(a, id, state.time)])
-    .filter(x => x[1] > 0);
-  return `<p class="note">Boons now: ${L.length ? L.map(([id, c]) => `<span style="color:${BN[id][1]}">${BN[id][0]}${c > 1 ? ' ×' + c : ''}</span>`).join(' · ') : 'none'}</p>`;
 }

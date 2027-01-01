@@ -3,12 +3,11 @@ import { stopRec } from './recorder.js';
 import { draw } from '../render/draw.js';
 import { perfTick } from '../render/quality.js';
 import { tourTick } from '../render3d/camera-modes.js';
-import { drawn, state } from '../state.js';
+import { state } from '../state.js';
 import { $ } from '../util/dom.js';
 
 export function jump(t) {
   state.time = Math.max(0, Math.min(state.fight.dur, t));
-  drawn.feed = drawn.roster = '';
   draw();
 }
 

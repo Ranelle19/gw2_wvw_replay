@@ -58,19 +58,6 @@ export function setup() {
   $('#hbar').style.background =
     `linear-gradient(90deg,${hcol(state.minHeight)},${hcol((state.minHeight + state.maxHeight) / 2)},${hcol(state.maxHeight)})`;
   $('#hlt').textContent = `Height: ${Math.round(state.minHeight)} → ${Math.round(state.maxHeight)}`;
-  $('#enemies').innerHTML =
-    ts
-      .filter(t => state.teams[t] !== 'us')
-      .map(t => {
-        const L = state.players.filter(a => String(a.t) === t);
-        if (!L.length) return '';
-        const c = {};
-        L.forEach(a => (c[a.sp] = (c[a.sp] || 0) + 1));
-        const top = Object.entries(c).sort((a, b) => b[1] - a[1]);
-        const m = top[0][1];
-        return `<p class="lab" style="color:${teamCol(+t)}">${teamName(t)}: ${L.length} players, ${L.reduce((v, a) => v + a.deaths, 0)} died</p><div class="bars">${top.map(([k, v]) => `<div><span>${esc(k)}</span><em style="width:${(v / m) * 140}px;background:${teamCol(+t)}"></em>${v}</div>`).join('')}</div>`;
-      })
-      .join('') + '<p class="note">Enemy names are hidden by the game; only specialisation is logged.</p>';
 }
 
 export function initSetup() {

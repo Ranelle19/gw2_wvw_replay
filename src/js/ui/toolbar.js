@@ -1,7 +1,5 @@
 // Top bar buttons.
 import { doFlip } from '../fight/flip.js';
-import { loadSkills } from '../fight/skills.js';
-import { loadMap } from '../map/map-info.js';
 import { startRec } from '../playback/recorder.js';
 import { fit } from '../render/camera2d.js';
 import { fig } from '../render/canvas.js';
@@ -9,7 +7,7 @@ import { draw } from '../render/draw.js';
 import { startTour } from '../render3d/camera-modes.js';
 import { c3, fit3d } from '../render3d/camera3d.js';
 import { GL } from '../render3d/gl.js';
-import { drawn, state } from '../state.js';
+import { state } from '../state.js';
 import { alertBox } from './alert.js';
 import { renderEffects } from './effects-tab.js';
 import { TOUCH } from './environment.js';
@@ -73,7 +71,6 @@ export function initToolbar() {
     if (state.fight) startRec();
   };
   $('#shots').onchange = () => {
-    drawn.feed = '';
     if (state.tab === 'effects') renderEffects();
     draw();
   };
@@ -96,12 +93,6 @@ export function initToolbar() {
       c3.init = true;
     }
     draw();
-  };
-  $('#retry').onclick = () => {
-    if (!state.fight) return;
-    $('#iconbar').textContent = 'Loading skill icons…';
-    loadSkills();
-    if (!state.map || !state.map.online) loadMap(state.fight.mapid);
   };
   $('#flip').onclick = () => {
     if (state.fight) doFlip();

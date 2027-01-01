@@ -8,12 +8,26 @@ import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { transformAsync } from '@solidjs/compiler';
 import * as esbuild from 'esbuild';
 import { MAPPACK } from '../src/js/map/map-packs.js';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const src = path.join(root, 'src');
 const dist = path.join(root, 'dist');
+const dev = process.argv.includes('--serve');
+
+// compiles the JSX in .tsx files; esbuild then strips the types
+const solid = {
+  name: 'solid',
+  setup(build) {
+    build.onLoad({ filter: /\.tsx$/ }, async ({ path: file }) => {
+      const source = await fs.promises.readFile(file, 'utf8');
+      const { code } = await transformAsync(source, { filename: file, root, dev });
+      return { contents: code, loader: 'ts' };
+    });
+  },
+};
 
 async function bundle(entry) {
   const r = await esbuild.build({
@@ -25,6 +39,9 @@ async function bundle(entry) {
     format: 'iife',
     target: 'es2022',
     logLevel: 'warning',
+    plugins: [solid],
+    // Solid's development build explains mistakes in the browser console
+    conditions: [dev ? 'development' : 'production', 'module'],
   });
   return r.outputFiles[0].text.trim();
 }
@@ -82,7 +99,7 @@ function serve(port) {
 }
 
 await build();
-if (process.argv.includes('--serve')) {
+if (dev) {
   serve(8000);
   let timer;
   fs.watch(src, { recursive: true }, () => {

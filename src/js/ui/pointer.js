@@ -11,7 +11,7 @@ import { GADUNK, SIEGE, gadgetLabel, gadgetName } from '../render/summons.js';
 import { barAt, dn, hpAt } from '../render/tokens.js';
 import { c3, setup3dCam } from '../render3d/camera3d.js';
 import { groundAt } from '../render3d/terrain.js';
-import { drawn, state } from '../state.js';
+import { state } from '../state.js';
 import { ctxAt, openCtx } from './player-menu.js';
 import { $, esc } from '../util/dom.js';
 
@@ -331,7 +331,6 @@ export function initPointer() {
         spotToggle([h]);
       } else if (h) {
         state.selected = h;
-        drawn.roster = drawn.feed = '';
       }
     }
     drag = null;
