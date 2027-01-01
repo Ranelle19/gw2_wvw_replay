@@ -1,0 +1,59 @@
+body.embed #openNew,
+body.embed #openDir,
+body.embed #newest,
+body.embed #evnav,
+body.embed #share,
+body.embed #drop .box > :not(#status, #err),
+body.embed .fbtn:not(:has(#noteimp)) {
+  display: none !important;
+}
+body.embed #drop .box {
+  border: 0;
+}
+body.embed #drop.over {
+  display: none !important;
+}
+/* close the gap the stats bar leaves when it is collapsed */
+@media (min-width: 761px) {
+  body.slim .legend {
+    top: calc(var(--toph, 52px) + 54px);
+  }
+  body.slim:has(#kpis.wmin) :is(#score, #scoreShow, .legend) {
+    top: calc(var(--toph, 52px) + 8px);
+  }
+}
+body.slim #hud,
+body.slim #credit,
+body.slim #ttl,
+body.slim #recbtn,
+body.slim [data-tab='compare'],
+body.slim #repBug,
+body.slim #repIdea {
+  display: none !important;
+}
+#credit {
+  display: none;
+}
+body.embed #credit {
+  display: block;
+  position: fixed;
+  right: 10px;
+  bottom: 8px;
+  z-index: 70;
+  font:
+    600 12px 'Segoe UI',
+    system-ui,
+    sans-serif;
+  padding: 3px 9px;
+  border-radius: 9px;
+  background: #0d1117d9;
+  border: 1px solid #ffffff26;
+  color: #cfd8dc;
+  text-decoration: none;
+}
+body.embed #credit b {
+  color: #5eead4;
+}
+body.embed #credit:hover {
+  color: #fff;
+}

@@ -1,0 +1,139 @@
+.hud {
+  position: absolute;
+  left: 12px;
+  top: 10px;
+  font-size: 12.5px;
+  color: var(--mute);
+  background: #12171acc;
+  padding: 4px 8px;
+  border-radius: 6px;
+}
+.legend {
+  position: absolute;
+  right: 10px;
+  top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 13px;
+  background: #12171acc;
+  padding: 6px 9px;
+  border-radius: 6px;
+}
+.legend i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  margin-right: 6px;
+  border: 2px solid;
+}
+.ctl {
+  padding: 8px 12px 12px;
+  border-top: 1px solid var(--line);
+  background: var(--panel);
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+button,
+select {
+  font-size: 15px;
+  min-height: 38px;
+  padding: 0 11px;
+  border-radius: 7px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--ink);
+  cursor: pointer;
+}
+button[aria-pressed='true'] {
+  background: var(--us);
+  color: #062320;
+  border-color: var(--us);
+}
+button:focus-visible,
+select:focus-visible,
+canvas:focus-visible {
+  outline: 2px solid var(--us);
+  outline-offset: 2px;
+}
+#play {
+  min-width: 76px;
+  font-weight: 700;
+}
+#clock {
+  font:
+    700 22px Bahnschrift,
+    'Arial Narrow',
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+  min-width: 90px;
+}
+#tl {
+  display: block;
+  width: 100%;
+  height: 96px;
+  margin-top: 6px;
+  cursor: pointer;
+  touch-action: none;
+}
+.sep {
+  width: 1px;
+  align-self: stretch;
+  background: var(--line);
+  margin: 0 4px;
+}
+.tlrow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+.tlrow select {
+  min-height: 32px;
+  font-size: 14px;
+}
+#tltip {
+  position: fixed;
+  pointer-events: none;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  padding: 5px 8px;
+  border-radius: 6px;
+  font-size: 13px;
+  z-index: 16;
+  display: none;
+  white-space: nowrap;
+}
+.presets {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  padding-bottom: 6px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid var(--line);
+}
+.presets span {
+  color: var(--mute);
+  font-size: 13px;
+}
+.legend details summary {
+  cursor: pointer;
+  font-weight: 600;
+  list-style: none;
+}
+.legend .lg {
+  color: var(--mute);
+  font-size: 12.5px;
+  margin-top: 4px;
+  line-height: 1.45;
+}
+#feed .x {
+  color: var(--mute);
+  font-weight: 400;
+}

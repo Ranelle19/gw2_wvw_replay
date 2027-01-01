@@ -1,0 +1,92 @@
+#!/usr/bin/env node
+// Builds the site from src/ into dist/:
+//   index.html           the app; loads maps/ when it opens a log
+//   maps/                copied as they are
+//   gw2-wvw-replay.html  the app with every map inside, works offline as a single file
+// With --serve it rebuilds on every change and serves dist/ on http://localhost:8000.
+import fs from 'node:fs';
+import http from 'node:http';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import * as esbuild from 'esbuild';
+import { MAPPACK } from '../src/js/map/map-packs.js';
+
+const root = fileURLToPath(new URL('../', import.meta.url));
+const src = path.join(root, 'src');
+const dist = path.join(root, 'dist');
+
+async function bundle(entry) {
+  const r = await esbuild.build({
+    entryPoints: [path.join(src, entry)],
+    bundle: true,
+    minify: true,
+    write: false,
+    charset: 'utf8',
+    format: 'iife',
+    target: 'es2022',
+    logLevel: 'warning',
+  });
+  return r.outputFiles[0].text.trim();
+}
+
+function include(file) {
+  const html = fs.readFileSync(path.join(src, file), 'utf8').trimEnd();
+  return html.replace(/<!-- include (\S+) -->/g, (_, name) => include(name));
+}
+
+function fill(page, slot, text) {
+  const mark = `<!-- build: ${slot} -->`;
+  if (!page.includes(mark)) throw new Error('src/index.html has no ' + mark);
+  return page.replace(mark, () => text);
+}
+
+// the same tag assetTag() in src/js/map/assets.js writes for shared replays
+const mapTag = file =>
+  `<script type="text/plain" data-asset="${file}">${fs.readFileSync(path.join(root, file), 'base64')}</script>`;
+
+async function build() {
+  const [css, js] = await Promise.all([bundle('css/index.css'), bundle('js/main.js')]);
+  // an inline script ends at the first closing tag, and "<!--" changes how the rest is read
+  if (/<\/script|<!--/i.test(js)) throw new Error('The bundle must not contain "</script" or "<!--"');
+  let page = include('index.html');
+  page = fill(page, 'css', `<style>${css}</style>`);
+  page = fill(page, 'app', `<script id="app">${js}</script>`);
+
+  const files = Object.values(MAPPACK).flatMap(m => [m.ground, m.img, m.props]);
+  fs.mkdirSync(path.join(dist, 'maps'), { recursive: true });
+  for (const f of files) fs.copyFileSync(path.join(root, f), path.join(dist, f));
+  fs.writeFileSync(path.join(dist, 'index.html'), fill(page, 'maps', '') + '\n');
+  fs.writeFileSync(path.join(dist, 'gw2-wvw-replay.html'), fill(page, 'maps', files.map(mapTag).join('\n')) + '\n');
+  for (const f of ['index.html', 'gw2-wvw-replay.html']) {
+    console.log(`dist/${f}  ${(fs.statSync(path.join(dist, f)).size / 1e6).toFixed(2)} MB`);
+  }
+}
+
+const TYPES = { '.html': 'text/html; charset=utf-8', '.jpg': 'image/jpeg', '.gz': 'application/gzip' };
+
+function serve(port) {
+  const server = http.createServer((req, res) => {
+    const name = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
+    const file = path.join(dist, name.endsWith('/') ? name + 'index.html' : name);
+    if (!file.startsWith(dist + path.sep) || !fs.existsSync(file) || !fs.statSync(file).isFile()) {
+      res.writeHead(404).end();
+      return;
+    }
+    res.writeHead(200, {
+      'Content-Type': TYPES[path.extname(file)] ?? 'application/octet-stream',
+      'Cache-Control': 'no-store',
+    });
+    fs.createReadStream(file).pipe(res);
+  });
+  server.listen(port, '127.0.0.1', () => console.log(`http://localhost:${port}`));
+}
+
+await build();
+if (process.argv.includes('--serve')) {
+  serve(8000);
+  let timer;
+  fs.watch(src, { recursive: true }, () => {
+    clearTimeout(timer);
+    timer = setTimeout(() => build().catch(e => console.error(e.message)), 100);
+  });
+}

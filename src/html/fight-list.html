@@ -1,0 +1,31 @@
+<div id="evep" hidden>
+  <div class="row dialog-head">
+    <b class="dialog-title">Fights this evening <small id="evcount" class="note"></small></b
+    ><button id="evclose" class="sm">Close</button>
+  </div>
+  <div class="evening-list">
+    <table class="tight evt">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Start</th>
+          <th>Map</th>
+          <th class="n">Length</th>
+          <th class="n">Squad v enemies</th>
+          <th class="n">Kills / deaths</th>
+        </tr>
+      </thead>
+      <tbody id="evlist"></tbody>
+    </table>
+  </div>
+  <div class="row evening-actions">
+    <label class="fbtn">Add logs…<input type="file" id="evadd" accept=".zevtc,.evtc,.zip,.gz,.json" multiple /></label
+    ><button id="evsum" title="Totals for every fight in the list">Evening summary</button
+    ><button id="evsave" title="One HTML file with every fight of this evening and the maps they need">
+      Save evening as one file</button
+    ><button id="evclear">Clear list</button>
+  </div>
+  <p class="note dialog-foot">
+    Click a fight to open it. Page Up / Page Down switch fights. Drop several logs on the page to add them.
+  </p>
+</div>

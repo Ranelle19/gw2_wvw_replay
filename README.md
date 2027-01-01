@@ -19,15 +19,54 @@ Website: https://ranelle19.github.io/gw2_wvw_replay/
 - Several logs from one evening in a fight list (Page Up / Page Down to switch)
 - **Share replay**: saves one HTML file with the fight inside, for friends who don't have the site open
 
+## Development
+
+Needs Node 22 or newer.
+
+```
+npm install
+npm run dev       build, serve on http://localhost:8000 and rebuild on every change
+npm run build     write the site to dist/
+npm run lint      ESLint and Prettier
+npm run format    apply Prettier
+npm test          open the built pages in headless Chrome
+```
+
+`npm test -- fight.zevtc` also plays that log and reopens it as a shared replay.
+`node test/roundtrip.mjs <log or folder>` checks the replay file format against your logs.
+
+The build writes two versions of the same page to `dist/`. Don't edit them, they are not in git.
+
+- `index.html` loads `maps/` when you open a log. This is the website.
+- `gw2-wvw-replay.html` has every map inside and works offline as a single file.
+
+A push to `main` publishes `dist/` through `.github/workflows/pages.yml`. The repository's Pages source
+(Settings > Pages) has to be "GitHub Actions" for that.
+
 ## Files
 
 ```
-index.html          the whole app
+src/index.html      page frame; the build fills in html/, css/ and js/
+src/html/           one file per dialog or panel
+src/css/            index.css lists the files; their order matters
+src/js/main.js      entry point, calls the init function of each module
+src/js/state.js     state that more than one module assigns
+src/js/core/        reads logs and replay files; also runs in Node
+src/js/fight/       works out what happened: positions, boons, spikes, pressure, score
+src/js/map/         map info from the GW2 API and the files in maps/
+src/js/render/      2D drawing, and overlays the 3D view shares
+src/js/render3d/    3D camera, ground, buildings and water
+src/js/models/      hand-drawn pets, summons, banners and siege
+src/js/playback/    play, pause and video recording
+src/js/logs/        opening, sharing and listing logs
+src/js/ui/          panels, dialogs, menus, mouse and keyboard
+tools/build.mjs         builds dist/
+tools/replay-parse.mjs  turns a log into a replay file, see src/js/core/FORMAT.md
+tools/map-extract       builds the props files and prints the water from Gw2.dat
 maps/               map data, loaded only for the map of the log you open
   <map>-ground.bin.gz   ground heights
   <map>.jpg             top-down map picture
   <map>-props.bin.gz    buildings, walls, rocks and trees
-tools/map-extract   builds the props files and prints the water from Gw2.dat
 ```
 
 Map keys: `seared`, `alpine`, `desert`, `eb`, `eotm`.
@@ -39,7 +78,7 @@ cargo run --release --manifest-path tools/map-extract/Cargo.toml -- "<Guild Wars
   alpine=1918037 eb=2263889 desert=2112733 seared=3839724 eotm=736241
 ```
 
-The numbers are the map files' ids in `Gw2.dat`. The lines it prints go into `MAPWATER` in `index.html`.
+The numbers are the map files' ids in `Gw2.dat`. The lines it prints go into `MAPWATER` in `src/js/map/water-data.js`.
 Categories of known objects come from the files already in `maps/`, so keep those in place.
 
 ## Legal

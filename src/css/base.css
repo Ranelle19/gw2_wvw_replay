@@ -1,0 +1,115 @@
+/* VOICE: a commander's after-action table: terse, tactical, readable at a glance.
+   IDEA: a war-room map table with the fight playing out on it.
+   PICTURE: the live battlefield itself, with skill shots flying between players.
+   COLOUR and TYPE: dark slate ground, team colours as the only strong hues; condensed system type for labels.
+   LAYOUT: map left, roster and skill feed right, timeline under the map; stacks on narrow screens. */
+:root {
+  color-scheme: dark;
+  --bg: #12171a;
+  --panel: #192024;
+  --line: #2a343a;
+  --ink: #e6ece9;
+  --mute: #a3b1b0;
+  --us: #3fd0c0;
+  --ea: #ff5f5a;
+  --eb: #f0b43c;
+}
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font:
+    15px/1.45 'Segoe UI',
+    Roboto,
+    system-ui,
+    sans-serif;
+  overflow-x: clip;
+}
+h1,
+.lab,
+button,
+select {
+  font-family: 'Bahnschrift', 'Roboto Condensed', 'Arial Narrow', 'Segoe UI', sans-serif;
+}
+header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 28px;
+  align-items: end;
+  padding: 12px 18px 10px;
+  border-bottom: 1px solid var(--line);
+}
+h1 {
+  margin: 0;
+  font-size: 30px;
+  line-height: 1.05;
+  font-weight: 700;
+}
+h1 small {
+  display: block;
+  font-size: 14px;
+  color: var(--mute);
+  font-weight: 500;
+  margin-top: 3px;
+}
+.kpis {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 22px;
+}
+.kpi b {
+  display: block;
+  font:
+    700 24px/1 Bahnschrift,
+    'Arial Narrow',
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.kpi span {
+  color: var(--mute);
+  font-size: 13px;
+}
+.hdrbtn {
+  margin-left: auto;
+}
+.app {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 420px;
+  height: calc(100vh - 76px);
+  min-height: 600px;
+}
+.mapcol {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  border-right: 1px solid var(--line);
+}
+.fig {
+  position: relative;
+  min-height: 340px;
+  overflow: hidden;
+  cursor: grab;
+  touch-action: none;
+}
+.fig canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+#tip {
+  position: absolute;
+  pointer-events: none;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  padding: 6px 9px;
+  border-radius: 6px;
+  font-size: 13px;
+  display: none;
+  white-space: nowrap;
+  box-shadow: 0 4px 14px #0005;
+  z-index: 3;
+}

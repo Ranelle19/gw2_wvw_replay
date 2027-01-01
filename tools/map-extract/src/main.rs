@@ -1,4 +1,4 @@
-//! Builds maps/<key>-props.bin.gz from Gw2.dat and prints the map's water for index.html.
+//! Builds maps/<key>-props.bin.gz from Gw2.dat and prints the map's water for src/js/map/water-data.js.
 //!
 //! Usage: map-extract <folder with Gw2.dat and Gw2-64.exe> <maps folder> <key>=<map file id>...
 //!
@@ -56,7 +56,7 @@ struct Placement {
     scale: f32,
 }
 
-/// Categories as index.html draws them.
+/// Categories as src/js/map/props.js draws them.
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 #[repr(u8)]
 enum Category {
@@ -576,7 +576,7 @@ fn categorise(models: &HashMap<u32, Mesh>, known: &Known) -> HashMap<u32, Catego
         .collect()
 }
 
-/// Writes a pack in the layout loadProps() in index.html reads.
+/// Writes a pack in the layout loadProps() in src/js/map/props.js reads.
 fn encode(
     models: &BTreeMap<u32, Mesh>,
     placed: &[Placement],

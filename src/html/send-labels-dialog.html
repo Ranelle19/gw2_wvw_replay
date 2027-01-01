@@ -1,0 +1,17 @@
+<div id="psend" hidden>
+  <div class="hbox" role="dialog" aria-label="Send labels">
+    <div class="row dialog-head">
+      <b class="dialog-title">Send your labels</b><button id="psX" class="sm">Close</button>
+    </div>
+    <div id="psInfo" class="note"></div>
+    <label class="field">Your name or Discord name (optional)<input id="psName" maxlength="60" /></label>
+    <label class="field"
+      >Comment (optional): anything the numbers got wrong?<textarea id="psCom" rows="3" maxlength="1500"></textarea>
+    </label>
+    <div class="row dialog-actions"><button id="psGo" class="sm">Send</button></div>
+    <div class="note privacy">
+      Goes to a Google Sheet run by Ranelle, which confirms what it saved. Only what is listed above is sent: no account
+      names, no other log data.
+    </div>
+  </div>
+</div>

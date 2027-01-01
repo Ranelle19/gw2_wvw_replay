@@ -1,0 +1,118 @@
+.wmin {
+  display: none !important;
+}
+.wbub {
+  position: fixed;
+  z-index: 40;
+  width: 40px;
+  height: 40px;
+  min-height: 0;
+  border-radius: 50%;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  font-size: 19px;
+  line-height: 1;
+  background: #151b1ff0;
+  border: 1px solid var(--line);
+  box-shadow: 0 6px 18px #0009;
+  cursor: pointer;
+  touch-action: none;
+}
+.wbub:hover {
+  border-color: var(--us);
+  transform: scale(1.08);
+}
+.wbub[hidden] {
+  display: none;
+}
+.wx {
+  position: absolute;
+  top: 3px;
+  right: 4px;
+  background: none;
+  border: 0;
+  color: var(--mute);
+  font-size: 15px;
+  line-height: 1;
+  padding: 2px 5px;
+  min-height: 0;
+  cursor: pointer;
+  z-index: 2;
+}
+.wx:hover {
+  color: var(--ink);
+}
+#kfeed {
+  padding-top: 18px;
+}
+#kfeed > .wx {
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+#kfeed:hover > .wx {
+  opacity: 1;
+}
+#kpis {
+  position: fixed;
+}
+#kpis > .wx {
+  position: static;
+  margin-left: 4px;
+  opacity: 0.55;
+}
+#kpis {
+  pointer-events: auto !important;
+  cursor: move;
+}
+#legend {
+  cursor: move;
+}
+#legend > .wx {
+  top: 4px;
+}
+#miniwrap .mhead {
+  position: relative;
+  cursor: move;
+  padding-right: 20px;
+}
+#miniwrap .mhead .wx {
+  top: -3px;
+  right: -2px;
+}
+#sqhud,
+#score .sc,
+#kfeed {
+  cursor: move;
+}
+#sqhud .fr,
+#kfeed .kf {
+  cursor: pointer;
+}
+#sqhud {
+  touch-action: none;
+}
+body.cinema .wbub {
+  display: none !important;
+}
+body.wdrag,
+body.wdrag * {
+  cursor: grabbing !important;
+  user-select: none !important;
+}
+.wip {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 7px;
+  border-radius: 9px;
+  font:
+    700 10.5px 'Segoe UI',
+    system-ui,
+    sans-serif;
+  letter-spacing: 0.3px;
+  color: #1b1400;
+  background: #f2c14e;
+  vertical-align: 2px;
+  white-space: nowrap;
+  cursor: help;
+}

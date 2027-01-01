@@ -1,0 +1,48 @@
+<header class="top">
+  <button id="mmenu" aria-label="Menu" aria-expanded="false">☰ Menu</button>
+  <h1 id="ttl">
+    WvW fight replay<small id="sub"><span class="credit">made by Ranelle</span></small>
+  </h1>
+  <div class="tools row">
+    <button id="v3" aria-pressed="false">3D view</button
+    ><select id="cam" aria-label="Camera">
+      <option value="free">Camera: free</option>
+      <option value="behind">Camera: follow selected</option>
+      <option value="cmd">Camera: commander cam</option>
+    </select>
+    <span class="sep"></span>
+    <select id="shots" aria-label="Whose skill effects to show">
+      <option value="all">Effects: everyone</option>
+      <option value="big">Effects: big ones</option>
+      <option value="sel">Effects: followed player</option>
+      <option value="party">Effects: their party</option>
+      <option value="none">Effects: off</option></select
+    ><button
+      id="focusBtn"
+      aria-pressed="false"
+      title="Fight focus: only draw the area around your squad, for smoother playback (F)"
+    >
+      🎯 Focus</button
+    ><!-- include html/layers-menu.html -->
+    <span class="sep"></span>
+    <button id="tour" title="Play every spike back to back">Spike tour</button
+    ><button id="recbtn" title="Record the replay as a video">● Record</button><button id="fit">Reset view</button>
+    <span class="sep"></span>
+    <button id="panelbtn" aria-pressed="true" title="Show or hide the side panel">Panel</button
+    ><button id="minibtn" aria-pressed="true" title="Show or hide the minimap">Minimap</button>
+    <span class="sep"></span>
+    <button id="openNew">Open log</button><button id="openDir">Log folder</button
+    ><button id="newest" title="Open the newest log from your arcdps folder (Shift+click: pick another folder)">
+      Newest</button
+    ><span class="evnav" id="evnav" hidden
+      ><button id="evprev" title="Previous fight (Page Up)">◀</button
+      ><button id="evebtn" title="All fights of this evening">Fights</button
+      ><button id="evnext" title="Next fight (Page Down)">▶</button></span
+    ><button
+      id="share"
+      title="Save this fight as one HTML file you can send to friends: they just open it, no log or replay file needed"
+    >
+      Share replay</button
+    ><button id="helpBtn" title="Controls and help (H)" aria-label="Help">?</button>
+  </div>
+</header>

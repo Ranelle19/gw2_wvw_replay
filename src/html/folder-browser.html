@@ -1,0 +1,33 @@
+<div id="browser" hidden>
+  <div class="bwrap">
+    <div class="row dialog-head">
+      <h2 class="dialog-title">Your logs <small id="bcount" class="note"></small></h2>
+      <div class="row">
+        <input id="bq" placeholder="Filter by name, folder or map" /><button id="bscan">Scan details</button
+        ><button
+          id="badd"
+          title="Add every log shown in the list (use the filter, e.g. a date like 20261201) to the evening's fight list"
+        >
+          Add shown to evening</button
+        ><button id="bclose">Close</button>
+      </div>
+    </div>
+    <div class="scroll">
+      <table class="tight">
+        <thead>
+          <tr>
+            <th>When</th>
+            <th>Folder</th>
+            <th class="n">Size</th>
+            <th>Fight</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="blist"></tbody>
+      </table>
+    </div>
+    <p class="note">
+      "Scan details" reads each log to show map, length, squad vs enemies and kills/deaths. It runs on your PC only.
+    </p>
+  </div>
+</div>

@@ -1,0 +1,178 @@
+/* small adjustments to single elements; last, so they win over the shared rules */
+.dialog-head {
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+.dialog-title {
+  font:
+    700 21px Bahnschrift,
+    'Arial Narrow',
+    sans-serif;
+}
+.dialog-intro {
+  margin: 0 0 6px;
+}
+.dialog-foot {
+  margin: 8px 0 0;
+}
+#help .dialog-foot {
+  margin-top: 10px;
+}
+#mdgal .dialog-head {
+  margin-bottom: 4px;
+}
+.spacer {
+  flex: 1;
+}
+
+/* fight list and log folder */
+#evep .dialog-head {
+  margin-bottom: 8px;
+}
+#evep .dialog-title {
+  font-size: 19px;
+}
+.evening-list {
+  max-height: 56vh;
+  overflow: auto;
+}
+.evening-actions {
+  margin-top: 10px;
+  gap: 8px;
+}
+#browser .dialog-head {
+  margin-bottom: 10px;
+}
+#browser .dialog-title {
+  margin: 0;
+  font-size: 26px;
+}
+#browser .scroll {
+  max-height: calc(100vh - 140px);
+  overflow: auto;
+}
+#bq {
+  font-size: 16px;
+  min-height: 38px;
+  padding: 0 10px;
+  border-radius: 7px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--ink);
+}
+
+/* send labels */
+#psInfo {
+  font-size: 14px;
+  line-height: 1.45;
+}
+#psend .field {
+  display: grid;
+  gap: 3px;
+  margin-top: 8px;
+  font-size: 13px;
+}
+#psInfo + .field {
+  margin-top: 10px;
+}
+#psName,
+#psCom {
+  border-radius: 7px;
+  border: 1px solid var(--line);
+  background: #0006;
+  color: inherit;
+}
+#psName {
+  min-height: 32px;
+  padding: 4px 8px;
+  font-size: 14px;
+}
+#psCom {
+  padding: 6px 8px;
+  font:
+    14px 'Segoe UI',
+    system-ui,
+    sans-serif;
+  resize: vertical;
+}
+#psend .dialog-actions {
+  gap: 8px;
+  margin-top: 12px;
+  justify-content: flex-end;
+}
+#psGo {
+  background: #f2c14e;
+  color: #1b1400;
+  border-color: #f2c14e;
+  font-weight: 700;
+}
+#psend .privacy {
+  margin-top: 8px;
+  font-size: 12px;
+  opacity: 0.8;
+}
+
+/* Layers menu */
+#layers .setting {
+  gap: 6px;
+}
+#focusSel,
+#focusR,
+#detail,
+#slice,
+#sliceR {
+  min-height: 28px;
+  font-size: 13px;
+}
+#faceSel,
+#pressTh {
+  min-height: 26px;
+  font-size: 13px;
+}
+#layers #sliceH {
+  width: 120px;
+}
+#layers .psub {
+  padding-left: 22px;
+  display: grid;
+  gap: 2px;
+}
+#layers .hint {
+  font-size: 12px;
+  opacity: 0.75;
+}
+
+/* map and timeline */
+#hl {
+  /* the slim embed moves every .legend with a stronger selector */
+  top: auto !important;
+  bottom: 12px;
+}
+#hbar {
+  display: block;
+  height: 8px;
+  border-radius: 4px;
+  margin-top: 4px;
+}
+#tlhint {
+  margin: 0 0 0 6px;
+}
+
+/* side panel */
+#feedsum {
+  margin: 0 0 6px;
+}
+#iconbar {
+  margin: 0 0 8px;
+}
+#retry,
+#flip {
+  min-height: 32px;
+  font-size: 13px;
+}
+#retry {
+  margin-bottom: 8px;
+}
+#pane-effects {
+  padding: 12px 14px;
+}

@@ -1,0 +1,23 @@
+{
+  "name": "gw2-wvw-replay",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "dev": "node tools/build.mjs --serve",
+    "format": "prettier --write .",
+    "lint": "eslint . && prettier --check .",
+    "test": "node test/smoke.mjs"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "esbuild": "^0.28.2",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.1",
+    "prettier": "^3.10.3",
+    "puppeteer-core": "^26.3.0"
+  }
+}

@@ -1,0 +1,64 @@
+#drop {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: var(--bg);
+  z-index: 41;
+  padding: 20px;
+}
+#drop .box {
+  max-width: 560px;
+  width: 100%;
+  border: 2px dashed var(--line);
+  border-radius: 16px;
+  padding: 40px 28px;
+  text-align: center;
+}
+#drop.over .box {
+  border-color: var(--us);
+  background: #3fd0c010;
+}
+#drop h2 {
+  font:
+    700 34px/1.05 Bahnschrift,
+    'Arial Narrow',
+    sans-serif;
+  margin: 0 0 10px;
+}
+#drop p {
+  color: var(--mute);
+  margin: 8px 0;
+}
+#drop label {
+  display: inline-block;
+  margin-top: 14px;
+  background: var(--us);
+  color: #062320;
+  font-weight: 700;
+  padding: 10px 18px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+#drop input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+#err {
+  color: var(--ea);
+}
+@media (max-width: 600px) {
+  .hud {
+    display: none;
+  }
+  #layers .pop {
+    position: fixed;
+    left: 8px;
+    right: 8px;
+    bottom: auto;
+    top: 18vh;
+    min-width: 0;
+  }
+}
